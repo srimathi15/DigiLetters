@@ -2,7 +2,13 @@
 module.exports = {
   content: ["./*.html", "./src/**/*.{html,js}"],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        caveat: ['Caveat', 'cursive'],
+        apple: ['Homemade Apple', 'cursive'],
+        shadows: ['Shadows Into Light', 'cursive'],
+      },
+    },
   },
   plugins: [],
 }
