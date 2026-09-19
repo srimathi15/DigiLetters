@@ -16,12 +16,15 @@
   <button data-font="font-shadows">Font 3</button>
   <button id="inspire-btn">Need inspiration?</button>
   <p id="prompt-display" class="italic text-gray-500 mb-2"></p>
-  <div class="relative w-[500px] h-[600px]">
+  <div id="letter-canvas" class="relative w-[500px] h-[600px]">
     <div class="absolute inset-0 bg-white/40"></div>
     <textarea id="letter-editor" class="relative z-10 w-[500px] h-[600px] p-6 leading-relaxed text-lg resize-none" placeholder="Dear…"></textarea>
   </div>
   <!-- stickers/photo/audio toolbar goes here -->
-  <div></div>
+  <div id="sticker-picker"></div>
   <script src="script.js"></script>
+  <script type="module" src="sticker-picker.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+  <script src="sticker-canvas.js" defer></script>
 </body>
 </html>

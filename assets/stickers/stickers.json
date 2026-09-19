@@ -1,0 +1,55 @@
+{
+  "postage": [
+    { "file": "assets/stickers/postage/stamp-bird.png", "name": "stamp-bird", "w": 250, "h": 300 },
+    { "file": "assets/stickers/postage/stamp-lighthouse.png", "name": "stamp-lighthouse", "w": 234, "h": 300 },
+    { "file": "assets/stickers/postage/stamp-bee.png", "name": "stamp-bee", "w": 263, "h": 300 },
+    { "file": "assets/stickers/postage/postmark.png", "name": "postmark", "w": 300, "h": 202 },
+    { "file": "assets/stickers/postage/airmail-tag.png", "name": "airmail-tag", "w": 300, "h": 180 },
+    { "file": "assets/stickers/postage/airmail-stripe.png", "name": "airmail-stripe", "w": 300, "h": 51 }
+  ],
+  "seals": [
+    { "file": "assets/stickers/seals/wax-red-floral.png", "name": "wax-red-floral", "w": 300, "h": 298 },
+    { "file": "assets/stickers/seals/wax-gold-wheat.png", "name": "wax-gold-wheat", "w": 300, "h": 286 },
+    { "file": "assets/stickers/seals/wax-green-moon.png", "name": "wax-green-moon", "w": 300, "h": 297 }
+  ],
+  "fasteners": [
+    { "file": "assets/stickers/seals/ribbon-rose.png", "name": "ribbon-rose", "w": 300, "h": 216 },
+    { "file": "assets/stickers/seals/clip-brass.png", "name": "clip-brass", "w": 112, "h": 300 },
+    { "file": "assets/stickers/seals/twine-bow.png", "name": "twine-bow", "w": 300, "h": 235 }
+  ],
+  "washi": [
+    { "file": "assets/stickers/washi/washi-floral.png", "name": "washi-floral", "w": 620, "h": 67 },
+    { "file": "assets/stickers/washi/washi-stripe.png", "name": "washi-stripe", "w": 620, "h": 60 },
+    { "file": "assets/stickers/washi/washi-dots.png", "name": "washi-dots", "w": 620, "h": 67 },
+    { "file": "assets/stickers/washi/washi-kraft.png", "name": "washi-kraft", "w": 620, "h": 66 },
+    { "file": "assets/stickers/washi/washi-check.png", "name": "washi-check", "w": 620, "h": 60 }
+  ],
+  "botanical": [
+    { "file": "assets/stickers/botanical/rose-pressed.png", "name": "rose-pressed", "w": 181, "h": 300 },
+    { "file": "assets/stickers/botanical/lavender.png", "name": "lavender", "w": 111, "h": 300 },
+    { "file": "assets/stickers/botanical/eucalyptus.png", "name": "eucalyptus", "w": 145, "h": 300 },
+    { "file": "assets/stickers/botanical/fern.png", "name": "fern", "w": 188, "h": 300 },
+    { "file": "assets/stickers/botanical/daisy.png", "name": "daisy", "w": 212, "h": 300 },
+    { "file": "assets/stickers/botanical/branch-buds.png", "name": "branch-buds", "w": 122, "h": 300 },
+    { "file": "assets/stickers/botanical/autumn-leaves.png", "name": "autumn-leaves", "w": 202, "h": 300 },
+    { "file": "assets/stickers/botanical/babys-breath.png", "name": "babys-breath", "w": 230, "h": 300 }
+  ],
+  "doodles": [
+    { "file": "assets/stickers/doodles/arrow.png", "name": "arrow", "w": 250, "h": 153 },
+    { "file": "assets/stickers/doodles/heart.png", "name": "heart", "w": 141, "h": 144 },
+    { "file": "assets/stickers/doodles/underline-swash.png", "name": "underline-swash", "w": 300, "h": 78 },
+    { "file": "assets/stickers/doodles/starburst.png", "name": "starburst", "w": 175, "h": 209 },
+    { "file": "assets/stickers/doodles/ellipsis.png", "name": "ellipsis", "w": 120, "h": 52 },
+    { "file": "assets/stickers/doodles/flourish-divider.png", "name": "flourish-divider", "w": 300, "h": 115 },
+    { "file": "assets/stickers/doodles/asterisk.png", "name": "asterisk", "w": 113, "h": 144 },
+    { "file": "assets/stickers/doodles/exclamation.png", "name": "exclamation", "w": 130, "h": 188 }
+  ],
+  "ephemera": [
+    { "file": "assets/stickers/ephemera/notebook-corner.png", "name": "notebook-corner", "w": 289, "h": 300 },
+    { "file": "assets/stickers/ephemera/paper-corner.png", "name": "paper-corner", "w": 295, "h": 300 },
+    { "file": "assets/stickers/ephemera/ticket-stub.png", "name": "ticket-stub", "w": 300, "h": 175 },
+    { "file": "assets/stickers/ephemera/ink-blot.png", "name": "ink-blot", "w": 268, "h": 300 },
+    { "file": "assets/stickers/ephemera/coffee-ring.png", "name": "coffee-ring", "w": 286, "h": 300 },
+    { "file": "assets/stickers/ephemera/ink-splatter.png", "name": "ink-splatter", "w": 300, "h": 271 }
+  ]
+}
