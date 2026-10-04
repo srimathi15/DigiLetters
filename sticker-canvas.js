@@ -12,6 +12,7 @@
  */
 
 const CANVAS_STYLE_ID = "sticker-canvas-styles";
+const STICKERS_KEY = "letterStickers";
 
 function injectStyles() {
   if (document.getElementById(CANVAS_STYLE_ID)) return;
@@ -73,13 +74,69 @@ function injectStyles() {
   document.head.appendChild(style);
 }
 
+function parseRotation(wrap) {
+  if (wrap.dataset.rotation) {
+    return parseFloat(wrap.dataset.rotation) || 0;
+  }
+  const match = (wrap.style.transform || "").match(/rotate\((-?[\d.]+)deg\)/);
+  return match ? parseFloat(match[1]) : 0;
+}
+
+function stickerStateFromWrap(wrap) {
+  const img = wrap.querySelector("img.dl-placed-sticker");
+  return {
+    file: img?.dataset.stickerFile || img?.getAttribute("src") || "",
+    name: img?.dataset.stickerName || "",
+    category: img?.dataset.stickerCategory || "",
+    x: parseFloat(wrap.dataset.x) || parseFloat(wrap.style.left) || 0,
+    y: parseFloat(wrap.dataset.y) || parseFloat(wrap.style.top) || 0,
+    width: parseFloat(wrap.style.width) || wrap.offsetWidth,
+    height: parseFloat(wrap.style.height) || wrap.offsetHeight,
+    rotation: parseRotation(wrap),
+  };
+}
+
+function saveStickers(canvas) {
+  const stickers = [...canvas.querySelectorAll(".dl-sticker-wrap")].map(stickerStateFromWrap);
+  localStorage.setItem(STICKERS_KEY, JSON.stringify(stickers));
+}
+
+function restoreStickers(canvas) {
+  const raw = localStorage.getItem(STICKERS_KEY);
+  if (!raw) return;
+
+  let entries;
+  try {
+    entries = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (!Array.isArray(entries)) return;
+
+  entries.forEach((entry) => {
+    if (!entry?.file) return;
+    createPlacedSticker(
+      canvas,
+      { file: entry.file, name: entry.name, category: entry.category },
+      {
+        x: entry.x,
+        y: entry.y,
+        width: entry.width,
+        height: entry.height,
+        rotation: entry.rotation || 0,
+      },
+      false
+    );
+  });
+}
+
 function clearStickerSelection(canvas) {
   canvas.querySelectorAll(".dl-sticker-wrap.dl-selected").forEach((el) => {
     el.classList.remove("dl-selected");
   });
 }
 
-function enableStickerInteract(wrapperEl) {
+function enableStickerInteract(canvas, wrapperEl) {
   const startX = parseFloat(wrapperEl.style.left) || 0;
   const startY = parseFloat(wrapperEl.style.top) || 0;
   wrapperEl.dataset.x = String(startX);
@@ -97,6 +154,9 @@ function enableStickerInteract(wrapperEl) {
           target.style.top = `${y}px`;
           target.dataset.x = x;
           target.dataset.y = y;
+        },
+        end() {
+          saveStickers(canvas);
         },
       },
     })
@@ -120,11 +180,14 @@ function enableStickerInteract(wrapperEl) {
           target.dataset.x = x;
           target.dataset.y = y;
         },
+        end() {
+          saveStickers(canvas);
+        },
       },
     });
 }
 
-function enableStickerRotate(wrapperEl, handleEl) {
+function enableStickerRotate(canvas, wrapperEl, handleEl) {
   let rotating = false;
   let centerX = 0;
   let centerY = 0;
@@ -143,6 +206,7 @@ function enableStickerRotate(wrapperEl, handleEl) {
     if (!rotating) return;
     const angle =
       Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI) + 90;
+    wrapperEl.dataset.rotation = String(angle);
     wrapperEl.style.transform = `rotate(${angle}deg)`;
   });
 
@@ -151,6 +215,7 @@ function enableStickerRotate(wrapperEl, handleEl) {
     if (handleEl.hasPointerCapture(e.pointerId)) {
       handleEl.releasePointerCapture(e.pointerId);
     }
+    saveStickers(canvas);
   });
 }
 
@@ -187,32 +252,73 @@ document.addEventListener("DOMContentLoaded", () => {
       placeStickerOnCanvas(canvas, sticker, dropX, dropY);
     });
 
+    document.addEventListener("sticker-place", (e) => {
+      const sticker = e.detail?.sticker;
+      if (!sticker) return;
+      const rect = canvas.getBoundingClientRect();
+      placeStickerOnCanvas(
+        canvas,
+        sticker,
+        e.detail.clientX - rect.left,
+        e.detail.clientY - rect.top
+      );
+    });
+
+    document.addEventListener("sticker-selected", (e) => {
+      if (!e.detail) return;
+      const rect = canvas.getBoundingClientRect();
+      placeStickerOnCanvas(canvas, e.detail, rect.width / 2, rect.height / 2);
+    });
+
     canvas.addEventListener("click", (e) => {
       if (e.target.closest(".dl-sticker-wrap")) return;
       clearStickerSelection(canvas);
     });
+
+    restoreStickers(canvas);
   });
   
   function placeStickerOnCanvas(canvas, sticker, dropX, dropY) {
     const displayW = Math.min(sticker.w, 90);
     const scale = displayW / sticker.w;
     const displayH = sticker.h * scale;
+    createPlacedSticker(
+      canvas,
+      sticker,
+      {
+        x: dropX - displayW / 2,
+        y: dropY - displayH / 2,
+        width: displayW,
+        height: displayH,
+        rotation: 0,
+      },
+      true
+    );
+  }
 
+  function createPlacedSticker(canvas, sticker, layout, persist) {
     const wrap = document.createElement("div");
     wrap.className = "dl-sticker-wrap";
     wrap.style.position = "absolute";
-    wrap.style.left = `${dropX - displayW / 2}px`;
-    wrap.style.top = `${dropY - displayH / 2}px`;
-    wrap.style.width = `${displayW}px`;
-    wrap.style.height = `${displayH}px`;
+    wrap.style.left = `${layout.x}px`;
+    wrap.style.top = `${layout.y}px`;
+    wrap.style.width = `${layout.width}px`;
+    wrap.style.height = `${layout.height}px`;
     wrap.style.zIndex = "20";
     wrap.style.pointerEvents = "auto";
-  
+    wrap.dataset.x = String(layout.x);
+    wrap.dataset.y = String(layout.y);
+    wrap.dataset.rotation = String(layout.rotation || 0);
+    if (layout.rotation) {
+      wrap.style.transform = `rotate(${layout.rotation}deg)`;
+    }
+
     const img = document.createElement("img");
     img.src = sticker.file;
-    img.alt = sticker.name;
-    img.dataset.stickerName = sticker.name;
-    img.dataset.stickerCategory = sticker.category;
+    img.alt = sticker.name || "";
+    img.dataset.stickerFile = sticker.file;
+    img.dataset.stickerName = sticker.name || "";
+    img.dataset.stickerCategory = sticker.category || "";
     img.className = "dl-placed-sticker";
     img.style.width = "100%";
     img.style.height = "100%";
@@ -241,10 +347,15 @@ document.addEventListener("DOMContentLoaded", () => {
     deleteBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       wrap.remove();
+      saveStickers(canvas);
     });
 
-    enableStickerInteract(wrap);
-    enableStickerRotate(wrap, rotateHandle);
-  
+    enableStickerInteract(canvas, wrap);
+    enableStickerRotate(canvas, wrap, rotateHandle);
+
     canvas.appendChild(wrap);
+
+    if (persist) {
+      saveStickers(canvas);
+    }
   }

@@ -1,0 +1,31 @@
+/* DigiLetters: self-hosted letter fonts (added in Phase A).
+   Not linked to any page yet. Phase 3 wires them into write.html
+   and tailwind.config.js. All fonts: SIL Open Font License (see OFL-*.txt). */
+
+@font-face {
+  font-family: 'Kalam';
+  src: url('kalam-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dancing Script';
+  src: url('dancing-script.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cedarville Cursive';
+  src: url('cedarville-cursive.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'La Belle Aurore';
+  src: url('la-belle-aurore.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}

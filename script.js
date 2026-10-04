@@ -66,11 +66,3 @@ if (editor) {
     editor.value = savedDraft;
   }
 }
-
-const sealLink = document.querySelector('a[href="seal.html"]');
-
-if (sealLink) {
-  sealLink.addEventListener('click', () => {
-    localStorage.removeItem('letterDraft');
-  });
-}
