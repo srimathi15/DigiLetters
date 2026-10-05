@@ -1,11 +1,60 @@
-/* DigiLetters: self-hosted letter fonts (added in Phase A).
-   Not linked to any page yet. Phase 3 wires them into write.html
-   and tailwind.config.js. All fonts: SIL Open Font License (see OFL-*.txt). */
+/* DigiLetters: all fonts, self-hosted (no Google Fonts request).
+   Linked from every page: <link rel="stylesheet" href="assets/fonts/fonts.css">
+   Licences: OFL-*.txt (SIL Open Font License) and LICENSE-*.txt (Apache 2.0). */
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('cormorant-garamond.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('cormorant-garamond-italic.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Special Elite';
+  src: url('special-elite.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Caveat';
+  src: url('caveat.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Homemade Apple';
+  src: url('homemade-apple.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Shadows Into Light';
+  src: url('shadows-into-light.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 @font-face {
   font-family: 'Kalam';
   src: url('kalam-regular.woff2') format('woff2');
   font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -13,6 +62,7 @@
   font-family: 'Dancing Script';
   src: url('dancing-script.woff2') format('woff2');
   font-weight: 400 700;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -20,6 +70,7 @@
   font-family: 'Cedarville Cursive';
   src: url('cedarville-cursive.woff2') format('woff2');
   font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -27,5 +78,6 @@
   font-family: 'La Belle Aurore';
   src: url('la-belle-aurore.woff2') format('woff2');
   font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }

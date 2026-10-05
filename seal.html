@@ -3,17 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Seal Your Letter — DigiLetters</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat&family=Homemade+Apple&family=Shadows+Into+Light&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#2A1C12">
+  <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
+  <meta property="og:title" content="DigiLetters">
+  <meta property="og:description" content="Someone sealed a letter for you. Break the seal to read it.">
+  <meta property="og:image" content="assets/ui/og-image-kraft.jpg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
+  <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="src/output.css">
+  <title>Seal your letter · DigiLetters</title>
 </head>
-<body class="min-h-screen bg-amber-50 p-4 sm:p-8">
-  <h1 class="text-3xl font-bold text-amber-900 mb-4">Seal Your Letter</h1>
-  <a href="view.html" class="text-blue-600 underline mb-6 block">Preview Recipient View</a>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="site-logo">
+      <img src="assets/seal/seal-red-floral-whole.png" alt="" class="h-8 w-8">
+      DigiLetters
+    </a>
+    <a href="templates.html" class="btn btn-primary text-sm">Write a letter</a>
+  </header>
 
-  <div class="mx-auto w-full max-w-sm">
+  <!-- Step 3.1: shared look only. The real envelope arrives in Phase 4. -->
+  <div class="px-4 pt-2 text-center">
+    <p class="eyebrow">Step 3 of 3</p>
+    <h1 class="mt-2 text-4xl sm:text-5xl">Seal your letter</h1>
+    <div class="mt-3 flex justify-center gap-3"><a href="write.html" class="btn text-sm">Back to desk</a><a href="view.html" class="btn text-sm">Preview</a></div>
+  </div>
+
+  <div class="mx-auto mt-8 w-full max-w-sm px-4 pb-16">
     <div class="relative mx-auto h-[420px] w-[260px] sm:h-[460px] sm:w-[280px]">
       <div id="letter-preview" class="absolute bottom-32 left-1/2 z-10 h-[600px] w-[500px] origin-bottom -translate-x-1/2 scale-[0.48] bg-cover bg-center shadow-md sm:bottom-36 sm:scale-50">
         <div class="absolute inset-0 bg-white/40"></div>
@@ -27,7 +45,7 @@
       </div>
     </div>
 
-    <button id="seal-send-btn" type="button" class="mt-8 block w-full rounded-full bg-amber-800 px-6 py-3 text-lg font-bold text-amber-50 shadow-md hover:bg-amber-900 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-amber-800">Seal &amp; Send</button>
+    <button id="seal-send-btn" type="button" class="btn btn-primary mt-8 w-full text-lg">Seal &amp; Send</button>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>

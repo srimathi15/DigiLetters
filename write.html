@@ -2,26 +2,57 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Write Your Letter — DigiLetters</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat&family=Homemade+Apple&family=Shadows+Into+Light&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2A1C12">
+  <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
+  <meta property="og:title" content="DigiLetters">
+  <meta property="og:description" content="Someone sealed a letter for you. Break the seal to read it.">
+  <meta property="og:image" content="assets/ui/og-image-kraft.jpg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
+  <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="src/output.css">
+  <title>Write your letter · DigiLetters</title>
 </head>
-<body class="p-8">
-  <h1 class="text-3xl font-bold text-amber-900 mb-4">Write Your Letter</h1>
-  <a href="seal.html" class="text-blue-600 underline mb-6 block">Seal & Send</a>
-  <button data-font="font-caveat">Font 1</button>
-  <button data-font="font-apple">Font 2</button>
-  <button data-font="font-shadows">Font 3</button>
-  <button id="inspire-btn">Need inspiration?</button>
-  <p id="prompt-display" class="italic text-gray-500 mb-2"></p>
-  <div id="letter-canvas" class="relative w-[500px] h-[600px]">
-    <div class="absolute inset-0 bg-white/40"></div>
-    <textarea id="letter-editor" class="relative z-10 w-[500px] h-[600px] p-6 leading-relaxed text-lg resize-none" placeholder="Dear…"></textarea>
-  </div>
-  <!-- stickers/photo/audio toolbar goes here -->
-  <div id="sticker-picker"></div>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="site-logo">
+      <img src="assets/seal/seal-red-floral-whole.png" alt="" class="h-8 w-8">
+      DigiLetters
+    </a>
+    <a href="templates.html" class="btn btn-primary text-sm">Write a letter</a>
+  </header>
+
+  <!-- Step 3.1: shared look only. The full desk layout arrives in Step 3.2. -->
+  <main class="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+    <div class="pt-2 text-center">
+      <p class="eyebrow">Step 2 of 3</p>
+      <h1 class="mt-2 text-4xl sm:text-5xl">Write your letter</h1>
+    </div>
+
+    <div class="panel mt-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <button class="btn text-sm" data-font="font-caveat">Font 1</button>
+        <button class="btn text-sm" data-font="font-apple">Font 2</button>
+        <button class="btn text-sm" data-font="font-shadows">Font 3</button>
+        <button class="btn btn-dark text-sm" id="inspire-btn">Need inspiration?</button>
+        <a href="seal.html" class="btn btn-primary ml-auto text-sm">Seal &amp; send</a>
+      </div>
+      <p id="prompt-display" class="mt-3 min-h-[1.5rem] font-display text-lg italic text-cream"></p>
+
+      <div class="mt-4 overflow-x-auto">
+        <div id="letter-canvas" class="relative mx-auto w-[500px] h-[600px] shadow-paper">
+          <div class="absolute inset-0 bg-white/40"></div>
+          <textarea id="letter-editor" class="relative z-10 w-[500px] h-[600px] p-6 leading-relaxed text-lg text-ink resize-none" placeholder="Dear…"></textarea>
+        </div>
+      </div>
+
+      <!-- stickers/photo/audio toolbar goes here -->
+      <div id="sticker-picker" class="mt-6 flex justify-center text-ink"></div>
+    </div>
+  </main>
+
   <script src="script.js"></script>
   <script type="module" src="sticker-picker.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>

@@ -2,11 +2,89 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>DigiLetters</title>
-  <link rel="stylesheet" href="./src/output.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2A1C12">
+  <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
+  <meta property="og:title" content="DigiLetters">
+  <meta property="og:description" content="Someone sealed a letter for you. Break the seal to read it.">
+  <meta property="og:image" content="assets/ui/og-image-kraft.jpg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
+  <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="src/output.css">
+  <title>DigiLetters · Write it by hand. Seal it with wax.</title>
 </head>
-<body class="p-8">
-  <h1 class="text-3xl font-bold text-amber-900 mb-4">DigiLetters</h1>
-  <a href="templates.html" class="text-blue-600 underline mb-6 block">Start Writing</a>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="site-logo">
+      <img src="assets/seal/seal-red-floral-whole.png" alt="" class="h-8 w-8">
+      DigiLetters
+    </a>
+    <a href="templates.html" class="btn btn-primary text-sm">Write a letter</a>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="relative mx-auto max-w-6xl overflow-hidden bg-[#1a1009] sm:rounded-3xl">
+      <picture>
+        <source media="(min-width: 768px)" srcset="assets/ui/hero.jpg">
+        <img src="assets/ui/hero-mobile.jpg" alt="A sealed envelope, a handwritten letter, a quill and a candle on a wooden desk" class="block aspect-[4/5] w-full object-cover md:aspect-[16/10]">
+      </picture>
+      <div class="absolute inset-x-0 top-0 aspect-[4/5] bg-gradient-to-t from-[#1a1009] via-transparent to-transparent md:inset-0 md:aspect-auto md:bg-gradient-to-r md:from-[#1a1009]/95 md:via-[#1a1009]/55 md:to-transparent"></div>
+      <div class="relative -mt-20 px-6 pb-6 sm:px-10 md:absolute md:inset-y-0 md:left-0 md:mt-0 md:flex md:max-w-xl md:flex-col md:justify-center md:p-14">
+        <p class="eyebrow">Letters, the slow way</p>
+        <h1 class="mt-2 text-[2.6rem] leading-[1.05] sm:text-6xl">Write it by hand.<br>Seal it with wax.</h1>
+        <p class="mt-4 max-w-md text-[0.95rem] leading-relaxed text-cream/90">
+          Pick a paper, write in a handwriting you love, tuck in pressed flowers and stamps, then seal it in an envelope.
+          They get a link, break the seal, and read.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="templates.html" class="btn btn-primary">Start writing</a>
+          <a href="#how" class="btn">How it works</a>
+        </div>
+        <p class="mt-4 text-xs text-tan">No account. No sign-up. Ever.</p>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-14 sm:px-6">
+      <p class="eyebrow text-center">How it works</p>
+      <h2 class="mt-2 text-center text-4xl sm:text-5xl">Three quiet steps</h2>
+
+      <ol class="mt-10 grid gap-6 md:grid-cols-3">
+        <li class="panel text-center">
+          <div class="mx-auto flex h-36 items-center justify-center">
+            <div class="h-32 w-28 rotate-[-4deg] bg-cover bg-center p-3 text-left font-caveat text-lg leading-tight text-ink shadow-paper" style="background-image: url('assets/templates/Paper-floral.jpg')">Dear Meera,<br>the fern is still in my book…</div>
+          </div>
+          <p class="eyebrow mt-4">Step 1</p>
+          <h3 class="mt-1 text-3xl">Write</h3>
+          <p class="mt-2 text-sm leading-relaxed text-cream/85">Choose a paper and one of seven handwriting styles. Decorate it with pressed flowers, stamps and washi tape.</p>
+        </li>
+        <li class="panel text-center">
+          <div class="mx-auto flex h-36 items-center justify-center">
+            <img src="assets/seal/seal-red-floral-whole.png" alt="" class="h-28 w-28 rotate-[-8deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">
+          </div>
+          <p class="eyebrow mt-4">Step 2</p>
+          <h3 class="mt-1 text-3xl">Seal</h3>
+          <p class="mt-2 text-sm leading-relaxed text-cream/85">Fold it into a kraft, ivory or sage envelope and press a wax seal of your choice.</p>
+        </li>
+        <li class="panel text-center">
+          <div class="mx-auto flex h-36 items-center justify-center">
+            <img src="assets/stickers/postage/stamp-bird.png" alt="" class="h-32 rotate-[5deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">
+          </div>
+          <p class="eyebrow mt-4">Step 3</p>
+          <h3 class="mt-1 text-3xl">Send</h3>
+          <p class="mt-2 text-sm leading-relaxed text-cream/85">Share the link on WhatsApp or anywhere. They break the seal, and the letter slides out.</p>
+        </li>
+      </ol>
+
+      <div class="mt-12 text-center">
+        <a href="templates.html" class="btn btn-primary">Write your first letter</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="px-4 pb-10 text-center text-xs text-tan">DigiLetters · made for slow, kind words</footer>
 </body>
 </html>

@@ -1,3 +1,63 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Shared DigiLetters look. Pages use these few classes so every page
+   matches; everything else stays as Tailwind utilities in the HTML. */
+
+@layer base {
+  body {
+    @apply min-h-screen bg-desk font-type text-cream antialiased;
+  }
+  /* The walnut desk stays still while the page scrolls. A fixed layer is
+     used instead of background-attachment: fixed, which phones ignore. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #2A1C12 url("../assets/ui/bg-desk.jpg") center / cover no-repeat;
+  }
+  h1, h2, h3 {
+    @apply font-display font-semibold text-parch;
+  }
+  a {
+    @apply text-cream;
+  }
+  :focus-visible {
+    outline: 2px solid #C9A876;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* top bar on every page */
+  .site-header {
+    @apply mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6;
+  }
+  .site-logo {
+    @apply flex items-center gap-2 font-display text-2xl font-semibold text-parch no-underline;
+  }
+
+  /* dark glass panel that sits on the desk */
+  .panel {
+    @apply rounded-2xl border border-tan/25 bg-[rgba(30,19,11,0.62)] p-5 sm:p-7;
+    backdrop-filter: blur(2px);
+  }
+
+  /* small uppercase label above headings */
+  .eyebrow {
+    @apply text-xs uppercase tracking-[0.14em] text-tan;
+  }
+
+  /* buttons */
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-tan bg-parch px-5 py-2 font-type text-base text-ink no-underline transition duration-150 hover:bg-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-oxblood bg-oxblood text-parch hover:bg-[#661925];
+  }
+  .btn-dark {
+    @apply border-walnut bg-walnut text-parch hover:bg-[#5a391d];
+  }
+}

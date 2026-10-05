@@ -2,38 +2,93 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Choose a Template — DigiLetters</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2A1C12">
+  <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
+  <meta property="og:title" content="DigiLetters">
+  <meta property="og:description" content="Someone sealed a letter for you. Break the seal to read it.">
+  <meta property="og:image" content="assets/ui/og-image-kraft.jpg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
+  <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="src/output.css">
+  <title>Choose your paper · DigiLetters</title>
 </head>
-<body class="p-8">
-  <h1 class="text-3xl font-bold text-amber-900 mb-4">Choose a Template</h1>
-  <a href="write.html" class="text-blue-600 underline mb-6 block">Continue</a>
-  <div class="grid grid-cols-3 grid-rows-2 gap-4">
-    <div>
-      <div class="h-48 cursor-pointer bg-cover bg-center" style="background-image: url('assets/templates/Paper-blotchy.jpg')" data-template="assets/templates/Paper-blotchy.jpg"></div>
-      <p class="text-sm">Blotchy</p>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="site-logo">
+      <img src="assets/seal/seal-red-floral-whole.png" alt="" class="h-8 w-8">
+      DigiLetters
+    </a>
+    <a href="templates.html" class="btn btn-primary text-sm">Write a letter</a>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+    <div class="pt-4 text-center sm:pt-8">
+      <p class="eyebrow">Step 1 of 3</p>
+      <h1 class="mt-2 text-4xl sm:text-5xl">Choose your paper</h1>
+      <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-cream/85">Tap a sheet to start writing on it. You can come back and change it any time.</p>
     </div>
-    <div>
-      <div class="h-48 cursor-pointer bg-cover bg-center" style="background-image: url('assets/templates/Paper-crumpled.jpg')" data-template="assets/templates/Paper-crumpled.jpg"></div>
-      <p class="text-sm">Crumpled</p>
+
+    <div class="mt-8 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+      <button type="button" data-template="assets/templates/Paper-plain.jpg" aria-pressed="false"
+        class="group rounded-xl p-2 text-left transition hover:bg-white/5 aria-pressed:bg-white/10 aria-pressed:ring-2 aria-pressed:ring-tan">
+        <span class="relative block aspect-[5/6] rotate-[-1.5deg] bg-cover bg-center shadow-paper transition group-hover:rotate-0" style="background-image: url('assets/templates/Paper-plain.jpg')">
+          <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
+          <span class="absolute right-2 top-2 hidden rounded-full bg-oxblood px-2 py-0.5 text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
+        </span>
+        <span class="mt-3 block font-display text-xl font-semibold text-parch sm:text-2xl">Plain</span>
+        <span class="block text-xs text-cream/75">Clean cotton cream</span>
+      </button>
+      <button type="button" data-template="assets/templates/Paper-floral.jpg" aria-pressed="false"
+        class="group rounded-xl p-2 text-left transition hover:bg-white/5 aria-pressed:bg-white/10 aria-pressed:ring-2 aria-pressed:ring-tan">
+        <span class="relative block aspect-[5/6] rotate-[1deg] bg-cover bg-center shadow-paper transition group-hover:rotate-0" style="background-image: url('assets/templates/Paper-floral.jpg')">
+          <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
+          <span class="absolute right-2 top-2 hidden rounded-full bg-oxblood px-2 py-0.5 text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
+        </span>
+        <span class="mt-3 block font-display text-xl font-semibold text-parch sm:text-2xl">Floral</span>
+        <span class="block text-xs text-cream/75">Pressed flowers in the corners</span>
+      </button>
+      <button type="button" data-template="assets/templates/Paper-ornate.jpg" aria-pressed="false"
+        class="group rounded-xl p-2 text-left transition hover:bg-white/5 aria-pressed:bg-white/10 aria-pressed:ring-2 aria-pressed:ring-tan">
+        <span class="relative block aspect-[5/6] rotate-[-0.5deg] bg-cover bg-center shadow-paper transition group-hover:rotate-0" style="background-image: url('assets/templates/Paper-ornate.jpg')">
+          <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
+          <span class="absolute right-2 top-2 hidden rounded-full bg-oxblood px-2 py-0.5 text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
+        </span>
+        <span class="mt-3 block font-display text-xl font-semibold text-parch sm:text-2xl">Ornate</span>
+        <span class="block text-xs text-cream/75">A fine engraved border</span>
+      </button>
+      <button type="button" data-template="assets/templates/Paper-speckled.jpg" aria-pressed="false"
+        class="group rounded-xl p-2 text-left transition hover:bg-white/5 aria-pressed:bg-white/10 aria-pressed:ring-2 aria-pressed:ring-tan">
+        <span class="relative block aspect-[5/6] rotate-[1.5deg] bg-cover bg-center shadow-paper transition group-hover:rotate-0" style="background-image: url('assets/templates/Paper-speckled.jpg')">
+          <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
+          <span class="absolute right-2 top-2 hidden rounded-full bg-oxblood px-2 py-0.5 text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
+        </span>
+        <span class="mt-3 block font-display text-xl font-semibold text-parch sm:text-2xl">Speckled</span>
+        <span class="block text-xs text-cream/75">Handmade, with petals</span>
+      </button>
+      <button type="button" data-template="assets/templates/Paper-blotchy.jpg" aria-pressed="false"
+        class="group rounded-xl p-2 text-left transition hover:bg-white/5 aria-pressed:bg-white/10 aria-pressed:ring-2 aria-pressed:ring-tan">
+        <span class="relative block aspect-[5/6] rotate-[-1deg] bg-cover bg-center shadow-paper transition group-hover:rotate-0" style="background-image: url('assets/templates/Paper-blotchy.jpg')">
+          <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
+          <span class="absolute right-2 top-2 hidden rounded-full bg-oxblood px-2 py-0.5 text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
+        </span>
+        <span class="mt-3 block font-display text-xl font-semibold text-parch sm:text-2xl">Tea-stained</span>
+        <span class="block text-xs text-cream/75">Soft stains at the edges</span>
+      </button>
+      <button type="button" data-template="assets/templates/Paper-crumpled.jpg" aria-pressed="false"
+        class="group rounded-xl p-2 text-left transition hover:bg-white/5 aria-pressed:bg-white/10 aria-pressed:ring-2 aria-pressed:ring-tan">
+        <span class="relative block aspect-[5/6] rotate-[0.5deg] bg-cover bg-center shadow-paper transition group-hover:rotate-0" style="background-image: url('assets/templates/Paper-crumpled.jpg')">
+          <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
+          <span class="absolute right-2 top-2 hidden rounded-full bg-oxblood px-2 py-0.5 text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
+        </span>
+        <span class="mt-3 block font-display text-xl font-semibold text-parch sm:text-2xl">Crumpled</span>
+        <span class="block text-xs text-cream/75">Read, folded, kept</span>
+      </button>
     </div>
-    <div>
-      <div class="h-48 cursor-pointer bg-cover bg-center" style="background-image: url('assets/templates/Paper-floral.jpg')" data-template="assets/templates/Paper-floral.jpg"></div>
-      <p class="text-sm">Floral</p>
-    </div>
-    <div>
-      <div class="h-48 cursor-pointer bg-cover bg-center" style="background-image: url('assets/templates/Paper-ornate.jpg')" data-template="assets/templates/Paper-ornate.jpg"></div>
-      <p class="text-sm">Ornate</p>
-    </div>
-    <div>
-      <div class="h-48 cursor-pointer bg-cover bg-center" style="background-image: url('assets/templates/Paper-plain.jpg')" data-template="assets/templates/Paper-plain.jpg"></div>
-      <p class="text-sm">Plain</p>
-    </div>
-    <div>
-      <div class="h-48 cursor-pointer bg-cover bg-center" style="background-image: url('assets/templates/Paper-speckled.jpg')" data-template="assets/templates/Paper-speckled.jpg"></div>
-      <p class="text-sm">Speckled</p>
-    </div>
-  </div>
+  </main>
+
   <script src="script.js"></script>
 </body>
 </html>

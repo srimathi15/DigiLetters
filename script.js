@@ -26,6 +26,12 @@ templateCards.forEach(card => {
 
 const savedTemplate = localStorage.getItem('selectedTemplate');
 
+// Show which paper is currently chosen on the template page
+templateCards.forEach(card => {
+  const isChosen = card.dataset.template === (savedTemplate || 'assets/templates/Paper-plain.jpg');
+  card.setAttribute('aria-pressed', isChosen ? 'true' : 'false');
+});
+
 
 if (editor && savedTemplate) {
   editor.style.backgroundImage = `url('${savedTemplate}')`;

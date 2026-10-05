@@ -5,24 +5,53 @@ photos/audio, seal it, get a shareable link. Recipient opens an animated
 vintage envelope. No login, ever.
 
 ## Stack
-- HTML5 + Tailwind CSS v3 (utility classes only, no hand-written CSS files)
+- HTML5 + Tailwind CSS v3
 - Vanilla JavaScript, no framework
-- interact.js — drag/resize/rotate for stickers and photos
-- GSAP — seal-crack, envelope-open, letter-slide animations
-- MediaRecorder API — in-browser voice recording
-- Firebase Firestore — letter documents; Firebase Storage — photo/audio files
+- interact.js: drag/resize/rotate for stickers and photos
+- GSAP: seal-crack, envelope-open, letter-slide animations
+- MediaRecorder API: in-browser voice recording
+- Firebase Firestore: letter documents (Storage only if photos/voice are enabled)
 - Hosting: Netlify or Vercel, auto-deploy from GitHub
 
 ## Build command
-npm run build:css   (Tailwind watcher — must be running during dev)
+npm run build:css   (Tailwind watcher, must be running during dev)
+Always test through Live Server (http://), never by opening files directly.
 
 ## Aesthetic
 Vintage, candlelit, botanical, parchment textures. Warm ambers, soft
 shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
+- Headings: Cormorant Garamond (`font-display`)
+- Interface text and buttons: Special Elite (`font-type`)
+- Letter fonts: Caveat, Homemade Apple, Shadows Into Light, Kalam,
+  Dancing Script, Cedarville Cursive, La Belle Aurore
+- Colours live in tailwind.config.js (parch, cream, tan, brass, walnut,
+  desk, ink, oxblood, rose, sage)
+
+## Styling rules
+- Use Tailwind utility classes in the HTML.
+- A small set of shared classes lives in src/input.css (`.site-header`,
+  `.site-logo`, `.panel`, `.eyebrow`, `.btn`, `.btn-primary`, `.btn-dark`,
+  and the desk background on `body`). Reuse them; add new shared classes
+  there only when several pages need the same look.
+- All fonts are self-hosted in assets/fonts and loaded by
+  assets/fonts/fonts.css. Do not add Google Fonts links.
+- Every page has the same <head> block (viewport, favicon, fonts.css,
+  src/output.css) and the same site header.
 
 ## Rules
 - No accounts/auth anywhere, ever.
 - Every letter = one Firestore document, keyed by crypto.randomUUID().
-- Never introduce React/Vue/any framework — stay vanilla JS.
+- Never introduce React/Vue/any framework. Stay vanilla JS.
 - Mobile-first responsive design always.
-- Tailwind config content path is ./index.html — update if new HTML files added.
+- Tailwind scans ./*.html, ./*.js and ./src/**/*.{html,js}. Classes added
+  from JavaScript must be written out in full so Tailwind can find them.
+
+## Assets
+- assets/templates: 6 letter papers (Paper-*.jpg)
+- assets/stickers: sticker library, listed in stickers.json
+- assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json
+- assets/seal: 4 wax seals, each whole + two cracked halves
+- assets/ui: desk background, icons/, photo frame, voice tag, hero,
+  favicons, link previews, "letter not found" envelopes
+- assets/sounds: paper-slide-in/out, wax-press, wax-crack (CC0)
+- assets/fonts: woff2 files, fonts.css, licences
