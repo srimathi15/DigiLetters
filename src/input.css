@@ -93,3 +93,19 @@
   .font-choice.font-kalam { @apply text-lg; }
   .letter-ink::placeholder { color: rgba(43, 29, 20, 0.45); }
 }
+
+@layer components {
+  /* seal page */
+  .env-layer {
+    @apply pointer-events-none absolute left-0 top-[700px] h-[1200px] w-[1200px] select-none;
+  }
+  .choice-card {
+    @apply flex flex-col items-center gap-1 rounded-xl border border-tan/40 bg-white/5 p-2 text-sm text-cream transition hover:border-tan aria-pressed:border-2 aria-pressed:border-parch aria-pressed:bg-white/15;
+  }
+  .seal-choice {
+    @apply flex aspect-square items-center justify-center rounded-full border border-tan/40 bg-white/5 p-1.5 transition hover:border-tan aria-pressed:border-2 aria-pressed:border-parch aria-pressed:bg-white/15;
+  }
+  .seal-choice img {
+    @apply h-full w-full object-contain;
+  }
+}

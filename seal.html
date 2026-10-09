@@ -24,29 +24,79 @@
     <a href="templates.html" class="btn btn-primary text-sm">Write a letter</a>
   </header>
 
-  <!-- Step 3.1: shared look only. The real envelope arrives in Phase 4. -->
-  <div class="px-4 pt-2 text-center">
-    <p class="eyebrow">Step 3 of 3</p>
-    <h1 class="mt-2 text-4xl sm:text-5xl">Seal your letter</h1>
-    <div class="mt-3 flex justify-center gap-3"><a href="write.html" class="btn text-sm">Back to desk</a><a href="view.html" class="btn text-sm">Preview</a></div>
-  </div>
-
-  <div class="mx-auto mt-8 w-full max-w-sm px-4 pb-16">
-    <div class="relative mx-auto h-[420px] w-[260px] sm:h-[460px] sm:w-[280px]">
-      <div id="letter-preview" class="absolute bottom-32 left-1/2 z-10 h-[600px] w-[500px] origin-bottom -translate-x-1/2 scale-[0.48] bg-cover bg-center shadow-md sm:bottom-36 sm:scale-50">
-        <div id="letter-text" class="letter-ink relative z-10 h-full overflow-hidden whitespace-pre-wrap"></div>
-        <div id="letter-stickers" class="pointer-events-none absolute inset-0 z-20"></div>
-      </div>
-
-      <div class="absolute bottom-0 left-0 right-0 z-20 h-36 border border-amber-800/40 bg-amber-100 shadow-lg sm:h-40">
-        <div class="absolute -top-12 left-0 right-0 h-12 border-x border-t border-amber-800/30 bg-amber-200 [clip-path:polygon(0_100%,50%_0,100%_100%)]"></div>
-        <img id="wax-seal" src="assets/stickers/wax-seal.png" alt="Wax seal" class="pointer-events-none absolute left-1/2 top-1 z-30 h-auto w-[120px] max-w-none -translate-x-1/2">
-      </div>
+  <main class="mx-auto max-w-6xl px-3 pb-28 sm:px-6 lg:pb-16">
+    <div class="pt-1 text-center">
+      <p class="eyebrow">Step 3 of 3</p>
+      <h1 class="mt-1 text-3xl sm:text-5xl">Seal your letter</h1>
+      <p class="mx-auto mt-2 max-w-md text-sm text-cream/85">Choose an envelope and a wax seal. Your letter is folded, tucked inside and sealed.</p>
     </div>
 
-    <button id="seal-send-btn" type="button" class="btn btn-primary mt-8 w-full text-lg">Seal &amp; Send</button>
-  </div>
+    <div class="mt-5 lg:flex lg:items-start lg:justify-center lg:gap-14">
 
+      <!-- the envelope stage: 1200 x 1900 inside, scaled to fit (seal.js) -->
+      <div id="seal-frame" class="relative mx-auto aspect-[12/19] w-full max-w-[17rem] sm:max-w-[24rem] lg:mx-0 lg:w-[calc((100vh-250px)*0.63)] lg:max-w-[24rem] lg:shrink-0">
+        <div id="seal-stage" class="absolute left-0 top-0 h-[1900px] w-[1200px] origin-top-left">
+          <img id="env-flap-open" class="env-layer z-[1]" src="assets/envelope/kraft/env-flap-open.webp" alt="">
+          <img id="env-back" class="env-layer z-[2]" src="assets/envelope/kraft/env-back.webp" alt="">
+          <div id="stage-letter" class="absolute left-[275px] top-0 z-[3] origin-top-left scale-[1.3] shadow-paper" aria-label="Your letter"></div>
+          <img id="env-front" class="env-layer z-[4]" src="assets/envelope/kraft/env-front.webp" alt="">
+          <img id="env-flap-closed" class="env-layer z-[5] hidden" src="assets/envelope/kraft/env-flap-closed.webp" alt="">
+          <img id="stage-seal" class="absolute left-[960px] top-[520px] z-[6] w-[190px] rotate-[-10deg] drop-shadow-[0_14px_14px_rgba(0,0,0,0.5)]" src="assets/seal/seal-red-floral-whole.png" alt="">
+        </div>
+      </div>
+
+      <!-- choices -->
+      <section class="panel mt-6 lg:mt-0 lg:w-[380px]" aria-label="Envelope and seal">
+        <h2 class="text-2xl">Envelope</h2>
+        <div class="mt-3 grid grid-cols-3 gap-3" role="group" aria-label="Envelope colour">
+          <button type="button" class="choice-card" data-envelope="kraft" aria-pressed="false">
+            <img src="assets/ui/envelope-empty-kraft.webp" alt="" class="w-full">
+            <span>Kraft</span>
+          </button>
+          <button type="button" class="choice-card" data-envelope="ivory" aria-pressed="false">
+            <img src="assets/ui/envelope-empty-ivory.webp" alt="" class="w-full">
+            <span>Ivory</span>
+          </button>
+          <button type="button" class="choice-card" data-envelope="sage" aria-pressed="false">
+            <img src="assets/ui/envelope-empty-sage.webp" alt="" class="w-full">
+            <span>Sage</span>
+          </button>
+        </div>
+
+        <h2 class="mt-6 text-2xl">Wax seal</h2>
+        <div class="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Wax seal">
+          <button type="button" class="seal-choice" data-seal="red-floral" aria-pressed="false" title="Red floral">
+            <img src="assets/seal/seal-red-floral-whole.png" alt="Red floral">
+          </button>
+          <button type="button" class="seal-choice" data-seal="quill" aria-pressed="false" title="Quill">
+            <img src="assets/seal/seal-quill-whole.png" alt="Quill">
+          </button>
+          <button type="button" class="seal-choice" data-seal="gold-wheat" aria-pressed="false" title="Gold wheat">
+            <img src="assets/seal/seal-gold-wheat-whole.png" alt="Gold wheat">
+          </button>
+          <button type="button" class="seal-choice" data-seal="green-moon" aria-pressed="false" title="Green moon">
+            <img src="assets/seal/seal-green-moon-whole.png" alt="Green moon">
+          </button>
+        </div>
+        <p id="seal-name" class="mt-2 text-center text-sm text-tan">Red floral</p>
+
+        <p id="seal-message" class="mt-5 hidden rounded-xl border border-rose/50 bg-oxblood/30 px-4 py-3 text-sm text-parch" role="status"></p>
+
+        <div class="mt-6 hidden gap-3 sm:flex">
+          <a href="write.html" class="btn flex-1">Back to desk</a>
+          <button type="button" id="seal-btn" class="btn btn-primary flex-1">Seal letter</button>
+        </div>
+        <a href="write.html" class="btn mt-6 w-full sm:hidden">Back to desk</a>
+      </section>
+    </div>
+
+    <!-- phones: the main button stays at the bottom of the screen -->
+    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-tan/30 bg-[rgba(30,19,11,0.92)] px-4 py-3 sm:hidden">
+      <button type="button" id="seal-btn-mobile" class="btn btn-primary w-full">Seal letter</button>
+    </div>
+  </main>
+
+  <script src="letter-render.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
   <script src="seal.js"></script>
 </body>
