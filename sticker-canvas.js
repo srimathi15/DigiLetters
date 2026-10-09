@@ -1,78 +1,114 @@
 /**
- * DigiLetters — Sticker Drop Handler
- * Listens for stickers dragged from the picker panel and places them
- * as absolutely-positioned images inside #letter-canvas at the drop point.
+ * DigiLetters — Letter canvas + placed stickers
+ *
+ * The letter is always 500 x 600 "letter pixels" inside #letter-canvas.
+ * On narrow screens the whole canvas is scaled down with a CSS transform,
+ * so a sticker saved at x=400 is in the same spot on every screen
+ * (and later, on the recipient's screen too).
+ *
+ * Because of the scaling, every pointer movement (screen pixels) is
+ * divided by the current scale to get letter pixels.
  *
  * Depends on:
- *   - #letter-canvas existing in the DOM (position: relative wrapper)
- *   - sticker-picker.js dispatching dragstart with JSON data (see patch below)
- *
- * Include after sticker-picker.js:
- *   <script src="sticker-canvas.js" defer></script>
+ *   - #letter-frame  (sizes itself to the screen, keeps a 5:6 shape)
+ *   - #letter-canvas (inside the frame, fixed 500 x 600)
+ *   - interact.js
+ *   - sticker-picker.js dispatching "sticker-place" / "sticker-selected"
  */
 
 const CANVAS_STYLE_ID = "sticker-canvas-styles";
 const STICKERS_KEY = "letterStickers";
+const LETTER_W = 500;
+const LETTER_H = 600;
 
 function injectStyles() {
   if (document.getElementById(CANVAS_STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = CANVAS_STYLE_ID;
+  // --inv is 1 / scale, so handles stay the same size on screen
+  // no matter how small the letter is drawn.
   style.textContent = `
-    .dl-sticker-wrap { touch-action: none; }
+    .dl-sticker-wrap { touch-action: none; cursor: grab; }
+    .dl-sticker-wrap:active { cursor: grabbing; }
     .dl-sticker-wrap.dl-selected {
-      outline: 2px solid #6b4423;
-      outline-offset: 2px;
+      outline: calc(2px * var(--inv, 1)) dashed #7A1F2B;
+      outline-offset: calc(3px * var(--inv, 1));
     }
-    .dl-resize-handle {
+    .dl-handle {
       position: absolute;
-      right: -6px;
-      bottom: -6px;
-      width: 14px;
-      height: 14px;
-      background: #6b4423;
-      border: 1px solid #fdf6e8;
-      border-radius: 3px;
-      cursor: nwse-resize;
-      display: none;
-    }
-    .dl-sticker-wrap.dl-selected .dl-resize-handle {
-      display: block;
-    }
-    .dl-rotate-handle {
-      position: absolute;
-      top: -20px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 14px;
-      height: 14px;
-      background: #fdf6e8;
-      border: 2px solid #6b4423;
-      border-radius: 50%;
-      cursor: grab;
-      display: none;
-    }
-    .dl-sticker-wrap.dl-selected .dl-rotate-handle { display: block; }
-    .dl-delete-btn {
-      position: absolute;
-      top: -10px;
-      right: -10px;
-      width: 18px;
-      height: 18px;
-      background: #b91c1c;
-      color: #fff;
+      width: calc(22px * var(--inv, 1));
+      height: calc(22px * var(--inv, 1));
       border-radius: 50%;
       display: none;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.4);
+      touch-action: none;
+      font-family: 'Special Elite', monospace;
+      font-size: calc(14px * var(--inv, 1));
       line-height: 1;
+      user-select: none;
+    }
+    .dl-sticker-wrap.dl-selected .dl-handle { display: flex; }
+    .dl-resize-handle {
+      right: calc(-11px * var(--inv, 1));
+      bottom: calc(-11px * var(--inv, 1));
+      background: #6B4423;
+      border: calc(2px * var(--inv, 1)) solid #FDF6E8;
+      cursor: nwse-resize;
+    }
+    .dl-rotate-handle {
+      top: calc(-34px * var(--inv, 1));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FDF6E8;
+      border: calc(2px * var(--inv, 1)) solid #6B4423;
+      color: #6B4423;
+      cursor: grab;
+    }
+    .dl-delete-btn {
+      top: calc(-11px * var(--inv, 1));
+      right: calc(-11px * var(--inv, 1));
+      background: #7A1F2B;
+      color: #FDF6E8;
+      border: calc(2px * var(--inv, 1)) solid #FDF6E8;
       cursor: pointer;
     }
-    .dl-sticker-wrap.dl-selected .dl-delete-btn { display: flex; }
   `;
   document.head.appendChild(style);
 }
+
+/* ---------- scale ---------- */
+
+function getScale(canvas) {
+  return parseFloat(canvas.dataset.scale) || 1;
+}
+
+function fitCanvas(canvas) {
+  const frame = canvas.parentElement;
+  if (!frame) return;
+  const scale = Math.min(1, frame.clientWidth / LETTER_W) || 1;
+  canvas.dataset.scale = String(scale);
+  canvas.style.transform = `scale(${scale})`;
+  canvas.style.setProperty("--inv", String(1 / scale));
+}
+
+/* screen point -> letter point */
+function toLetterPoint(canvas, clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const scale = getScale(canvas);
+  return { x: (clientX - rect.left) / scale, y: (clientY - rect.top) / scale };
+}
+
+/* keep at least a quarter of the sticker on the paper */
+function clampPosition(x, y, w, h) {
+  return {
+    x: Math.min(Math.max(x, -w * 0.75), LETTER_W - w * 0.25),
+    y: Math.min(Math.max(y, -h * 0.75), LETTER_H - h * 0.25),
+  };
+}
+
+/* ---------- save / restore ---------- */
 
 function parseRotation(wrap) {
   if (wrap.dataset.rotation) {
@@ -88,8 +124,8 @@ function stickerStateFromWrap(wrap) {
     file: img?.dataset.stickerFile || img?.getAttribute("src") || "",
     name: img?.dataset.stickerName || "",
     category: img?.dataset.stickerCategory || "",
-    x: parseFloat(wrap.dataset.x) || parseFloat(wrap.style.left) || 0,
-    y: parseFloat(wrap.dataset.y) || parseFloat(wrap.style.top) || 0,
+    x: parseFloat(wrap.dataset.x) || 0,
+    y: parseFloat(wrap.dataset.y) || 0,
     width: parseFloat(wrap.style.width) || wrap.offsetWidth,
     height: parseFloat(wrap.style.height) || wrap.offsetHeight,
     rotation: parseRotation(wrap),
@@ -99,6 +135,7 @@ function stickerStateFromWrap(wrap) {
 function saveStickers(canvas) {
   const stickers = [...canvas.querySelectorAll(".dl-sticker-wrap")].map(stickerStateFromWrap);
   localStorage.setItem(STICKERS_KEY, JSON.stringify(stickers));
+  document.dispatchEvent(new CustomEvent("letter-saved"));
 }
 
 function restoreStickers(canvas) {
@@ -136,24 +173,42 @@ function clearStickerSelection(canvas) {
   });
 }
 
-function enableStickerInteract(canvas, wrapperEl) {
-  const startX = parseFloat(wrapperEl.style.left) || 0;
-  const startY = parseFloat(wrapperEl.style.top) || 0;
-  wrapperEl.dataset.x = String(startX);
-  wrapperEl.dataset.y = String(startY);
+function selectSticker(canvas, wrap) {
+  clearStickerSelection(canvas);
+  wrap.classList.add("dl-selected");
+  // bring the selected sticker to the front
+  const top = Math.max(20, ...[...canvas.querySelectorAll(".dl-sticker-wrap")].map((el) => parseInt(el.style.zIndex, 10) || 20));
+  wrap.style.zIndex = String(top + 1);
+}
 
+function setPosition(wrap, x, y) {
+  wrap.style.left = `${x}px`;
+  wrap.style.top = `${y}px`;
+  wrap.dataset.x = String(x);
+  wrap.dataset.y = String(y);
+}
+
+/* ---------- move + resize (interact.js) ---------- */
+
+function enableStickerInteract(canvas, wrapperEl) {
   interact(wrapperEl)
     .draggable({
-      ignoreFrom: ".dl-resize-handle, .dl-rotate-handle, .dl-delete-btn",
+      ignoreFrom: ".dl-handle",
       listeners: {
+        start() {
+          selectSticker(canvas, wrapperEl);
+        },
         move(event) {
-          const target = event.target;
-          const x = (parseFloat(target.dataset.x) || 0) + event.dx;
-          const y = (parseFloat(target.dataset.y) || 0) + event.dy;
-          target.style.left = `${x}px`;
-          target.style.top = `${y}px`;
-          target.dataset.x = x;
-          target.dataset.y = y;
+          const scale = getScale(canvas);
+          const w = parseFloat(wrapperEl.style.width) || 0;
+          const h = parseFloat(wrapperEl.style.height) || 0;
+          const next = clampPosition(
+            (parseFloat(wrapperEl.dataset.x) || 0) + event.dx / scale,
+            (parseFloat(wrapperEl.dataset.y) || 0) + event.dy / scale,
+            w,
+            h
+          );
+          setPosition(wrapperEl, next.x, next.y);
         },
         end() {
           saveStickers(canvas);
@@ -165,20 +220,18 @@ function enableStickerInteract(canvas, wrapperEl) {
       allowFrom: ".dl-resize-handle",
       listeners: {
         move(event) {
-          const target = event.target;
-          let x = parseFloat(target.dataset.x) || 0;
-          let y = parseFloat(target.dataset.y) || 0;
-
-          target.style.width = `${event.rect.width}px`;
-          target.style.height = `${event.rect.height}px`;
-
-          x += event.deltaRect.left;
-          y += event.deltaRect.top;
-
-          target.style.left = `${x}px`;
-          target.style.top = `${y}px`;
-          target.dataset.x = x;
-          target.dataset.y = y;
+          // Resize keeps the sticker's shape: width follows the pointer,
+          // height follows the width.
+          const scale = getScale(canvas);
+          const w = parseFloat(wrapperEl.style.width) || 1;
+          const h = parseFloat(wrapperEl.style.height) || 1;
+          const ratio = h / w;
+          const grow = Math.abs(event.deltaRect.width) >= Math.abs(event.deltaRect.height)
+            ? event.deltaRect.width / scale
+            : event.deltaRect.height / scale / ratio;
+          const newW = Math.min(Math.max(w + grow, 24), LETTER_W * 1.2);
+          wrapperEl.style.width = `${newW}px`;
+          wrapperEl.style.height = `${newW * ratio}px`;
         },
         end() {
           saveStickers(canvas);
@@ -186,6 +239,8 @@ function enableStickerInteract(canvas, wrapperEl) {
       },
     });
 }
+
+/* ---------- rotate ---------- */
 
 function enableStickerRotate(canvas, wrapperEl, handleEl) {
   let rotating = false;
@@ -204,158 +259,162 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
 
   handleEl.addEventListener("pointermove", (e) => {
     if (!rotating) return;
-    const angle =
-      Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI) + 90;
+    let angle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI) + 90;
+    // snap gently to straight when close to 0 degrees
+    if (Math.abs(((angle + 540) % 360) - 180) < 4) angle = 0;
     wrapperEl.dataset.rotation = String(angle);
     wrapperEl.style.transform = `rotate(${angle}deg)`;
   });
 
-  handleEl.addEventListener("pointerup", (e) => {
+  function stop(e) {
+    if (!rotating) return;
     rotating = false;
     if (handleEl.hasPointerCapture(e.pointerId)) {
       handleEl.releasePointerCapture(e.pointerId);
     }
     saveStickers(canvas);
-  });
+  }
+  handleEl.addEventListener("pointerup", stop);
+  handleEl.addEventListener("pointercancel", stop);
 }
 
+/* ---------- placing ---------- */
+
+function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
+  const displayW = Math.min(sticker.w || 90, 90);
+  const ratio = (sticker.h || displayW) / (sticker.w || displayW);
+  const displayH = displayW * ratio;
+  const pos = clampPosition(letterX - displayW / 2, letterY - displayH / 2, displayW, displayH);
+  const wrap = createPlacedSticker(
+    canvas,
+    sticker,
+    { x: pos.x, y: pos.y, width: displayW, height: displayH, rotation: 0 },
+    true
+  );
+  selectSticker(canvas, wrap);
+}
+
+function createPlacedSticker(canvas, sticker, layout, persist) {
+  const wrap = document.createElement("div");
+  wrap.className = "dl-sticker-wrap";
+  wrap.style.position = "absolute";
+  wrap.style.width = `${layout.width}px`;
+  wrap.style.height = `${layout.height}px`;
+  wrap.style.zIndex = "20";
+  wrap.style.pointerEvents = "auto";
+  setPosition(wrap, layout.x, layout.y);
+  wrap.dataset.rotation = String(layout.rotation || 0);
+  if (layout.rotation) {
+    wrap.style.transform = `rotate(${layout.rotation}deg)`;
+  }
+
+  const img = document.createElement("img");
+  img.src = sticker.file;
+  img.alt = sticker.name || "";
+  img.draggable = false;
+  img.dataset.stickerFile = sticker.file;
+  img.dataset.stickerName = sticker.name || "";
+  img.dataset.stickerCategory = sticker.category || "";
+  img.className = "dl-placed-sticker";
+  img.style.width = "100%";
+  img.style.height = "100%";
+  img.style.pointerEvents = "none";
+  wrap.appendChild(img);
+
+  const resizeHandle = document.createElement("div");
+  resizeHandle.className = "dl-handle dl-resize-handle";
+  resizeHandle.title = "Resize";
+  wrap.appendChild(resizeHandle);
+
+  const rotateHandle = document.createElement("div");
+  rotateHandle.className = "dl-handle dl-rotate-handle";
+  rotateHandle.title = "Rotate";
+  rotateHandle.textContent = "↻";
+  wrap.appendChild(rotateHandle);
+
+  const deleteBtn = document.createElement("div");
+  deleteBtn.className = "dl-handle dl-delete-btn";
+  deleteBtn.title = "Remove sticker";
+  deleteBtn.setAttribute("role", "button");
+  deleteBtn.textContent = "×";
+  wrap.appendChild(deleteBtn);
+
+  wrap.addEventListener("click", (e) => {
+    e.stopPropagation();
+    selectSticker(canvas, wrap);
+  });
+
+  deleteBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+  deleteBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    wrap.remove();
+    saveStickers(canvas);
+  });
+
+  enableStickerInteract(canvas, wrap);
+  enableStickerRotate(canvas, wrap, rotateHandle);
+
+  canvas.appendChild(wrap);
+
+  if (persist) {
+    saveStickers(canvas);
+  }
+  return wrap;
+}
+
+/* ---------- start ---------- */
+
 document.addEventListener("DOMContentLoaded", () => {
-    const canvas = document.getElementById("letter-canvas");
-    if (!canvas) {
-      console.warn("Sticker canvas: no element found with id=\"letter-canvas\"");
+  const canvas = document.getElementById("letter-canvas");
+  if (!canvas) return; // not the write page
+
+  injectStyles();
+  fitCanvas(canvas);
+  if (window.ResizeObserver && canvas.parentElement) {
+    new ResizeObserver(() => fitCanvas(canvas)).observe(canvas.parentElement);
+  } else {
+    window.addEventListener("resize", () => fitCanvas(canvas));
+  }
+
+  // Desktop: drag a thumbnail with the mouse and drop it on the letter
+  canvas.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  });
+
+  canvas.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const raw = e.dataTransfer.getData("application/json");
+    if (!raw) return;
+    let sticker;
+    try {
+      sticker = JSON.parse(raw);
+    } catch {
       return;
     }
-
-    injectStyles();
-  
-    canvas.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "copy";
-    });
-  
-    canvas.addEventListener("drop", (e) => {
-      e.preventDefault();
-      const raw = e.dataTransfer.getData("application/json");
-      if (!raw) return;
-  
-      let sticker;
-      try {
-        sticker = JSON.parse(raw);
-      } catch {
-        return;
-      }
-  
-      const rect = canvas.getBoundingClientRect();
-      const dropX = e.clientX - rect.left;
-      const dropY = e.clientY - rect.top;
-  
-      placeStickerOnCanvas(canvas, sticker, dropX, dropY);
-    });
-
-    document.addEventListener("sticker-place", (e) => {
-      const sticker = e.detail?.sticker;
-      if (!sticker) return;
-      const rect = canvas.getBoundingClientRect();
-      placeStickerOnCanvas(
-        canvas,
-        sticker,
-        e.detail.clientX - rect.left,
-        e.detail.clientY - rect.top
-      );
-    });
-
-    document.addEventListener("sticker-selected", (e) => {
-      if (!e.detail) return;
-      const rect = canvas.getBoundingClientRect();
-      placeStickerOnCanvas(canvas, e.detail, rect.width / 2, rect.height / 2);
-    });
-
-    canvas.addEventListener("click", (e) => {
-      if (e.target.closest(".dl-sticker-wrap")) return;
-      clearStickerSelection(canvas);
-    });
-
-    restoreStickers(canvas);
+    const p = toLetterPoint(canvas, e.clientX, e.clientY);
+    placeStickerOnCanvas(canvas, sticker, p.x, p.y);
   });
-  
-  function placeStickerOnCanvas(canvas, sticker, dropX, dropY) {
-    const displayW = Math.min(sticker.w, 90);
-    const scale = displayW / sticker.w;
-    const displayH = sticker.h * scale;
-    createPlacedSticker(
-      canvas,
-      sticker,
-      {
-        x: dropX - displayW / 2,
-        y: dropY - displayH / 2,
-        width: displayW,
-        height: displayH,
-        rotation: 0,
-      },
-      true
-    );
-  }
 
-  function createPlacedSticker(canvas, sticker, layout, persist) {
-    const wrap = document.createElement("div");
-    wrap.className = "dl-sticker-wrap";
-    wrap.style.position = "absolute";
-    wrap.style.left = `${layout.x}px`;
-    wrap.style.top = `${layout.y}px`;
-    wrap.style.width = `${layout.width}px`;
-    wrap.style.height = `${layout.height}px`;
-    wrap.style.zIndex = "20";
-    wrap.style.pointerEvents = "auto";
-    wrap.dataset.x = String(layout.x);
-    wrap.dataset.y = String(layout.y);
-    wrap.dataset.rotation = String(layout.rotation || 0);
-    if (layout.rotation) {
-      wrap.style.transform = `rotate(${layout.rotation}deg)`;
-    }
+  // Touch: drag a thumbnail with a finger and let go over the letter
+  document.addEventListener("sticker-place", (e) => {
+    const sticker = e.detail?.sticker;
+    if (!sticker) return;
+    const p = toLetterPoint(canvas, e.detail.clientX, e.detail.clientY);
+    placeStickerOnCanvas(canvas, sticker, p.x, p.y);
+  });
 
-    const img = document.createElement("img");
-    img.src = sticker.file;
-    img.alt = sticker.name || "";
-    img.dataset.stickerFile = sticker.file;
-    img.dataset.stickerName = sticker.name || "";
-    img.dataset.stickerCategory = sticker.category || "";
-    img.className = "dl-placed-sticker";
-    img.style.width = "100%";
-    img.style.height = "100%";
-    img.style.pointerEvents = "none";
+  // Tap a thumbnail: the sticker lands in the middle of the letter
+  document.addEventListener("sticker-selected", (e) => {
+    if (!e.detail) return;
+    placeStickerOnCanvas(canvas, e.detail, LETTER_W / 2, LETTER_H / 2);
+  });
 
-    wrap.appendChild(img);
+  // Tap anywhere else on the letter: deselect
+  canvas.addEventListener("click", (e) => {
+    if (e.target.closest(".dl-sticker-wrap")) return;
+    clearStickerSelection(canvas);
+  });
 
-    const handle = document.createElement("div");
-    handle.className = "dl-resize-handle";
-    wrap.appendChild(handle);
-
-    const rotateHandle = document.createElement("div");
-    rotateHandle.className = "dl-rotate-handle";
-    wrap.appendChild(rotateHandle);
-
-    const deleteBtn = document.createElement("div");
-    deleteBtn.className = "dl-delete-btn";
-    deleteBtn.textContent = "×";
-    wrap.appendChild(deleteBtn);
-
-    wrap.addEventListener("click", () => {
-      clearStickerSelection(canvas);
-      wrap.classList.add("dl-selected");
-    });
-
-    deleteBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      wrap.remove();
-      saveStickers(canvas);
-    });
-
-    enableStickerInteract(canvas, wrap);
-    enableStickerRotate(canvas, wrap, rotateHandle);
-
-    canvas.appendChild(wrap);
-
-    if (persist) {
-      saveStickers(canvas);
-    }
-  }
+  restoreStickers(canvas);
+});

@@ -1,19 +1,46 @@
 const editor = document.getElementById('letter-editor');
 
+/* ---------- handwriting (font) ---------- */
+
+const LETTER_FONTS = [
+  'font-caveat', 'font-apple', 'font-shadows', 'font-kalam',
+  'font-dancing', 'font-cedarville', 'font-aurore'
+];
+const DEFAULT_FONT = 'font-caveat';
+
 const fontButtons = document.querySelectorAll('[data-font]');
+
+function applyFont(fontClass) {
+  if (!LETTER_FONTS.includes(fontClass)) fontClass = DEFAULT_FONT;
+  if (editor) {
+    editor.classList.remove(...LETTER_FONTS);
+    editor.classList.add(fontClass);
+  }
+  fontButtons.forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.font === fontClass ? 'true' : 'false');
+  });
+}
 
 fontButtons.forEach(button => {
   button.addEventListener('click', () => {
-    editor.classList.remove('font-caveat', 'font-apple', 'font-shadows');
-    editor.classList.add(button.dataset.font);
+    applyFont(button.dataset.font);
     localStorage.setItem('selectedFont', button.dataset.font);
+    showSaved();
+    // close the tray once a handwriting is picked so the letter is in view
+    const tray = document.getElementById('font-tray');
+    const trayBtn = document.getElementById('font-btn');
+    if (tray && trayBtn) {
+      tray.classList.add('hidden');
+      trayBtn.setAttribute('aria-expanded', 'false');
+    }
   });
 });
 
-const savedFont = localStorage.getItem('selectedFont');
-if (editor && savedFont) {
-  editor.classList.add(savedFont);
+if (editor) {
+  applyFont(localStorage.getItem('selectedFont') || DEFAULT_FONT);
 }
+
+/* ---------- paper (template) ---------- */
 
 const templateCards = document.querySelectorAll('[data-template]');
 
@@ -32,14 +59,12 @@ templateCards.forEach(card => {
   card.setAttribute('aria-pressed', isChosen ? 'true' : 'false');
 });
 
-
-if (editor && savedTemplate) {
-  editor.style.backgroundImage = `url('${savedTemplate}')`;
-  editor.style.backgroundSize = 'cover';
-} else if (editor) {
-  editor.style.backgroundImage = "url('assets/templates/Paper-plain.jpg')";
+if (editor) {
+  editor.style.backgroundImage = `url('${savedTemplate || 'assets/templates/Paper-plain.jpg'}')`;
   editor.style.backgroundSize = 'cover';
 }
+
+/* ---------- inspiration ---------- */
 
 const prompts = [
   "Describe a memory from this year that made you smile.",
@@ -54,17 +79,82 @@ const prompts = [
 
 const inspireBtn = document.getElementById('inspire-btn');
 const promptDisplay = document.getElementById('prompt-display');
+const promptCard = document.getElementById('prompt-card');
+let lastPrompt = -1;
+
+function showPrompt() {
+  let index;
+  do {
+    index = Math.floor(Math.random() * prompts.length);
+  } while (index === lastPrompt && prompts.length > 1);
+  lastPrompt = index;
+  promptDisplay.textContent = prompts[index];
+  if (promptCard) promptCard.classList.remove('hidden');
+}
 
 if (inspireBtn && promptDisplay) {
-  inspireBtn.addEventListener('click', () => {
-    const randomIndex = Math.floor(Math.random() * prompts.length);
-    promptDisplay.textContent = prompts[randomIndex];
+  inspireBtn.addEventListener('click', showPrompt);
+  document.getElementById('prompt-next')?.addEventListener('click', showPrompt);
+  document.getElementById('prompt-close')?.addEventListener('click', () => {
+    promptCard.classList.add('hidden');
   });
 }
 
+/* ---------- toolbar panels: font tray and sticker drawer ---------- */
+
+const fontBtn = document.getElementById('font-btn');
+const fontTray = document.getElementById('font-tray');
+
+if (fontBtn && fontTray) {
+  fontBtn.addEventListener('click', () => {
+    const open = fontTray.classList.toggle('hidden') === false;
+    fontBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+}
+
+const stickersBtn = document.getElementById('stickers-btn');
+const drawer = document.getElementById('sticker-drawer');
+
+function setDrawer(open) {
+  if (!drawer) return;
+  drawer.classList.toggle('translate-y-full', !open);
+  if (stickersBtn) stickersBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+if (stickersBtn && drawer) {
+  stickersBtn.addEventListener('click', () => {
+    setDrawer(drawer.classList.contains('translate-y-full'));
+  });
+  document.getElementById('drawer-close')?.addEventListener('click', () => setDrawer(false));
+  // On phones, close the drawer after a sticker is added so it can be seen
+  ['sticker-selected', 'sticker-place'].forEach(name => {
+    document.addEventListener(name, () => {
+      if (window.matchMedia('(max-width: 1023px)').matches) setDrawer(false);
+    });
+  });
+}
+
+/* ---------- autosave ---------- */
+
+const saveHint = document.getElementById('save-hint');
+let saveHintTimer = null;
+
+function showSaved() {
+  if (!saveHint) return;
+  saveHint.classList.remove('opacity-0');
+  clearTimeout(saveHintTimer);
+  saveHintTimer = setTimeout(() => saveHint.classList.add('opacity-0'), 1500);
+}
+
+// sticker-canvas.js fires this whenever stickers are saved
+document.addEventListener('letter-saved', showSaved);
+
 if (editor) {
+  let typingTimer = null;
   editor.addEventListener('input', () => {
     localStorage.setItem('letterDraft', editor.value);
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(showSaved, 600);
   });
 
   const savedDraft = localStorage.getItem('letterDraft');

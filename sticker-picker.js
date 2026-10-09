@@ -37,26 +37,33 @@ function injectStyles() {
       flex-direction: column;
       gap: 10px;
       padding: 12px;
-      border-radius: 12px;
-      background: rgba(255, 248, 235, 0.7);
-      border: 1px solid #e8d3a9;
-      max-width: 420px;
+      border-radius: 14px;
+      background: rgba(253, 246, 232, 0.96);
+      border: 1px solid #c9a876;
       font-family: inherit;
     }
     .dl-tabs {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    @media (min-width: 1024px) {
+      .dl-tabs { flex-wrap: wrap; overflow-x: visible; }
     }
     .dl-tab {
+      flex: 0 0 auto;
+      min-height: 36px;
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 500;
       border: 1px solid #c9a876;
       background: #fdf6e8;
       color: #6b4423;
       cursor: pointer;
+      white-space: nowrap;
     }
     .dl-tab:hover { background: #f3e4c4; }
     .dl-tab.active {
@@ -68,18 +75,21 @@ function injectStyles() {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      max-height: 220px;
+      max-height: 34vh;
       overflow-y: auto;
       padding-top: 4px;
+    }
+    @media (min-width: 1024px) {
+      .dl-grid { max-height: 420px; }
     }
     .dl-thumb {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 64px;
+      height: 68px;
       padding: 6px;
-      border-radius: 8px;
-      background: rgba(255,255,255,0.6);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.7);
       border: 1px solid #e8d3a9;
       cursor: grab;
       touch-action: none;

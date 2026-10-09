@@ -4,7 +4,7 @@ const stickersEl = document.getElementById("letter-stickers");
 const sealBtn = document.getElementById("seal-send-btn");
 
 const draft = localStorage.getItem("letterDraft") || "";
-const font = localStorage.getItem("selectedFont") || "";
+const font = localStorage.getItem("selectedFont") || "font-caveat";
 const template =
   localStorage.getItem("selectedTemplate") || "assets/templates/Paper-plain.jpg";
 

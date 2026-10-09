@@ -60,4 +60,36 @@
   .btn-dark {
     @apply border-walnut bg-walnut text-parch hover:bg-[#5a391d];
   }
+  /* small square-ish tool button with an icon (write page toolbar) */
+  .tool-btn {
+    @apply inline-flex min-h-[44px] items-center gap-2 rounded-full border border-tan/60 bg-parch/95 px-3 py-2 text-sm text-ink transition hover:bg-cream aria-pressed:border-oxblood aria-pressed:bg-cream;
+  }
+  .tool-btn img {
+    @apply h-6 w-6;
+  }
+
+  /* The handwriting on the letter. Each font gets its own size and
+     line spacing because the fonts are drawn at very different sizes.
+     Used on the write page (#letter-editor) and the seal page (#letter-text). */
+  .letter-ink {
+    font-family: Caveat, cursive;
+    font-size: 24px;
+    line-height: 1.5;
+    color: #2B1D14;
+    padding: 44px 48px;
+  }
+  .letter-ink.font-caveat     { font-size: 24px; line-height: 1.5;  }
+  .letter-ink.font-apple      { font-size: 17px; line-height: 1.9;  }
+  .letter-ink.font-shadows    { font-size: 22px; line-height: 1.55; }
+  .letter-ink.font-kalam      { font-size: 19px; line-height: 1.6;  }
+  .letter-ink.font-dancing    { font-size: 22px; line-height: 1.5;  }
+  .letter-ink.font-cedarville { font-size: 20px; line-height: 1.65; }
+  .letter-ink.font-aurore     { font-size: 20px; line-height: 1.7;  }
+  /* font picker buttons, each written in its own font */
+  .font-choice {
+    @apply min-h-[44px] truncate rounded-xl border border-tan/50 bg-white/50 px-2 text-xl leading-tight text-ink transition hover:bg-cream aria-pressed:border-2 aria-pressed:border-oxblood aria-pressed:bg-cream;
+  }
+  .font-choice.font-apple { @apply text-sm; }
+  .font-choice.font-kalam { @apply text-lg; }
+  .letter-ink::placeholder { color: rgba(43, 29, 20, 0.45); }
 }
