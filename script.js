@@ -115,9 +115,13 @@ if (fontBtn && fontTray) {
 const stickersBtn = document.getElementById('stickers-btn');
 const drawer = document.getElementById('sticker-drawer');
 
+const phoneLayout = window.matchMedia('(max-width: 1023px)');
+
 function setDrawer(open) {
   if (!drawer) return;
   drawer.classList.toggle('translate-y-full', !open);
+  // while the drawer is hidden off-screen, the keyboard and screen readers skip it
+  drawer.inert = phoneLayout.matches && !open;
   if (stickersBtn) stickersBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
@@ -126,10 +130,13 @@ if (stickersBtn && drawer) {
     setDrawer(drawer.classList.contains('translate-y-full'));
   });
   document.getElementById('drawer-close')?.addEventListener('click', () => setDrawer(false));
+  setDrawer(false);
+  // on desktop the panel is always shown beside the letter
+  phoneLayout.addEventListener('change', () => setDrawer(false));
   // On phones, close the drawer after a sticker is added so it can be seen
   ['sticker-selected', 'sticker-place'].forEach(name => {
     document.addEventListener(name, () => {
-      if (window.matchMedia('(max-width: 1023px)').matches) setDrawer(false);
+      if (phoneLayout.matches) setDrawer(false);
     });
   });
 }

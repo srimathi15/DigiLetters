@@ -31,7 +31,8 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - Use Tailwind utility classes in the HTML.
 - A small set of shared classes lives in src/input.css (`.site-header`,
   `.site-logo`, `.panel`, `.eyebrow`, `.btn`, `.btn-primary`, `.btn-dark`,
-  and the desk background on `body`). Reuse them; add new shared classes
+  `.tool-btn`, `.font-choice`, `.letter-ink`, and the desk background on
+  `body`). Reuse them; add new shared classes
   there only when several pages need the same look.
 - All fonts are self-hosted in assets/fonts and loaded by
   assets/fonts/fonts.css. Do not add Google Fonts links.
@@ -43,15 +44,30 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - Every letter = one Firestore document, keyed by crypto.randomUUID().
 - Never introduce React/Vue/any framework. Stay vanilla JS.
 - Mobile-first responsive design always.
+- Keep each page under 1.5 MB on first load. Compress new PNGs
+  (pngquant) and size images close to how big they are shown.
 - Tailwind scans ./*.html, ./*.js and ./src/**/*.{html,js}. Classes added
   from JavaScript must be written out in full so Tailwind can find them.
+
+## The letter
+- The letter is always 500 x 600 "letter pixels" (#letter-canvas). On small
+  screens it is scaled with a CSS transform by sticker-canvas.js
+  (canvas.dataset.scale). Any pointer maths must divide screen pixels by
+  that scale. Saved sticker positions (localStorage `letterStickers`) are in
+  letter pixels, so a letter looks the same on every screen.
+- Handwriting: `.letter-ink` plus one font class (font-caveat, font-apple,
+  font-shadows, font-kalam, font-dancing, font-cedarville, font-aurore).
+  Each font has its own size and line height in src/input.css. Default is
+  font-caveat. Saved in localStorage `selectedFont`.
+- Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
 
 ## Assets
 - assets/templates: 6 letter papers (Paper-*.jpg)
 - assets/stickers: sticker library, listed in stickers.json
 - assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json
 - assets/seal: 4 wax seals, each whole + two cracked halves
-- assets/ui: desk background, icons/, photo frame, voice tag, hero,
+- assets/ui: desk background, icons/ (128 px), logo-seal.png (header logo),
+  photo frame, voice tag, hero,
   favicons, link previews, "letter not found" envelopes
 - assets/sounds: paper-slide-in/out, wax-press, wax-crack (CC0)
 - assets/fonts: woff2 files, fonts.css, licences
