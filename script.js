@@ -1,5 +1,10 @@
 const editor = document.getElementById('letter-editor');
 
+// Any change to the letter breaks the seal: it has to be sealed again.
+function markEdited() {
+  localStorage.removeItem('letterSealed');
+}
+
 /* ---------- handwriting (font) ---------- */
 
 const LETTER_FONTS = [
@@ -25,6 +30,7 @@ fontButtons.forEach(button => {
   button.addEventListener('click', () => {
     applyFont(button.dataset.font);
     localStorage.setItem('selectedFont', button.dataset.font);
+    markEdited();
     showSaved();
     // close the tray once a handwriting is picked so the letter is in view
     const tray = document.getElementById('font-tray');
@@ -47,6 +53,7 @@ const templateCards = document.querySelectorAll('[data-template]');
 templateCards.forEach(card => {
   card.addEventListener('click', () => {
     localStorage.setItem('selectedTemplate', card.dataset.template);
+    markEdited();
     window.location.href = 'write.html';
   });
 });
@@ -154,12 +161,16 @@ function showSaved() {
 }
 
 // sticker-canvas.js fires this whenever stickers are saved
-document.addEventListener('letter-saved', showSaved);
+document.addEventListener('letter-saved', () => {
+  markEdited();
+  showSaved();
+});
 
 if (editor) {
   let typingTimer = null;
   editor.addEventListener('input', () => {
     localStorage.setItem('letterDraft', editor.value);
+    markEdited();
     clearTimeout(typingTimer);
     typingTimer = setTimeout(showSaved, 600);
   });

@@ -109,3 +109,13 @@
     @apply h-full w-full object-contain;
   }
 }
+
+@layer components {
+  .sound-btn {
+    @apply min-h-[36px] rounded-full border border-tan/50 px-3 text-xs text-tan transition hover:border-tan aria-pressed:text-parch;
+  }
+  /* halves of the folding letter (seal page) */
+  .fold-half {
+    @apply absolute left-0 h-[300px] w-[500px] overflow-hidden;
+  }
+}
