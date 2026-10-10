@@ -10,7 +10,8 @@
  *   - envelope art (1200 x 1200) placed at y 700
  * Envelope points below come from assets/envelope/geometry.json + 700.
  *
- * Saved (localStorage): envelopeColour, sealDesign, letterSealed, soundOn.
+ * Saved (localStorage): envelopeColour, sealDesign, letterSealed, soundOn,
+ * sentLetter (the ID and a copy of what was sent, see "send and share").
  */
 
 const STAGE_W = 1200;
@@ -235,6 +236,7 @@ function showSealedPanel(scroll) {
   choosePanel?.classList.add("hidden");
   mobileBar?.classList.add("hidden");
   sealedPanel?.classList.remove("hidden");
+  showSendState();
   if (scroll && window.matchMedia("(max-width: 1023px)").matches) {
     sealedPanel.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
   }
@@ -479,7 +481,7 @@ function reducedUnsealTimeline(go) {
 
 if (unsealBtn) {
   unsealBtn.addEventListener("click", () => {
-    if (busy) return;
+    if (busy || sending) return;
     busy = true;
     unsealBtn.disabled = true;
     localStorage.removeItem("letterSealed");
@@ -494,6 +496,192 @@ if (unsealBtn) {
     tl.play();
   });
 }
+
+/* ---------- send and share ---------- */
+/* "Get the link" saves the sealed letter to Firestore once and shows its
+   link. We remember the ID together with a copy of exactly what was sent
+   (sentLetter). If the letter, envelope and seal are still the same, the
+   same link is shown again; after any change the writer gets a fresh
+   "Get the link" and a new letter. Saved letters are never edited. */
+
+const SENT_KEY = "sentLetter";
+const sendBtn = $("send-btn");
+const linkBox = $("link-box");
+const linkField = $("letter-link");
+const copyBtn = $("copy-btn");
+const shareBtn = $("share-btn");
+const copyStatus = $("copy-status");
+const sendError = $("send-error");
+const unsealNote = $("unseal-note");
+let sending = false;
+
+const SEND_ERRORS = {
+  offline: "You seem to be offline. Your letter is safe on this device. Connect to the internet and try again.",
+  timeout: "Sending is taking too long. Your letter is safe on this device. Check your connection and try again.",
+  invalid: "Your letter is empty. Unseal it and write a few words first.",
+  failed: "We couldn't send your letter just now. Your letter is safe on this device. Please try again.",
+};
+
+function letterLink(id) {
+  return new URL(`view.html?id=${encodeURIComponent(id)}`, window.location.href).href;
+}
+
+/* Wait for letter-store.js (a module, so it loads after this script). */
+function getStore() {
+  if (window.DigiLetterStore) return Promise.resolve(window.DigiLetterStore);
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      const err = new Error("letter-store.js did not load");
+      err.code = navigator.onLine ? "failed" : "offline";
+      reject(err);
+    }, 10000);
+    document.addEventListener("letter-store-ready", () => {
+      clearTimeout(timer);
+      resolve(window.DigiLetterStore);
+    }, { once: true });
+  });
+}
+
+/* What this device would send right now. Same cleaning as letter-store.js,
+   but available before the module has loaded. */
+function currentFingerprint() {
+  const l = DigiLetter.readLetter();
+  return JSON.stringify({
+    text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
+    envelope: currentEnvelope, seal: currentSeal,
+  });
+}
+
+function readSent() {
+  try {
+    const sent = JSON.parse(localStorage.getItem(SENT_KEY) || "null");
+    if (sent && typeof sent.id === "string" && sent.fingerprint === currentFingerprint()) return sent;
+  } catch {
+    /* ignore a damaged value */
+  }
+  return null;
+}
+
+function showSendError(code) {
+  if (!sendError) return;
+  sendError.textContent = SEND_ERRORS[code] || SEND_ERRORS.failed;
+  sendError.classList.remove("hidden");
+}
+
+function showSendState() {
+  const sent = readSent();
+  sendError?.classList.add("hidden");
+  if (copyStatus) copyStatus.textContent = "";
+  if (sent) {
+    $("sealed-eyebrow").textContent = "Sent";
+    $("sealed-heading").textContent = "Your link is ready";
+    const title = $("seal-title");
+    if (title) title.textContent = "Ready to share";
+    sendBtn?.classList.add("hidden");
+    linkBox?.classList.remove("hidden");
+    unsealNote?.classList.remove("hidden");
+    if (linkField) linkField.value = letterLink(sent.id);
+    shareBtn?.classList.toggle("hidden", !navigator.share);
+    // localhost links only open on the computer that made them
+    const local = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(window.location.hostname);
+    $("local-note")?.classList.toggle("hidden", !local);
+  } else {
+    $("sealed-eyebrow").textContent = "Sealed";
+    $("sealed-heading").textContent = "Your letter is sealed";
+    sendBtn?.classList.remove("hidden");
+    linkBox?.classList.add("hidden");
+    unsealNote?.classList.add("hidden");
+    if (sendBtn) {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Get the link";
+    }
+  }
+}
+
+async function sendLetter() {
+  if (sending || busy) return; // a second tap never sends a second letter
+  sending = true;
+  sendError?.classList.add("hidden");
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Sending your letter";
+  sendBtn.setAttribute("aria-busy", "true");
+  if (unsealBtn) unsealBtn.disabled = true;
+  const fingerprint = currentFingerprint();
+  try {
+    if (!navigator.onLine) {
+      const err = new Error("offline");
+      err.code = "offline";
+      throw err;
+    }
+    const store = await getStore();
+    const id = await store.saveLetter(store.readSendable());
+    localStorage.setItem(SENT_KEY, JSON.stringify({ id, fingerprint, sentAt: Date.now() }));
+    showSendState();
+    linkField?.focus({ preventScroll: true });
+    linkField?.select();
+  } catch (err) {
+    console.warn("DigiLetters: sending failed", err);
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Try again";
+    showSendError(err && err.code);
+  } finally {
+    sending = false;
+    sendBtn.removeAttribute("aria-busy");
+    if (unsealBtn) unsealBtn.disabled = false;
+  }
+}
+
+async function copyLink() {
+  const url = linkField ? linkField.value : "";
+  let copied = false;
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+  if (!copied && linkField) {
+    // older browsers, and phones on plain http (for example over Wi-Fi)
+    linkField.focus({ preventScroll: true });
+    linkField.select();
+    linkField.setSelectionRange(0, url.length);
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+  }
+  if (copyStatus) {
+    copyStatus.textContent = copied
+      ? "Copied. Paste it into a message to send your letter."
+      : "Press and hold the link above to copy it.";
+  }
+  if (copied && copyBtn) {
+    copyBtn.textContent = "Copied";
+    clearTimeout(copyLink.timer);
+    copyLink.timer = setTimeout(() => (copyBtn.textContent = "Copy link"), 2500);
+  }
+}
+
+async function shareLink() {
+  if (!navigator.share || !linkField) return;
+  try {
+    await navigator.share({
+      title: "You've got a letter",
+      text: "I wrote you a letter. Open it here:",
+      url: linkField.value,
+    });
+  } catch {
+    /* the writer closed the share sheet; nothing to do */
+  }
+}
+
+sendBtn?.addEventListener("click", sendLetter);
+copyBtn?.addEventListener("click", copyLink);
+shareBtn?.addEventListener("click", shareLink);
+linkField?.addEventListener("focus", () => linkField.select());
 
 /* ---------- start: already sealed? ---------- */
 

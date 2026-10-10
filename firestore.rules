@@ -1,0 +1,44 @@
+rules_version = '2';
+
+// DigiLetters security rules.
+// Paste this whole file into Firebase console > Firestore > Rules, then Publish.
+// It must match the record shape in letter-store.js. Change both together.
+//
+// In plain words:
+//   - Anyone may create a letter, once, if it has exactly the right fields.
+//   - Anyone may read one letter if they know its ID (the link).
+//   - Nobody may list letters, change a letter or delete a letter.
+//   - Everything outside /letters stays locked.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isLetterId(id) {
+      return id.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+    }
+
+    function validLetter(d) {
+      return d.keys().hasOnly(['v', 'text', 'font', 'paper', 'stickers', 'envelope', 'seal', 'createdAt'])
+        && d.keys().hasAll(['v', 'text', 'font', 'paper', 'stickers', 'envelope', 'seal', 'createdAt'])
+        && d.v == 1
+        && d.text is string && d.text.size() <= 5000
+        && d.font in ['font-caveat', 'font-apple', 'font-shadows', 'font-kalam',
+                      'font-dancing', 'font-cedarville', 'font-aurore']
+        && d.paper in ['assets/templates/Paper-plain.jpg', 'assets/templates/Paper-speckled.jpg',
+                       'assets/templates/Paper-floral.jpg', 'assets/templates/Paper-ornate.jpg',
+                       'assets/templates/Paper-blotchy.jpg', 'assets/templates/Paper-crumpled.jpg']
+        && d.stickers is list && d.stickers.size() <= 30
+        && (d.text.size() > 0 || d.stickers.size() > 0)
+        && d.envelope in ['kraft', 'ivory', 'sage']
+        && d.seal in ['red-floral', 'quill', 'gold-wheat', 'green-moon']
+        && d.createdAt == request.time;
+    }
+
+    match /letters/{letterId} {
+      allow get: if isLetterId(letterId);
+      allow list: if false;
+      allow create: if isLetterId(letterId) && validLetter(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}

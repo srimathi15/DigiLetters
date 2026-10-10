@@ -10,7 +10,8 @@ vintage envelope. No login, ever.
 - interact.js: drag/resize/rotate for stickers and photos
 - GSAP: seal-crack, envelope-open, letter-slide animations
 - MediaRecorder API: in-browser voice recording
-- Firebase Firestore: letter documents (Storage only if photos/voice are enabled)
+- Firebase Firestore on the free Spark plan (Option A): letter documents only.
+  No Storage, no Auth, no Analytics. Firestore Lite 13.0.0 from the gstatic CDN.
 - Hosting: Netlify or Vercel, auto-deploy from GitHub
 
 ## Build command
@@ -41,7 +42,8 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 
 ## Rules
 - No accounts/auth anywhere, ever.
-- Every letter = one Firestore document, keyed by crypto.randomUUID().
+- Every letter = one Firestore document in `letters`, keyed by a random v4 UUID
+  (newLetterId() in letter-store.js; it also works on plain http over Wi-Fi).
 - Never introduce React/Vue/any framework. Stay vanilla JS.
 - Mobile-first responsive design always.
 - Keep each page under 1.5 MB on first load. Compress new PNGs
@@ -75,6 +77,35 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   (red-floral, quill, gold-wheat, green-moon), `letterSealed`, `soundOn`.
 - Any edit on the desk or a new paper removes `letterSealed`
   (markEdited in script.js).
+
+## Firebase
+- Project `digiletters-ed886`, Firestore database in `asia-south1` (Mumbai).
+- firebase.js is the only file with the config. The config is public by design;
+  firestore.rules is what protects the data.
+- letter-store.js: `saveLetter(record)` returns the new ID, `loadLetter(id)`
+  returns the letter or null, `readSendable()` builds the record from this
+  device. Errors have a `code`: offline, timeout, refused, invalid, failed.
+- Record (version 1): v, text (max 5000), font, paper, stickers (max 30, each
+  file, name, x, y, width, height, rotation), envelope, seal, createdAt
+  (server time). cleanLetter() whitelists every field before saving and again
+  after loading, so a hand-made record can never inject other images or fonts.
+- firestore.rules: create once with exactly that shape, get by ID, never list,
+  update or delete. The record shape in letter-store.js and firestore.rules
+  must change together; republish the rules in the console after any change.
+- Letters are never edited. Editing after sending makes a new letter and link.
+- Seal page "Get the link" (seal.js, send and share): saves once, then shows
+  the link `view.html?id=<id>` with Copy (clipboard, or select + copy on plain
+  http) and Share (only where navigator.share exists). localStorage
+  `sentLetter` = {id, fingerprint, sentAt}; the same link is shown again only
+  while the letter, envelope and seal still match the fingerprint.
+- A second tap never sends twice. Failures show a calm message plus Try
+  again, and the letter stays on the device.
+- The write page textarea has maxlength 5000 to match the rules.
+- On localhost / 127.0.0.1 the panel shows a note that the link only opens on
+  this computer. To test on a phone, open the site on the phone at the
+  computer's Wi-Fi address (for example http://192.168.31.154:5500).
+- Before release (Phase 8): restrict the API key to the live domain in Google
+  Cloud console (HTTP referrers), consider App Check, delete test letters.
 
 ## Assets
 - assets/templates: 6 letter papers (Paper-*.jpg)
