@@ -180,3 +180,25 @@ if (editor) {
     editor.value = savedDraft;
   }
 }
+
+/* ---------- arriving from "Unseal and edit" ---------- */
+// The seal page fades out; the desk fades back in so it does not feel like a jump.
+if (editor && sessionStorage.getItem('dlArrive') === 'unseal') {
+  sessionStorage.removeItem('dlArrive');
+  const calm = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // only the letter column moves: the fixed bottom bar and drawer stay put
+  const column = document.querySelector('section[aria-label="Your letter"]');
+  if (column && column.animate) {
+    column.animate(
+      calm
+        ? [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }]
+        : [{ opacity: 0 }, { opacity: 1 }],
+      { duration: calm ? 650 : 200, easing: 'ease-out' }
+    );
+  }
+  // the sticker panel fades only (no movement), so the phone drawer stays hidden
+  const panel = document.getElementById('sticker-drawer');
+  if (panel && panel.animate) {
+    panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 650 : 200, easing: 'ease-out' });
+  }
+}

@@ -179,6 +179,7 @@ let soundOn = localStorage.getItem("soundOn") !== "false"; // on unless turned o
 const sounds = {
   slide: new Audio("assets/sounds/paper-slide-in.mp3"),
   press: new Audio("assets/sounds/wax-press.mp3"),
+  slideOut: new Audio("assets/sounds/paper-slide-out.mp3"),
 };
 Object.values(sounds).forEach((a) => {
   a.preload = "auto";
@@ -239,6 +240,18 @@ function showSealedPanel(scroll) {
   }
 }
 
+/* On phones the page may be scrolled down to the choices or the sealed
+   panel. Bring the whole envelope stage into view before it animates. */
+function bringStageIntoView() {
+  if (!frame) return;
+  const rect = frame.getBoundingClientRect();
+  if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+  window.scrollTo({
+    top: window.scrollY + rect.top - 12,
+    behavior: reducedMotion ? "auto" : "smooth",
+  });
+}
+
 /* ---------- positions used by the animation ---------- */
 
 // seal: GSAP moves it from its resting spot to the flap tip with x / y
@@ -274,7 +287,7 @@ function setSealedState() {
 
 function sealTimeline() {
   const tl = gsap.timeline({ paused: true });
-  const flapSettings = { transformOrigin: flapOrigin(), transformPerspective: 2600 };
+  const flapSettings = { transformOrigin: flapOrigin(), transformPerspective: 1800 };
   gsap.set([flapOpen, flapClosed], flapSettings);
   gsap.set(foldBottom, { transformPerspective: 1600, transformOrigin: "50% 0%" });
 
@@ -357,6 +370,7 @@ function sealLetter() {
   busy = true;
   setButtonsDisabled(true);
   message?.classList.add("hidden");
+  bringStageIntoView();
 
   const finish = () => {
     localStorage.setItem("letterSealed", "true");
@@ -379,21 +393,105 @@ function sealLetter() {
 sealButtons.forEach((btn) => btn.addEventListener("click", sealLetter));
 
 /* ---------- unseal and edit ---------- */
+/* The sealing played backwards, at the same calm pace (about 4.5 s):
+   envelope comes back down, wax lifts off and goes back to its spot,
+   flap opens, the letter slides out and unfolds, then the desk fades in. */
+
+function setFaces(showFront) {
+  if (!foldFront || !foldBack) return;
+  foldFront.style.visibility = showFront ? "visible" : "hidden";
+  foldBack.style.visibility = showFront ? "hidden" : "visible";
+}
+
+function unsealTimeline(go) {
+  const flapSettings = { transformOrigin: flapOrigin(), transformPerspective: 1800 };
+  gsap.set([flapOpen, flapClosed], flapSettings);
+  // start from the sealed look: letter folded inside the pocket
+  gsap.set(foldBottom, { rotationX: 180, transformPerspective: 1600, transformOrigin: "50% 0%" });
+  gsap.set(foldShade, { opacity: 0.25 });
+  setFaces(false);
+  gsap.set(stageLetter, { y: LETTER_IN_POCKET_Y, autoAlpha: 0 });
+
+  const tl = gsap.timeline({ paused: true, onComplete: go });
+
+  // 1. the envelope comes back down to its place under the letter's spot
+  tl.to(group, { y: 0, duration: 0.6, ease: "power2.inOut" });
+
+  // 2. the wax lifts off and goes back beside the envelope
+  tl.addLabel("wax", 0.45);
+  tl.to(stageSeal, { scale: 1.15, rotation: -14, duration: 0.25, ease: "power1.out" }, "wax");
+  tl.to(stageSeal, { x: 0, y: 0, duration: 0.65, ease: "power2.inOut" }, "wax+=0.2");
+  tl.to(stageSeal, { scale: 1, rotation: 0, duration: 0.25, ease: "power2.out" }, "wax+=0.8");
+
+  // 3. the flap opens: closed flap lifts to edge-on, open flap continues up
+  tl.addLabel("flap", "wax+=0.95");
+  tl.set(stageLetter, { autoAlpha: 1 }, "flap");
+  tl.to(flapClosed, { rotationX: 90, duration: 0.4, ease: "power1.in" }, "flap");
+  tl.call(() => {
+    gsap.set(flapClosed, { autoAlpha: 0 });
+    gsap.set(flapOpen, { autoAlpha: 1, rotationX: -90 });
+  }, null, "flap+=0.4");
+  tl.to(flapOpen, { rotationX: 0, duration: 0.4, ease: "power2.out" }, "flap+=0.4");
+
+  // 4. the letter slides out of the pocket
+  tl.addLabel("out", "flap+=0.85");
+  tl.call(() => play("slideOut"), null, "out");
+  tl.to(stageLetter, { y: 0, duration: 1.0, ease: "power2.inOut" }, "out");
+
+  // 5. it unfolds
+  let front = false;
+  tl.addLabel("unfold", "out+=1.05");
+  tl.to(foldBottom, {
+    rotationX: 0,
+    duration: 0.85,
+    ease: "power2.inOut",
+    onUpdate() {
+      const nowFront = gsap.getProperty(foldBottom, "rotationX") < 90;
+      if (nowFront !== front) {
+        front = nowFront;
+        setFaces(front);
+      }
+    },
+  }, "unfold");
+  tl.to(foldShade, { opacity: 0, duration: 0.85, ease: "power1.inOut" }, "unfold");
+
+  // 6. a short pause on the open letter, then the page fades to the desk
+  tl.to("main", { autoAlpha: 0, duration: 0.4, ease: "power1.in" }, "unfold+=1.25");
+  return tl;
+}
+
+function reducedUnsealTimeline(go) {
+  gsap.set(foldBottom, { rotationX: 0 });
+  setFaces(true);
+  gsap.set(stageLetter, { y: 0, autoAlpha: 0 });
+  const tl = gsap.timeline({ paused: true, onComplete: go });
+  tl.to(stageSeal, { autoAlpha: 0, duration: 0.25 });
+  tl.to(flapClosed, { autoAlpha: 0, duration: 0.25 });
+  tl.set(group, { y: 0 });
+  tl.set(flapOpen, { autoAlpha: 1, rotationX: 0 });
+  tl.set(stageSeal, { x: 0, y: 0, rotation: 0 });
+  tl.call(() => play("slideOut"));
+  tl.to(stageLetter, { autoAlpha: 1, duration: 0.3 });
+  tl.to(stageSeal, { autoAlpha: 1, duration: 0.2 });
+  tl.to("main", { autoAlpha: 0, duration: 0.25 }, "+=0.3");
+  return tl;
+}
 
 if (unsealBtn) {
   unsealBtn.addEventListener("click", () => {
     if (busy) return;
     busy = true;
+    unsealBtn.disabled = true;
     localStorage.removeItem("letterSealed");
+    sessionStorage.setItem("dlArrive", "unseal"); // the desk fades in gently
+    const title = $("seal-title");
+    if (title) title.textContent = "Opening your envelope";
+    bringStageIntoView();
     const go = () => (window.location.href = "write.html");
-    if (!hasGsap || reducedMotion) return go();
-    gsap.set(flapClosed, { transformOrigin: flapOrigin(), transformPerspective: 2600 });
-    gsap.timeline({ onComplete: go })
-      .to(stageSeal, { y: "-=140", scale: 1.15, autoAlpha: 0, duration: 0.35, ease: "power2.in" })
-      .to(flapClosed, { rotationX: 90, duration: 0.3, ease: "power1.in" }, "-=0.1")
-      .set(flapClosed, { autoAlpha: 0 })
-      .set(flapOpen, { autoAlpha: 1, rotationX: -90, transformOrigin: flapOrigin(), transformPerspective: 2600 })
-      .to(flapOpen, { rotationX: 0, duration: 0.3, ease: "power2.out" });
+    if (!hasGsap) return go();
+    const tl = reducedMotion ? reducedUnsealTimeline(go) : unsealTimeline(go);
+    window.__unsealTimeline = tl; // lets the automated tests step through it
+    tl.play();
   });
 }
 

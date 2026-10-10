@@ -60,6 +60,21 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   Each font has its own size and line height in src/input.css. Default is
   font-caveat. Saved in localStorage `selectedFont`.
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
+- letter-render.js (`DigiLetter.readLetter()`, `DigiLetter.renderLetter(el)`)
+  draws a saved letter exactly as on the desk. Use it anywhere a finished
+  letter is shown (seal page now, recipient page in Phase 6).
+
+## The seal page
+- The stage is 1200 x 1900 stage pixels, scaled to fit (seal.js). Letter at
+  the top (500 x 600 at 1.3x), envelope art (1200 x 1200) at y 700. Envelope
+  points come from assets/envelope/geometry.json plus 700.
+- GSAP animations: seal (fold, slide in, flap, wax press, settle; about
+  4.2 s) and unseal (the same in reverse, about 5 s, then the desk fades in).
+  Reduced motion uses quick fades. Sounds play only after a tap.
+- Saved keys: `envelopeColour` (kraft, ivory, sage), `sealDesign`
+  (red-floral, quill, gold-wheat, green-moon), `letterSealed`, `soundOn`.
+- Any edit on the desk or a new paper removes `letterSealed`
+  (markEdited in script.js).
 
 ## Assets
 - assets/templates: 6 letter papers (Paper-*.jpg)
