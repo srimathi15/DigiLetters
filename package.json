@@ -1,11 +1,12 @@
 {
   "name": "digiletters",
   "version": "1.0.0",
-  "description": "",
+  "description": "DigiLetters: write, decorate and seal a letter, then send it as a link. No account needed.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build:css": "tailwindcss -i ./src/input.css -o ./src/output.css --watch"
+    "build:css": "tailwindcss -i ./src/input.css -o ./src/output.css --watch",
+    "build:css:once": "tailwindcss -i ./src/input.css -o ./src/output.css --minify",
+    "build": "npm run build:css:once && node scripts/copy-public.js"
   },
   "keywords": [],
   "author": "",

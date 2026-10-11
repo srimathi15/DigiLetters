@@ -4,9 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2A1C12">
-  <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
-  <meta property="og:title" content="DigiLetters">
+  <!-- letters are private: never list them in search engines, never pass the link on -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Someone sealed a letter for you. Break the seal to read it.">
+  <meta property="og:title" content="You've got a letter">
   <meta property="og:description" content="Someone sealed a letter for you. Break the seal to read it.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DigiLetters">
   <meta property="og:image" content="assets/ui/og-image-kraft.jpg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
@@ -21,20 +26,94 @@
       <img src="assets/ui/logo-seal.png" alt="" width="32" height="32" class="h-8 w-8">
       DigiLetters
     </a>
-    <a href="templates.html" class="btn btn-primary text-sm">Write a letter</a>
+    <a href="about.html" class="nav-link">Behind the Letters</a>
   </header>
 
-  <main class="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-    <div class="pt-4 text-center sm:pt-8">
-      <p class="eyebrow">Someone wrote to you</p>
-      <h1 class="mt-2 text-4xl sm:text-5xl">You've got a letter</h1>
+  <main class="mx-auto max-w-3xl px-3 pb-16 sm:px-6">
+    <div id="view-head" class="pt-1 text-center">
+      <p id="view-eyebrow" class="eyebrow">Someone wrote to you</p>
+      <h1 id="view-title" class="mt-1 text-3xl sm:text-5xl">You've got a letter</h1>
     </div>
-    <!-- envelope animation goes here (Phase 6) -->
-    <div class="panel mt-8 text-center">
-      <img src="assets/ui/envelope-empty-kraft.webp" alt="" class="mx-auto w-56 sm:w-72">
-      <p class="mt-4 text-sm text-cream/85">Opening letters arrives in Phase 6.</p>
-      <a href="index.html" class="btn mt-5">Back to home</a>
-    </div>
+
+    <!-- 1. fetching the letter -->
+    <section id="view-loading" class="mt-8 text-center" aria-live="polite">
+      <img src="assets/ui/envelope-empty-kraft.webp" alt="" class="view-loading-env mx-auto w-48 sm:w-64">
+      <p class="mt-4 text-sm text-cream/85">Fetching your letter</p>
+    </section>
+
+    <!-- 2. something went wrong -->
+    <section id="view-problem" class="panel mx-auto mt-8 hidden max-w-md text-center" role="alert">
+      <img src="assets/ui/envelope-empty-kraft.webp" alt="" class="mx-auto w-40 opacity-80">
+      <h2 id="problem-title" class="mt-4 text-3xl">We couldn't find this letter</h2>
+      <p id="problem-text" class="mt-2 text-sm leading-relaxed text-cream/85"></p>
+      <button type="button" id="retry-btn" class="btn btn-primary mt-6 hidden w-full">Try again</button>
+      <a href="templates.html" class="btn mt-3 w-full" data-write-back>Write your own letter</a>
+    </section>
+
+    <!-- 3. the sealed envelope: same 1200 x 1900 stage as the seal page (stage-common.js) -->
+    <section id="view-envelope" class="hidden" aria-label="Your letter">
+      <div id="seal-frame" class="view-frame relative mx-auto mt-4 aspect-[12/19]">
+        <div id="seal-stage" class="absolute left-0 top-0 h-[1900px] w-[1200px] origin-top-left" aria-hidden="true">
+          <div id="env-group" class="absolute inset-0">
+            <img id="env-flap-open" class="env-layer z-[1]" alt="">
+            <img id="env-back" class="env-layer z-[2]" alt="">
+            <div id="stage-letter" class="absolute left-[275px] top-0 z-[3] h-[600px] w-[500px] origin-top-left scale-[1.3] drop-shadow-[0_6px_10px_rgba(20,12,6,0.45)]"></div>
+            <img id="env-front" class="env-layer z-[4]" alt="">
+            <img id="env-flap-closed" class="env-layer z-[5]" alt="">
+            <img id="stage-seal" class="absolute left-[960px] top-[520px] z-[6] w-[190px] drop-shadow-[0_14px_14px_rgba(0,0,0,0.5)]" alt="">
+          </div>
+        </div>
+        <!-- the whole envelope is the button (stage x 50-1150, y 790-1510), so a tap anywhere on it opens -->
+        <button type="button" id="open-btn" class="open-btn absolute left-[4.2%] top-[41.6%] h-[37.9%] w-[91.6%]" aria-label="Break the seal to open the letter"></button>
+        <!-- just under the envelope (stage y 1590 of 1900) -->
+        <div id="view-hint" class="absolute inset-x-0 top-[83.7%] flex flex-col items-center gap-2">
+          <p class="text-center text-sm text-cream/85">Tap the seal to open</p>
+          <button type="button" id="sound-btn" class="sound-btn" aria-pressed="true">Sound on</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. reading the letter -->
+    <section id="view-reading" class="hidden" aria-labelledby="read-heading">
+      <h2 id="read-heading" class="sr-only" tabindex="-1">The letter</h2>
+      <div id="read-frame" class="read-frame relative mx-auto mt-3">
+        <div id="read-letter" class="absolute left-0 top-0 origin-top-left shadow-paper"></div>
+      </div>
+      <!-- quiet controls directly under the letter -->
+      <div class="mx-auto mt-2 flex w-[min(100%,40rem)] flex-col items-center">
+        <button type="button" id="replay-btn" class="quiet-link">Replay the opening</button>
+        <p id="read-more" class="hidden text-center text-xs text-tan">Scroll inside the letter to read more</p>
+      </div>
+
+      <div id="read-actions" class="mx-auto mt-4 flex max-w-md">
+        <a href="templates.html" class="btn btn-primary flex-1" data-write-back>Write a letter back</a>
+      </div>
+
+      <!-- asked only when this device has an unsent letter -->
+      <div id="draft-ask" class="panel mx-auto mt-4 hidden max-w-md text-center" role="dialog" aria-modal="false" aria-labelledby="draft-ask-title">
+        <h2 id="draft-ask-title" class="text-2xl" tabindex="-1">You have an unsent letter here</h2>
+        <p class="mt-2 text-sm leading-relaxed text-cream/85">Starting a new letter will replace it on this device.</p>
+        <button type="button" id="draft-new" class="btn btn-primary mt-5 w-full">Start a new letter</button>
+        <a href="write.html" class="btn mt-3 w-full">Finish my unsent letter</a>
+        <button type="button" id="draft-cancel" class="mt-4 min-h-[44px] text-sm text-tan underline underline-offset-4">Cancel</button>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <p class="font-display text-lg font-semibold text-parch">DigiLetters</p>
+    <p class="mt-1">Made for slow, kind words.</p>
+    <nav aria-label="More from DigiLetters" class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+      <a href="about.html">Behind the Letters</a>
+      <a href="https://www.instagram.com/__theskyediaries__/" target="_blank" rel="noopener">Instagram</a>
+      <a href="mailto:srimathiravichandran115@gmail.com">Email</a>
+    </nav>
+  </footer>
+
+  <script src="letter-render.js"></script>
+  <script src="stage-common.js"></script>
+  <script src="assets/vendor/gsap/gsap.min.js"></script>
+  <script src="view.js"></script>
+  <script type="module" src="letter-store.js"></script>
 </body>
 </html>

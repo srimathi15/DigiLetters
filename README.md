@@ -1,0 +1,74 @@
+# DigiLetters
+
+Write a letter by hand, decorate it, seal it with wax and send it as a link.
+No account needed. The person you send it to opens an envelope, breaks the
+seal and reads what you made.
+
+This repository is private.
+
+## What works today
+
+- Choose a paper, write in one of seven handwriting fonts, add stickers.
+- Seal the letter in an envelope (three colours, four wax seals).
+- Send it: the letter is saved and you get a link to copy or share.
+- The recipient opens the envelope, reads the letter, can replay the
+  opening and can write a letter back.
+- "Behind the Letters" page, shared footer, friendly 404 page.
+
+Planned, not available yet: photos, one voice recording per letter, and
+automatic deletion of letters after 30 days.
+
+## Run it on your computer
+
+1. `npm install` (once).
+2. `npm run build:css` and leave it running (Tailwind watches for changes).
+3. Open the folder in VS Code and start Live Server. Always use the
+   `http://` address from Live Server, never open the files directly.
+4. To try it on your phone, open `http://<your-computer's-Wi-Fi-address>:5500`
+   on the same Wi-Fi.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `index.html`, `about.html`, `templates.html`, `write.html`, `seal.html`, `view.html`, `404.html` | The pages |
+| `script.js`, `sticker-canvas.js`, `sticker-picker.js` | Writing desk |
+| `letter-render.js`, `stage-common.js`, `seal.js`, `view.js` | Showing, sealing and opening letters |
+| `letter-store.js`, `firebase.js`, `firestore.rules` | Saving and loading letters (Firebase Firestore, free Spark plan) |
+| `src/input.css` → `src/output.css` | Tailwind source and built CSS |
+| `assets/` | Papers, stickers, envelopes, seals, sounds, fonts, icons |
+| `assets/vendor/` | Self-hosted GSAP and interact.js, with licences (see its README) |
+| `scripts/copy-public.js` | Copies the public files into `dist/` for Netlify |
+| `netlify.toml`, `robots.txt` | Hosting settings and search-engine rules |
+| `AGENTS.md` | Detailed notes for anyone (or any AI) working on the code |
+
+## Build for hosting
+
+`npm run build` makes minified CSS and copies only the public files into
+`dist/`. `dist/` is not committed.
+
+Netlify settings come from `netlify.toml`:
+
+- Build command: `npm run build` (never the `build:css` watcher)
+- Publish directory: `dist`
+- Node 20
+- Headers: no-sniff, referrer policy, letters (`view.html`) never indexed and
+  never pass their link on, writing pages not indexed, assets cached for a day.
+
+The Netlify project has not been created yet.
+
+## Waiting for the live address
+
+These need the real `https://` address, so they are left out for now:
+
+- Full `https://` link for the preview image (`og:image`) on every page
+- Canonical links and a `Sitemap:` line in `robots.txt`
+- Restricting the Firebase API key to the live address in Google Cloud
+- Retesting link previews, Share and Copy on the live site
+
+## Contact
+
+Instagram [@__theskyediaries__](https://www.instagram.com/__theskyediaries__/)
+or email srimathiravichandran115@gmail.com.
+
+— Celestia Skye

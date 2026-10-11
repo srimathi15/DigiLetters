@@ -14,25 +14,12 @@
  * sentLetter (the ID and a copy of what was sent, see "send and share").
  */
 
-const STAGE_W = 1200;
-const ENV_TOP = 700;              // where the envelope art sits on the stage
-const FOLD_LINE = ENV_TOP + 440;  // flap hinge
-const SEAL_CENTRE = { x: 600, y: ENV_TOP + 760 };
-const SEAL_REST = { left: 960, top: 520 }; // seal waiting beside the letter
-const SEAL_SIZE = 190;
-const LETTER_SCALE = 1.3;
-const LETTER_IN_POCKET_Y = FOLD_LINE + 25; // top of the folded letter inside
-const SETTLE_SHIFT = -350;        // envelope moves up to the middle when sealed
-
-const ENVELOPES = { kraft: "Kraft", ivory: "Ivory", sage: "Sage" };
-const SEALS = {
-  "red-floral": "Red floral",
-  quill: "Quill",
-  "gold-wheat": "Gold wheat",
-  "green-moon": "Green moon",
-};
-const DEFAULT_ENVELOPE = "kraft";
-const DEFAULT_SEAL = "red-floral";
+// Stage sizes, envelope points and seal names are shared with the
+// recipient page: see stage-common.js.
+const {
+  LETTER_IN_POCKET_Y, SETTLE_SHIFT, SEAL_TO,
+  ENVELOPES, SEALS, DEFAULT_ENVELOPE, DEFAULT_SEAL,
+} = DigiStage;
 
 const $ = (id) => document.getElementById(id);
 const frame = $("seal-frame");
@@ -61,70 +48,13 @@ let busy = false;
 
 /* ---------- scale the stage to the screen ---------- */
 
-function fitStage() {
-  if (!frame || !stage) return;
-  const scale = frame.clientWidth / STAGE_W || 1;
-  stage.style.transform = `scale(${scale})`;
-  stage.dataset.scale = String(scale);
-}
-
-if (frame && stage) {
-  fitStage();
-  if (window.ResizeObserver) new ResizeObserver(fitStage).observe(frame);
-  else window.addEventListener("resize", fitStage);
-}
+DigiStage.fitStage(frame, stage);
 
 /* ---------- the letter, split into two halves so it can fold ---------- */
 
 const letter = window.DigiLetter ? DigiLetter.readLetter() : null;
-let foldTop, foldBottom, foldFront, foldBack, foldShade;
-
-function buildFoldingLetter() {
-  if (!letter || !stageLetter) return;
-  stageLetter.innerHTML = "";
-
-  // top half: the upper 300 px of the letter
-  foldTop = document.createElement("div");
-  foldTop.className = "fold-half";
-  foldTop.style.top = "0";
-  foldTop.style.zIndex = "1"; // keeps its stickers under the folded-over half
-  const topInner = document.createElement("div");
-  DigiLetter.renderLetter(topInner, letter);
-  foldTop.appendChild(topInner);
-
-  // bottom half: the lower 300 px. It hinges on its top edge.
-  foldBottom = document.createElement("div");
-  foldBottom.className = "fold-half";
-  foldBottom.style.top = "300px";
-  foldBottom.style.transformOrigin = "50% 0%";
-  foldBottom.style.zIndex = "2";
-
-  foldFront = document.createElement("div");
-  foldFront.style.position = "absolute";
-  foldFront.style.left = "0";
-  foldFront.style.top = "-300px";
-  DigiLetter.renderLetter(foldFront, letter);
-
-  // the back of the paper, seen once the half has turned over.
-  // Plain paper: the back of a sheet has no printed corners.
-  foldBack = document.createElement("div");
-  foldBack.style.cssText =
-    "position:absolute;inset:0;visibility:hidden;background-size:500px 600px;" +
-    "background-position:center bottom;filter:brightness(0.93) saturate(0.9);" +
-    "transform:scaleY(-1);";
-  foldBack.style.backgroundImage = "url('assets/templates/Paper-plain.jpg')";
-
-  // a soft shadow that deepens as the paper turns
-  foldShade = document.createElement("div");
-  foldShade.style.cssText =
-    "position:absolute;inset:0;opacity:0;pointer-events:none;" +
-    "background:linear-gradient(to bottom, rgba(40,25,10,0.35), rgba(40,25,10,0.05));";
-
-  foldBottom.append(foldFront, foldBack, foldShade);
-  stageLetter.append(foldTop, foldBottom);
-}
-
-buildFoldingLetter();
+const fold = DigiStage.buildFoldingLetter(stageLetter, letter);
+const { foldBottom, foldShade } = fold;
 
 /* ---------- envelope colour ---------- */
 
@@ -132,7 +62,7 @@ function applyEnvelope(colour) {
   if (!ENVELOPES[colour]) colour = DEFAULT_ENVELOPE;
   ["flap-open", "back", "front", "flap-closed"].forEach((part) => {
     const img = $(`env-${part}`);
-    if (img) img.src = `assets/envelope/${colour}/env-${part}.webp`;
+    if (img) img.src = DigiStage.envelopeSrc(colour, part);
   });
   document.querySelectorAll("[data-envelope]").forEach((btn) => {
     btn.setAttribute("aria-pressed", btn.dataset.envelope === colour ? "true" : "false");
@@ -153,7 +83,7 @@ document.querySelectorAll("[data-envelope]").forEach((btn) => {
 function applySeal(design) {
   if (!SEALS[design]) design = DEFAULT_SEAL;
   if (stageSeal) {
-    stageSeal.src = `assets/seal/seal-${design}-whole.png`;
+    stageSeal.src = DigiStage.sealSrc(design, "whole");
     stageSeal.alt = `${SEALS[design]} wax seal`;
   }
   if (sealName) sealName.textContent = SEALS[design];
@@ -256,16 +186,9 @@ function bringStageIntoView() {
 
 /* ---------- positions used by the animation ---------- */
 
-// seal: GSAP moves it from its resting spot to the flap tip with x / y
-const SEAL_TO = {
-  x: SEAL_CENTRE.x - SEAL_SIZE / 2 - SEAL_REST.left,
-  y: SEAL_CENTRE.y - SEAL_SIZE / 2 - SEAL_REST.top,
-};
+// seal: GSAP moves it from its resting spot to the flap tip with x / y (SEAL_TO)
 
-function flapOrigin() {
-  // the hinge, measured inside the 1200 x 1200 envelope image
-  return `50% ${440 / 1200 * 100}%`;
-}
+const flapOrigin = DigiStage.flapOrigin;
 
 /* The sealed look, without animation (used after a refresh). */
 function setSealedState() {
@@ -304,8 +227,7 @@ function sealTimeline() {
       const past = r > 90;
       if (past !== flipped) {
         flipped = past;
-        foldFront.style.visibility = past ? "hidden" : "visible";
-        foldBack.style.visibility = past ? "visible" : "hidden";
+        setFaces(!past);
       }
     },
   });
@@ -399,11 +321,7 @@ sealButtons.forEach((btn) => btn.addEventListener("click", sealLetter));
    envelope comes back down, wax lifts off and goes back to its spot,
    flap opens, the letter slides out and unfolds, then the desk fades in. */
 
-function setFaces(showFront) {
-  if (!foldFront || !foldBack) return;
-  foldFront.style.visibility = showFront ? "visible" : "hidden";
-  foldBack.style.visibility = showFront ? "hidden" : "visible";
-}
+const setFaces = (showFront) => DigiStage.setFaces(fold, showFront);
 
 function unsealTimeline(go) {
   const flapSettings = { transformOrigin: flapOrigin(), transformPerspective: 1800 };
@@ -630,6 +548,22 @@ async function sendLetter() {
     if (unsealBtn) unsealBtn.disabled = false;
   }
 }
+
+/* "Write another letter" (shown only after a successful send): the letter on
+   the desk is already safe in the database, so the desk is cleared for a new
+   one. Envelope, seal, handwriting and sound choices stay. If the desk does
+   not match the sent letter (should not happen while the link box shows),
+   nothing is cleared, so an unsent draft is never lost. */
+function writeAnother(event) {
+  event.preventDefault();
+  if (readSent()) {
+    ["letterDraft", "letterStickers", "letterSealed", "selectedTemplate"].forEach((k) =>
+      localStorage.removeItem(k)
+    );
+  }
+  window.location.href = "templates.html";
+}
+$("another-btn")?.addEventListener("click", writeAnother);
 
 async function copyLink() {
   const url = linkField ? linkField.value : "";

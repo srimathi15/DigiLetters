@@ -1,0 +1,10 @@
+# DigiLetters
+# Only the home page and Behind the Letters are meant for search results.
+# The other pages carry a "noindex" tag (and an X-Robots-Tag header on Netlify).
+# They are not blocked here on purpose: a crawler has to load a page to see
+# its noindex tag. Hiding a page from search does not make its link private.
+User-agent: *
+Allow: /
+
+# PENDING (needs the live https address): add a sitemap line, for example
+# Sitemap: https://LIVE-ADDRESS/sitemap.xml

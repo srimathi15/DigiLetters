@@ -38,6 +38,42 @@
   .site-logo {
     @apply flex items-center gap-2 font-display text-2xl font-semibold text-parch no-underline;
   }
+  /* header link (replaces the old duplicate "Write a letter" button) */
+  .nav-link {
+    @apply inline-flex min-h-[44px] items-center text-right font-type text-sm text-cream underline-offset-4 hover:text-parch hover:underline aria-[current=page]:text-parch aria-[current=page]:underline;
+  }
+  /* quiet text-style control (Replay the opening, Write another letter) */
+  .quiet-link {
+    @apply inline-flex min-h-[44px] items-center justify-center px-3 font-type text-sm text-tan underline decoration-tan/60 underline-offset-4 transition-colors hover:text-parch hover:decoration-parch disabled:opacity-50;
+  }
+  /* shared footer */
+  .site-footer {
+    @apply mx-auto mt-10 max-w-6xl px-4 pb-10 pt-6 text-center text-xs text-tan;
+  }
+  .site-footer a {
+    @apply inline-flex min-h-[40px] items-center text-cream underline decoration-tan/50 underline-offset-4 hover:text-parch;
+  }
+
+  /* Behind the Letters: the page is itself a letter on paper. Text flows
+     (not a fixed 500 x 600 sheet) so it stays readable at any width. */
+  .about-letter {
+    @apply relative mx-auto w-full max-w-[40rem] text-ink shadow-paper;
+    background: #f3ead8 url("../assets/templates/Paper-plain.jpg") center top / cover;
+    padding: 3.75rem 1.5rem 3rem;
+  }
+  @media (min-width: 640px) {
+    .about-letter { padding: 4.75rem 3.75rem 3.75rem; }
+  }
+  .about-letter .about-body {
+    @apply font-kalam text-[1.06rem] leading-[1.75] sm:text-[1.15rem];
+  }
+  .about-letter .about-body p + p { margin-top: 1rem; }
+  .about-letter a {
+    @apply text-oxblood underline decoration-oxblood/50 underline-offset-4 hover:decoration-oxblood;
+  }
+  .about-deco {
+    @apply pointer-events-none absolute select-none;
+  }
 
   /* dark glass panel that sits on the desk */
   .panel {
@@ -111,6 +147,43 @@
 }
 
 @layer components {
+  /* recipient page: the envelope stage, as big as the screen allows */
+  .view-frame {
+    width: min(100%, 26rem, calc((100vh - 190px) * 0.6316));
+    width: min(100%, 26rem, calc((100svh - 190px) * 0.6316));
+  }
+  /* recipient page: the letter to read, as wide as the screen allows (5:6 like the paper) */
+  .read-frame {
+    width: min(100%, 40rem);
+    aspect-ratio: 5 / 6;
+  }
+  /* recipient page: invisible button over the envelope, with a clear focus ring */
+  .open-btn {
+    @apply cursor-pointer rounded-lg bg-transparent outline-none focus-visible:ring-4 focus-visible:ring-parch/70 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* the wax glows softly to invite the first tap */
+  .seal-invite {
+    animation: dl-glow 2.4s ease-in-out 1.2s infinite;
+  }
+  @keyframes dl-glow {
+    0%, 100% { filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.5)); }
+    50% { filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 28px rgba(255, 214, 150, 0.55)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seal-invite { animation: none; }
+  }
+  /* recipient page: the envelope outline breathes while the letter loads */
+  .view-loading-env {
+    animation: dl-breathe 1.8s ease-in-out infinite;
+  }
+  @keyframes dl-breathe {
+    0%, 100% { opacity: 0.45; transform: scale(0.98); }
+    50% { opacity: 0.8; transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .view-loading-env { animation: none; opacity: 0.6; }
+  }
   /* the read-only link box on the seal page */
   .link-field {
     @apply block w-full rounded-xl border border-tan/50 bg-parch px-3 py-3 font-type text-sm text-ink outline-none focus:border-oxblood focus:ring-2 focus:ring-oxblood/30;

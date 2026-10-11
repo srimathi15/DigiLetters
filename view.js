@@ -1,0 +1,556 @@
+/**
+ * DigiLetters — recipient page (view.html)
+ *
+ * Reads ?id= from the link, fetches the letter from Firestore and shows the
+ * sealed envelope exactly as the sender saw it: same envelope colour, same
+ * wax seal, same 1200 x 1900 stage (stage-common.js).
+ *
+ * States: loading -> envelope, or loading -> problem (with Try again where
+ * that can help).
+ *
+ * Opening (tap the envelope or the seal, about 4.5 s): the wax cracks in two
+ * and the halves fall away, the flap opens, the letter slides out and
+ * unfolds, and the envelope fades away. Reduced motion: quick fades.
+ *
+ * Then the letter moves into the reading view: the same renderer as the
+ * sender's desk, as wide as the screen allows. "Write a letter back" asks
+ * first if this device has an unsent letter. A letter opened before on this
+ * device goes straight to the reading view, with "Replay the opening".
+ *
+ * Saved (localStorage): soundOn, openedLetters (IDs opened on this device).
+ */
+
+const $ = (id) => document.getElementById(id);
+const S = window.DigiStage;
+
+const loadingBox = $("view-loading");
+const problemBox = $("view-problem");
+const envelopeBox = $("view-envelope");
+const readingBox = $("view-reading");
+const retryBtn = $("retry-btn");
+const stageLetter = $("stage-letter");
+const stageSeal = $("stage-seal");
+
+const group = $("env-group");
+const flapOpen = $("env-flap-open");
+const flapClosed = $("env-flap-closed");
+const openBtn = $("open-btn");
+const soundBtn = $("sound-btn");
+
+const hasGsap = typeof gsap !== "undefined";
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let currentLetter = null;
+let fold = {};
+let halves = [];
+let opening = false;
+
+/* ---------- reading the link ---------- */
+
+/* Chat apps sometimes add a full stop or a bracket after a link, or change
+   letter case. Pull out the ID if it is in there, otherwise say what is
+   wrong: no ID at all, or an ID that was cut short. */
+function readLinkId() {
+  const raw = (new URLSearchParams(window.location.search).get("id") || "").trim().toLowerCase();
+  if (!raw) return { problem: "none" };
+  const match = raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/);
+  if (match) return { id: match[0] };
+  return { problem: "incomplete" };
+}
+
+/* ---------- states ---------- */
+
+const PROBLEMS = {
+  none: {
+    title: "There's no letter in this link",
+    text: "This link doesn't point to a letter. If someone sent you one, ask them to send the whole link again.",
+    retry: false,
+  },
+  incomplete: {
+    title: "This link looks incomplete",
+    text: "Part of the link may have been cut off when it was copied. Ask the sender to send the whole link again.",
+    retry: false,
+  },
+  notfound: {
+    title: "We couldn't find this letter",
+    text: "Check that the whole link was copied. If it was, ask the sender to send it again.",
+    retry: false,
+  },
+  offline: {
+    title: "You seem to be offline",
+    text: "Your letter is waiting. Connect to the internet and try again.",
+    retry: true,
+  },
+  timeout: {
+    title: "This is taking longer than usual",
+    text: "Your letter is waiting. Check your connection and try again.",
+    retry: true,
+  },
+  failed: {
+    title: "We couldn't open this letter just now",
+    text: "Please try again in a moment.",
+    retry: true,
+  },
+};
+
+function show(which) {
+  loadingBox.classList.toggle("hidden", which !== "loading");
+  problemBox.classList.toggle("hidden", which !== "problem");
+  envelopeBox.classList.toggle("hidden", which !== "envelope");
+  readingBox.classList.toggle("hidden", which !== "reading");
+  $("view-title").classList.toggle("hidden", which === "reading"); // reading comes first
+}
+
+function showProblem(kind) {
+  const p = PROBLEMS[kind] || PROBLEMS.failed;
+  $("problem-title").textContent = p.title;
+  $("problem-text").textContent = p.text;
+  retryBtn.classList.toggle("hidden", !p.retry);
+  $("view-eyebrow").textContent = kind === "offline" || kind === "timeout" || kind === "failed"
+    ? "Someone wrote to you"
+    : "DigiLetters";
+  $("view-title").textContent = p.retry ? "You've got a letter" : "Letter not found";
+  document.title = `${p.retry ? "You've got a letter" : "Letter not found"} · DigiLetters`;
+  show("problem");
+}
+
+/* ---------- the sealed envelope ---------- */
+
+/* The same "sealed" look the sender ends on: envelope moved up to the
+   middle, flap closed, wax on the flap, letter folded inside. */
+function setSealedLook(letter) {
+  S.ENVELOPE_PARTS.forEach((part) => {
+    const img = $(`env-${part}`);
+    if (img) img.src = S.envelopeSrc(letter.envelope, part);
+  });
+  stageSeal.src = S.sealSrc(letter.seal, "whole");
+  stageSeal.alt = `${S.SEALS[letter.seal] || "Wax"} seal`;
+
+  // the two cracked halves sit exactly on top of the whole seal (same image
+  // size), hidden until the seal breaks
+  halves.forEach((h) => h.remove());
+  halves = ["half-left", "half-right"].map((kind) => {
+    const img = document.createElement("img");
+    img.className = stageSeal.className.replace("seal-invite", "").trim();
+    img.src = S.sealSrc(letter.seal, kind);
+    img.alt = "";
+    img.style.visibility = "hidden";
+    group.appendChild(img);
+    return img;
+  });
+
+  // the letter is inside, folded, ready to come out
+  fold = S.buildFoldingLetter(stageLetter, letter);
+
+  if (hasGsap) {
+    gsap.set(stageLetter, { y: S.LETTER_IN_POCKET_Y, autoAlpha: 0 });
+    gsap.set(fold.foldBottom, { rotationX: 180, transformPerspective: 1600, transformOrigin: "50% 0%" });
+    gsap.set(fold.foldShade, { opacity: 0.25 });
+    gsap.set(flapOpen, { autoAlpha: 0, y: 0 });
+    gsap.set(flapClosed, { autoAlpha: 1, rotationX: 0 });
+    gsap.set(["#env-back", "#env-front"], { autoAlpha: 1, y: 0 });
+    gsap.set(["#view-hint", "#view-title"], { autoAlpha: 1 });
+    gsap.set(stageSeal, { autoAlpha: 1, scale: 1 });
+    gsap.set([stageSeal, ...halves], { x: S.SEAL_TO.x, y: S.SEAL_TO.y, rotation: -6 });
+    gsap.set(halves, { autoAlpha: 0 });
+    gsap.set(group, { y: S.SETTLE_SHIFT });
+  } else {
+    stageLetter.style.visibility = "hidden";
+    flapOpen.style.visibility = "hidden";
+    const sealAt = `translate(${S.SEAL_TO.x}px, ${S.SEAL_TO.y}px) rotate(-6deg)`;
+    [stageSeal, ...halves].forEach((el) => (el.style.transform = sealAt));
+    group.style.transform = `translateY(${S.SETTLE_SHIFT}px)`;
+  }
+  S.setFaces(fold, false);
+  stageSeal.classList.add("seal-invite");
+  opening = false;
+  openBtn.disabled = false;
+  openBtn.removeAttribute("aria-hidden");
+}
+
+/* Wait until every envelope image has loaded, so the envelope appears
+   whole instead of piece by piece (max 4 s, then show it anyway). */
+function whenImagesReady() {
+  const imgs = [...envelopeBox.querySelectorAll("img")];
+  const waits = imgs.map((img) =>
+    img.complete
+      ? Promise.resolve()
+      : new Promise((done) => {
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+        })
+  );
+  return Promise.race([Promise.all(waits), new Promise((r) => setTimeout(r, 4000))]);
+}
+
+/* ---------- sound ---------- */
+
+let soundOn = localStorage.getItem("soundOn") !== "false"; // on unless turned off
+const sounds = {
+  crack: new Audio("assets/sounds/wax-crack.mp3"),
+  slideOut: new Audio("assets/sounds/paper-slide-out.mp3"),
+};
+Object.values(sounds).forEach((a) => (a.preload = "auto"));
+
+function play(name) {
+  if (!soundOn || !sounds[name]) return;
+  try {
+    sounds[name].currentTime = 0;
+    const p = sounds[name].play();
+    if (p && p.catch) p.catch(() => {});
+  } catch {
+    /* a sound must never break the opening */
+  }
+}
+
+function showSoundState() {
+  if (!soundBtn) return;
+  soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  soundBtn.textContent = soundOn ? "Sound on" : "Sound off";
+}
+
+soundBtn?.addEventListener("click", () => {
+  soundOn = !soundOn;
+  localStorage.setItem("soundOn", soundOn ? "true" : "false");
+  showSoundState();
+});
+showSoundState();
+
+/* ---------- breaking the seal ---------- */
+
+function openTimeline() {
+  const tl = gsap.timeline({ paused: true });
+  gsap.set([flapOpen, flapClosed], { transformOrigin: S.flapOrigin(), transformPerspective: 1800 });
+
+  // the hint and sound button step aside
+  tl.to("#view-hint", { autoAlpha: 0, duration: 0.3 }, 0);
+
+  // 1. a small press, then the wax cracks in two
+  tl.to(stageSeal, { scale: 0.94, duration: 0.12, ease: "power1.in" }, 0);
+  tl.addLabel("crack", 0.12);
+  tl.call(() => play("crack"), null, "crack");
+  tl.set(stageSeal, { autoAlpha: 0 }, "crack");
+  tl.set(halves, { autoAlpha: 1 }, "crack");
+  tl.to(halves[0], { x: "-=40", y: "-=6", rotation: -24, duration: 0.35, ease: "power2.out" }, "crack");
+  tl.to(halves[1], { x: "+=40", y: "-=4", rotation: 14, duration: 0.35, ease: "power2.out" }, "crack");
+  // then the halves fall away
+  tl.to(halves[0], { x: "-=70", y: "+=430", rotation: -70, autoAlpha: 0, duration: 0.75, ease: "power2.in" }, "crack+=0.45");
+  tl.to(halves[1], { x: "+=60", y: "+=450", rotation: 55, autoAlpha: 0, duration: 0.75, ease: "power2.in" }, "crack+=0.52");
+
+  // 2. the envelope moves down to make room, and the flap opens
+  tl.addLabel("flap", "crack+=0.75");
+  tl.to(group, { y: 0, duration: 0.8, ease: "power2.inOut" }, "flap");
+  tl.to(flapClosed, { rotationX: 90, duration: 0.4, ease: "power1.in" }, "flap");
+  tl.set(flapClosed, { autoAlpha: 0 }, "flap+=0.4");
+  tl.set(flapOpen, { autoAlpha: 1, rotationX: -90 }, "flap+=0.4");
+  tl.set(stageLetter, { autoAlpha: 1 }, "flap+=0.4");
+  tl.to(flapOpen, { rotationX: 0, duration: 0.4, ease: "power2.out" }, "flap+=0.4");
+
+  // 3. the letter slides out of the pocket
+  tl.addLabel("out", "flap+=0.85");
+  tl.call(() => play("slideOut"), null, "out");
+  tl.to(stageLetter, { y: 0, duration: 1.0, ease: "power2.inOut" }, "out");
+
+  // 4. it unfolds
+  let front = false;
+  tl.addLabel("unfold", "out+=1.05");
+  tl.to(fold.foldBottom, {
+    rotationX: 0,
+    duration: 0.85,
+    ease: "power2.inOut",
+    onUpdate() {
+      const nowFront = gsap.getProperty(fold.foldBottom, "rotationX") < 90;
+      if (nowFront !== front) {
+        front = nowFront;
+        S.setFaces(fold, front);
+      }
+    },
+  }, "unfold");
+  tl.to(fold.foldShade, { opacity: 0, duration: 0.85, ease: "power1.inOut" }, "unfold");
+
+  // 5. the envelope fades away, leaving the letter on the desk
+  tl.to([flapOpen, "#env-back", "#env-front"], { autoAlpha: 0, y: "+=90", duration: 0.7, ease: "power1.inOut" }, "unfold+=0.6");
+  tl.to("#view-title", { autoAlpha: 0, duration: 0.5, ease: "power1.inOut" }, "unfold+=0.7");
+  tl.to({}, { duration: 0.35 }); // a short pause on the open letter
+  return tl;
+}
+
+function reducedOpenTimeline() {
+  const tl = gsap.timeline({ paused: true });
+  tl.to("#view-hint", { autoAlpha: 0, duration: 0.2 }, 0);
+  tl.call(() => play("crack"), null, 0);
+  tl.to(stageSeal, { autoAlpha: 0, duration: 0.25 }, 0);
+  tl.to(flapClosed, { autoAlpha: 0, duration: 0.25 }, 0.1);
+  tl.set(group, { y: 0 });
+  tl.set(flapOpen, { autoAlpha: 1, rotationX: 0 });
+  tl.set(fold.foldBottom, { rotationX: 0 });
+  tl.set(fold.foldShade, { opacity: 0 });
+  tl.call(() => S.setFaces(fold, true));
+  tl.set(stageLetter, { y: 0 });
+  tl.to(stageLetter, { autoAlpha: 1, duration: 0.3 });
+  tl.to([flapOpen, "#env-back", "#env-front", "#view-title"], { autoAlpha: 0, duration: 0.3 });
+  return tl;
+}
+
+/* The open look without animation (no GSAP). */
+function setOpenLook() {
+  [stageSeal, ...halves, flapClosed, flapOpen, $("env-back"), $("env-front"), $("view-hint")].forEach(
+    (el) => el && (el.style.visibility = "hidden")
+  );
+  group.style.transform = "none";
+  stageLetter.style.visibility = "visible";
+  stageLetter.style.transform = `scale(${S.LETTER_SCALE})`;
+  if (fold.foldBottom) fold.foldBottom.style.transform = "none";
+  if (fold.foldShade) fold.foldShade.style.opacity = "0";
+  S.setFaces(fold, true);
+}
+
+function finishOpening() {
+  rememberOpened(currentLetter.id);
+  const from = stageLetter.getBoundingClientRect(); // where the letter is now
+  showReading(from);
+  document.dispatchEvent(new CustomEvent("letter-opened", { detail: currentLetter }));
+}
+
+/* ---------- reading the letter ---------- */
+
+const OPENED_KEY = "openedLetters";
+const readFrame = $("read-frame");
+const readLetter = $("read-letter");
+const replayBtn = $("replay-btn");
+let readTextLayer = null;
+
+function openedBefore(id) {
+  try {
+    const list = JSON.parse(localStorage.getItem(OPENED_KEY) || "[]");
+    return Array.isArray(list) && list.includes(id);
+  } catch {
+    return false;
+  }
+}
+
+function rememberOpened(id) {
+  if (!id) return;
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem(OPENED_KEY) || "[]");
+    if (!Array.isArray(list)) list = [];
+  } catch {
+    list = [];
+  }
+  list = [id, ...list.filter((x) => x !== id)].slice(0, 100);
+  localStorage.setItem(OPENED_KEY, JSON.stringify(list));
+}
+
+/* The letter is drawn at 500 x 600 letter pixels and scaled to the frame,
+   exactly like the write page, so line breaks and stickers match. */
+function fitReading() {
+  if (!readFrame || !readLetter) return;
+  const scale = readFrame.clientWidth / DigiLetter.LETTER_W || 1;
+  readLetter.style.transform = `scale(${scale})`;
+  readLetter.dataset.scale = String(scale);
+  updateReadMore();
+}
+
+/* A long letter scrolls inside the paper, just as it does on the desk. */
+function updateReadMore() {
+  if (!readTextLayer) return;
+  const more = readTextLayer.scrollHeight > readTextLayer.clientHeight + 2;
+  $("read-more").classList.toggle("hidden", !more);
+  readTextLayer.tabIndex = more ? 0 : -1;
+}
+
+function renderReading(letter) {
+  DigiLetter.renderLetter(readLetter, letter);
+  // the renderer makes its box position: relative (500 x 600), which would
+  // stretch the frame; keep it absolute so the frame follows the scale
+  readLetter.style.position = "absolute";
+  readTextLayer = readLetter.querySelector(".letter-ink");
+  if (readTextLayer) {
+    readTextLayer.style.overflowY = "auto";
+    readTextLayer.style.overscrollBehavior = "contain";
+    readTextLayer.setAttribute("aria-label", "Letter text");
+  }
+  fitReading();
+}
+
+if (readFrame && window.ResizeObserver) new ResizeObserver(fitReading).observe(readFrame);
+
+function showReading(from) {
+  renderReading(currentLetter);
+  $("view-eyebrow").textContent = "Someone wrote to you";
+  document.title = "A letter for you · DigiLetters";
+  replayBtn.classList.toggle("hidden", !hasGsap);
+  show("reading");
+  fitReading();
+  $("read-heading").focus({ preventScroll: true });
+
+  if (!from || !hasGsap || reducedMotion || !from.width) {
+    if (hasGsap && !reducedMotion) {
+      gsap.fromTo(["#read-actions", "#replay-btn"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
+    }
+    return;
+  }
+  // move the letter from where it was on the stage to its reading place
+  const to = readFrame.getBoundingClientRect();
+  gsap.fromTo(
+    readFrame,
+    {
+      x: from.left - to.left,
+      y: from.top - to.top,
+      scale: from.width / to.width,
+      transformOrigin: "0 0",
+    },
+    { x: 0, y: 0, scale: 1, duration: 0.75, ease: "power2.inOut", clearProps: "transform" }
+  );
+  // fromTo with explicit end values: the controls always finish fully visible
+  gsap.fromTo(
+    ["#read-actions", "#read-more", "#replay-btn"],
+    { autoAlpha: 0, y: 12 },
+    { autoAlpha: 1, y: 0, duration: 0.45, delay: 0.55, ease: "power1.out", clearProps: "transform" }
+  );
+}
+
+function replayOpening() {
+  if (!hasGsap || !currentLetter) return;
+  hideDraftAsk();
+  setSealedLook(currentLetter);
+  $("view-eyebrow").textContent = "Someone wrote to you";
+  show("envelope");
+  $("seal-frame").scrollIntoView({ block: "center", behavior: "auto" });
+  setTimeout(breakSeal, 450);
+}
+
+replayBtn?.addEventListener("click", replayOpening);
+
+/* ---------- write a letter back ---------- */
+
+const draftAsk = $("draft-ask");
+
+/* An unsent letter = something written on this device that is not exactly
+   the letter this device last sent (same check as the seal page). */
+function hasUnsentDraft() {
+  const l = DigiLetter.readLetter();
+  if (DigiLetter.isEmpty(l)) return false;
+  const env = localStorage.getItem("envelopeColour");
+  const seal = localStorage.getItem("sealDesign");
+  const fingerprint = JSON.stringify({
+    text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
+    envelope: S.ENVELOPES[env] ? env : S.DEFAULT_ENVELOPE,
+    seal: S.SEALS[seal] ? seal : S.DEFAULT_SEAL,
+  });
+  try {
+    const sent = JSON.parse(localStorage.getItem("sentLetter") || "null");
+    if (sent && sent.fingerprint === fingerprint) return false;
+  } catch {
+    /* a damaged value counts as unsent, to be safe */
+  }
+  return true;
+}
+
+function startFreshLetter() {
+  ["letterDraft", "letterStickers", "letterSealed", "sentLetter", "selectedTemplate"].forEach((k) =>
+    localStorage.removeItem(k)
+  );
+  window.location.href = "templates.html";
+}
+
+function hideDraftAsk() {
+  draftAsk?.classList.add("hidden");
+}
+
+document.querySelectorAll("[data-write-back]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (!hasUnsentDraft()) return startFreshLetter();
+    if (readingBox.classList.contains("hidden")) {
+      // not on the reading view (header or problem page): keep it simple
+      if (window.confirm("You have an unsent letter on this device. Start a new one? It will replace your unsent letter.")) {
+        startFreshLetter();
+      }
+      return;
+    }
+    draftAsk.classList.remove("hidden");
+    draftAsk.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+    $("draft-ask-title").focus({ preventScroll: true });
+  });
+});
+$("draft-new")?.addEventListener("click", startFreshLetter);
+$("draft-cancel")?.addEventListener("click", hideDraftAsk);
+
+function breakSeal() {
+  if (opening || !currentLetter) return; // plays once
+  opening = true;
+  openBtn.disabled = true;
+  openBtn.setAttribute("aria-hidden", "true");
+  stageSeal.classList.remove("seal-invite");
+  $("view-eyebrow").textContent = "Opening your letter";
+  if (!hasGsap) {
+    play("crack");
+    setOpenLook();
+    finishOpening();
+    return;
+  }
+  const tl = reducedMotion ? reducedOpenTimeline() : openTimeline();
+  tl.eventCallback("onComplete", finishOpening);
+  window.__openTimeline = tl; // lets the automated tests step through it
+  tl.play();
+}
+
+openBtn?.addEventListener("click", breakSeal);
+
+/* ---------- loading ---------- */
+
+function getStore() {
+  if (window.DigiLetterStore) return Promise.resolve(window.DigiLetterStore);
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      const err = new Error("letter-store.js did not load");
+      err.code = navigator.onLine ? "failed" : "offline";
+      reject(err);
+    }, 10000);
+    document.addEventListener("letter-store-ready", () => {
+      clearTimeout(timer);
+      resolve(window.DigiLetterStore);
+    }, { once: true });
+  });
+}
+
+async function openLetter() {
+  const link = readLinkId();
+  if (link.problem) return showProblem(link.problem);
+
+  show("loading");
+  try {
+    if (!navigator.onLine) {
+      const err = new Error("offline");
+      err.code = "offline";
+      throw err;
+    }
+    const store = await getStore();
+    const letter = await store.loadLetter(link.id);
+    if (!letter) return showProblem("notfound");
+    currentLetter = letter;
+    S.fitStage($("seal-frame"), $("seal-stage"));
+    setSealedLook(letter);
+    if (openedBefore(letter.id)) {
+      showReading(null); // opened before on this device: straight to the letter
+      document.dispatchEvent(new CustomEvent("letter-ready", { detail: letter }));
+      return;
+    }
+    await whenImagesReady();
+    show("envelope");
+    document.dispatchEvent(new CustomEvent("letter-ready", { detail: letter }));
+  } catch (err) {
+    console.warn("DigiLetters: could not open the letter", err);
+    showProblem(err && err.code === "invalid" ? "incomplete" : err && err.code);
+  }
+}
+
+retryBtn.addEventListener("click", () => {
+  $("view-eyebrow").textContent = "Someone wrote to you";
+  $("view-title").textContent = "You've got a letter";
+  openLetter();
+});
+
+openLetter();
