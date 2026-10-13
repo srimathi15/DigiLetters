@@ -431,13 +431,15 @@ const draftAsk = $("draft-ask");
    the letter this device last sent (same check as the seal page). */
 function hasUnsentDraft() {
   const l = DigiLetter.readLetter();
-  if (DigiLetter.isEmpty(l)) return false;
+  const hasMedia = !!localStorage.getItem("mediaRevision");
+  if (DigiLetter.isEmpty(l) && !hasMedia) return false;
   const env = localStorage.getItem("envelopeColour");
   const seal = localStorage.getItem("sealDesign");
   const fingerprint = JSON.stringify({
     text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
     envelope: S.ENVELOPES[env] ? env : S.DEFAULT_ENVELOPE,
     seal: S.SEALS[seal] ? seal : S.DEFAULT_SEAL,
+    ...(hasMedia ? { mediaRevision: localStorage.getItem("mediaRevision") } : {}),
   });
   try {
     const sent = JSON.parse(localStorage.getItem("sentLetter") || "null");
@@ -448,7 +450,8 @@ function hasUnsentDraft() {
   return true;
 }
 
-function startFreshLetter() {
+async function startFreshLetter() {
+  try { await window.DigiMedia?.clear(); } catch { return; }
   ["letterDraft", "letterStickers", "letterSealed", "sentLetter", "selectedTemplate"].forEach((k) =>
     localStorage.removeItem(k)
   );

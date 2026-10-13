@@ -206,8 +206,26 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - 404.html "Lost in the post": root-relative paths (/src/output.css),
   because Netlify shows it at any missing address.
 
-## Planned (not built)
-- Photos, one voice recording, 30-day deletion. Design agreed in principle
-  (Firestore-only media on Spark, GitHub Actions daily cleanup); see the
-  decision record. Do not start a storage migration before the owner
-  approves it.
+## Media (partly built, NOT sendable, hidden from visitors)
+- media-draft.js (window.DigiMedia): photo and voice blobs in IndexedDB
+  (`DigiLetters-media`), never localStorage. Each edit is one IDB transaction;
+  localStorage `mediaRevision` (UUID) joins the sent-letter fingerprint.
+  Budget 9,000,000 bytes (LIMIT) counts photos, thumbnails and voice.
+- media-tools.js: gallery and camera pickers, WebP compression (JPEG fallback)
+  to 1280 px plus 320 px thumbnail, one voice note via MediaRecorder
+  (3 minutes and 900 KB hard limits, started only by a tap, mime detected),
+  size meter. Visible only with write.html?media=1 (remembered; ?media=0 off).
+- Photos are placed with the existing polaroid frame (window is transparent;
+  photo sits beneath it) and reuse sticker move/resize/rotate/delete code.
+- seal.js refuses to send while a media draft exists ("media-pending").
+- OPEN DECISION: the Firestore Lite SDK sends Bytes as base64 JSON. 9,000,000
+  raw bytes became a 12,001,802-byte request and the live API rejected it
+  (limit 11,534,336). 8,500,000 raw bytes passed that gate. Do not connect
+  sending until the owner chooses the budget (see the decision record).
+- firestore.rules.v2.draft: tested draft, NOT published. Expiry is derived
+  from createdAt (clients cannot compute server time + 30 days).
+- maintenance/cleanup.cjs + .github/workflows/cleanup.yml: retention job.
+  Dry run by default; scheduled runs stay off until repository variable
+  DIGILETTERS_CLEANUP_ENABLED is 'true'. Deletes descendants before parent.
+  Credentials come only from the FIREBASE_SA_KEY GitHub secret.
+- Not built: saving media, recipient photo/audio rendering, 30-day promise on the site.

@@ -15,8 +15,9 @@ This repository is private.
   opening and can write a letter back.
 - "Behind the Letters" page, shared footer, friendly 404 page.
 
-Planned, not available yet: photos, one voice recording per letter, and
-automatic deletion of letters after 30 days.
+Under construction, not available to visitors: photos, one voice recording per
+letter, and automatic deletion of letters after 30 days. A local-only preview of
+the desk controls exists at `write.html?media=1`; media cannot be sent yet.
 
 ## Run it on your computer
 
@@ -38,6 +39,9 @@ automatic deletion of letters after 30 days.
 | `src/input.css` → `src/output.css` | Tailwind source and built CSS |
 | `assets/` | Papers, stickers, envelopes, seals, sounds, fonts, icons |
 | `assets/vendor/` | Self-hosted GSAP and interact.js, with licences (see its README) |
+| `media-draft.js`, `media-tools.js` | Local photo and voice draft (hidden, not sendable yet) |
+| `maintenance/`, `.github/workflows/cleanup.yml` | 30-day cleanup job (dry run until set up) |
+| `firestore.rules.v2.draft` | Tested draft rules, not published |
 | `scripts/copy-public.js` | Copies the public files into `dist/` for Netlify |
 | `netlify.toml`, `robots.txt` | Hosting settings and search-engine rules |
 | `AGENTS.md` | Detailed notes for anyone (or any AI) working on the code |

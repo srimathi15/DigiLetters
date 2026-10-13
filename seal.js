@@ -437,6 +437,8 @@ const SEND_ERRORS = {
   offline: "You seem to be offline. Your letter is safe on this device. Connect to the internet and try again.",
   timeout: "Sending is taking too long. Your letter is safe on this device. Check your connection and try again.",
   invalid: "Your letter is empty. Unseal it and write a few words first.",
+  "media-pending": "Your photos and voice are safe in the local draft, but media sending is not connected yet. Return to the desk. No letter was sent.",
+  refused: "Saving was refused. Your draft is unchanged. Check the published rules before trying again.",
   failed: "We couldn't send your letter just now. Your letter is safe on this device. Please try again.",
 };
 
@@ -467,6 +469,7 @@ function currentFingerprint() {
   return JSON.stringify({
     text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
     envelope: currentEnvelope, seal: currentSeal,
+    ...(localStorage.getItem("mediaRevision") ? { mediaRevision: localStorage.getItem("mediaRevision") } : {}),
   });
 }
 
@@ -531,6 +534,10 @@ async function sendLetter() {
       err.code = "offline";
       throw err;
     }
+    if (window.DigiMedia) {
+      await DigiMedia.settled();
+      if (DigiMedia.size() > 0) { const e=new Error('Media saving is pending'); e.code='media-pending';throw e; }
+    }
     const store = await getStore();
     const id = await store.saveLetter(store.readSendable());
     localStorage.setItem(SENT_KEY, JSON.stringify({ id, fingerprint, sentAt: Date.now() }));
@@ -554,9 +561,10 @@ async function sendLetter() {
    one. Envelope, seal, handwriting and sound choices stay. If the desk does
    not match the sent letter (should not happen while the link box shows),
    nothing is cleared, so an unsent draft is never lost. */
-function writeAnother(event) {
+async function writeAnother(event) {
   event.preventDefault();
   if (readSent()) {
+    try { await window.DigiMedia?.clear(); } catch { showSendError("failed");return; }
     ["letterDraft", "letterStickers", "letterSealed", "selectedTemplate"].forEach((k) =>
       localStorage.removeItem(k)
     );

@@ -554,6 +554,16 @@ video {
   display: none;
 }
 
+html.home-page {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.home-page {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   min-height: 100vh;
   --tw-bg-opacity: 1;
@@ -591,6 +601,16 @@ a {
 :focus-visible {
   outline: 2px solid #C9A876;
   outline-offset: 3px;
+}
+
+html.home-page {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.home-page {
+    scroll-behavior: auto;
+  }
 }
 
 .\!container {
@@ -804,25 +824,15 @@ a {
   }
 }
 
-.letter-ink.about-letter .about-body      {
-  font-size: 19px;
-  line-height: 1.6;
-}
-
-.font-choice.about-letter .about-body {
-  font-size: 1.125rem;
-  line-height: 1.75rem;
-}
-
 .about-letter .about-body {
-  font-family: Kalam, cursive;
-  font-size: 1.06rem;
-  line-height: 1.75;
+  font-family: 'La Belle Aurore', cursive;
+  font-size: 1.25rem;
+  line-height: 1.8;
 }
 
 @media (min-width: 640px) {
   .about-letter .about-body {
-    font-size: 1.15rem;
+    font-size: 1.375rem;
   }
 }
 
@@ -1384,10 +1394,6 @@ a {
   left: 0px;
 }
 
-.left-1\/2 {
-  left: 50%;
-}
-
 .left-2 {
   left: 0.5rem;
 }
@@ -1422,10 +1428,6 @@ a {
 
 .top-2 {
   top: 0.5rem;
-}
-
-.top-3 {
-  top: 0.75rem;
 }
 
 .top-4 {
@@ -1697,6 +1699,10 @@ a {
   max-width: 500px;
 }
 
+.max-w-full {
+  max-width: 100%;
+}
+
 .max-w-md {
   max-width: 28rem;
 }
@@ -1717,11 +1723,6 @@ a {
   transform-origin: top left;
 }
 
-.-translate-x-1\/2 {
-  --tw-translate-x: -50%;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-
 .translate-y-full {
   --tw-translate-y: 100%;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
@@ -1729,11 +1730,6 @@ a {
 
 .-rotate-12 {
   --tw-rotate: -12deg;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-
-.-rotate-2 {
-  --tw-rotate: -2deg;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
@@ -2149,8 +2145,8 @@ a {
   font-size: 0.95rem;
 }
 
-.text-\[0\.98rem\] {
-  font-size: 0.98rem;
+.text-\[1\.25rem\] {
+  font-size: 1.25rem;
 }
 
 .text-\[1\.9rem\] {
@@ -2201,6 +2197,10 @@ a {
   line-height: 1.05;
 }
 
+.leading-\[1\.8\] {
+  line-height: 1.8;
+}
+
 .leading-none {
   line-height: 1;
 }
@@ -2219,6 +2219,11 @@ a {
 
 .tracking-\[0\.14em\] {
   letter-spacing: 0.14em;
+}
+
+.text-cream {
+  --tw-text-opacity: 1;
+  color: rgb(243 231 208 / var(--tw-text-opacity, 1));
 }
 
 .text-cream\/75 {
@@ -2275,10 +2280,6 @@ a {
 
 .opacity-85 {
   opacity: 0.85;
-}
-
-.opacity-90 {
-  opacity: 0.9;
 }
 
 .opacity-95 {
@@ -2353,6 +2354,60 @@ a {
 
 /* Shared DigiLetters look. Pages use these few classes so every page
    matches; everything else stays as Tailwind utilities in the HTML. */
+
+/* Photos reuse the existing polaroid artwork. Its window is transparent. */
+
+.dl-photo-image {
+  position:absolute;
+  left:11.2%;
+  top:9.2%;
+  width:78.2% !important;
+  height:67.7% !important;
+  -o-object-fit:cover;
+     object-fit:cover;
+}
+
+.dl-photo-frame {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+.dl-photo-read {
+  position:absolute;
+}
+
+.media-tools {
+  padding:.8rem;
+  border:1px solid rgba(196,164,119,.35);
+  border-radius:1rem;
+  background:rgba(30,19,11,.65);
+}
+
+.media-tools audio {
+  width:100%;
+  height:44px;
+}
+
+meter {
+  height:16px;
+}
+
+.voice-letter {
+  margin:1rem auto;
+  max-width:40rem;
+  padding:1rem;
+  border:1px solid rgba(196,164,119,.4);
+  border-radius:1rem;
+  background:rgba(30,19,11,.8);
+}
+
+.voice-letter audio {
+  width:100%;
+  height:44px;
+}
 
 .hover\:bg-white\/5:hover {
   background-color: rgb(255 255 255 / 0.05);
@@ -2432,10 +2487,6 @@ a {
     width: 5rem;
   }
 
-  .sm\:w-52 {
-    width: 13rem;
-  }
-
   .sm\:w-64 {
     width: 16rem;
   }
@@ -2500,6 +2551,10 @@ a {
   .sm\:text-6xl {
     font-size: 3.75rem;
     line-height: 1;
+  }
+
+  .sm\:text-\[1\.375rem\] {
+    font-size: 1.375rem;
   }
 
   .sm\:text-\[2\.2rem\] {
@@ -2690,3 +2745,4 @@ a {
     transition-property: none;
   }
 }
+

@@ -1,0 +1,38 @@
+name: DigiLetters retention
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      execute:
+        description: 'Physically delete expired letters and descendants (false = dry run)'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: digiletters-retention
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    # Disabled for scheduled runs until the owner completes the setup and test.
+    if: github.event_name == 'workflow_dispatch' || vars.DIGILETTERS_CLEANUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: maintenance/package-lock.json
+      - name: Install maintenance dependencies
+        run: npm ci --prefix maintenance
+      - name: Remove expired data (or dry run)
+        run: node maintenance/cleanup.cjs
+        env:
+          GOOGLE_CLOUD_PROJECT: digiletters-ed886
+          FIREBASE_SA_KEY: ${{ secrets.FIREBASE_SA_KEY }}
+          CLEANUP_EXECUTE: ${{ github.event_name == 'schedule' && 'true' || inputs.execute && 'true' || 'false' }}
+          CLEANUP_MAX_DELETES: '18000'

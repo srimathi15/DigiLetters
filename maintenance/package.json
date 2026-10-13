@@ -1,0 +1,7 @@
+{
+  "name": "digiletters-retention",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {"cleanup": "node cleanup.cjs", "test": "node cleanup-test.cjs"},
+  "dependencies": {"firebase-admin": "13.5.0"}
+}

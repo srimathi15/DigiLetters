@@ -6,6 +6,15 @@
    matches; everything else stays as Tailwind utilities in the HTML. */
 
 @layer base {
+  html.home-page {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.home-page {
+      scroll-behavior: auto;
+    }
+  }
   body {
     @apply min-h-screen bg-desk font-type text-cream antialiased;
   }
@@ -27,6 +36,16 @@
   :focus-visible {
     outline: 2px solid #C9A876;
     outline-offset: 3px;
+  }
+
+  html.home-page {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.home-page {
+      scroll-behavior: auto;
+    }
   }
 }
 
@@ -65,8 +84,16 @@
     .about-letter { padding: 4.75rem 3.75rem 3.75rem; }
   }
   .about-letter .about-body {
-    @apply font-kalam text-[1.06rem] leading-[1.75] sm:text-[1.15rem];
+  font-family: 'La Belle Aurore', cursive;
+  font-size: 1.25rem;
+  line-height: 1.8;
+}
+
+@media (min-width: 640px) {
+  .about-letter .about-body {
+    font-size: 1.375rem;
   }
+}
   .about-letter .about-body p + p { margin-top: 1rem; }
   .about-letter a {
     @apply text-oxblood underline decoration-oxblood/50 underline-offset-4 hover:decoration-oxblood;
@@ -200,3 +227,14 @@
     @apply absolute left-0 h-[300px] w-[500px] overflow-hidden;
   }
 }
+
+/* Photos reuse the existing polaroid artwork. Its window is transparent. */
+.dl-photo-image { position:absolute;left:11.2%;top:9.2%;width:78.2% !important;height:67.7% !important;object-fit:cover; }
+.dl-photo-frame { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }
+.dl-photo-read { position:absolute; }
+.media-tools { padding:.8rem;border:1px solid rgba(196,164,119,.35);border-radius:1rem;background:rgba(30,19,11,.65); }
+.media-tools audio { width:100%;height:44px; }
+meter { height:16px; }
+.voice-letter { margin:1rem auto;max-width:40rem;padding:1rem;border:1px solid rgba(196,164,119,.4);border-radius:1rem;background:rgba(30,19,11,.8); }
+.voice-letter audio { width:100%;height:44px; }
+

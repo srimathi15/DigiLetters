@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// DRAFT, NOT PUBLISHED. Do not paste into the console until the media size
+// decision is made and the client saving code exists.
+// Keeps all v1 letter protections, hides every letter 30 days after createdAt,
+// and adds v2 media chunks. Publishing hides existing letters older than 30 days.
+// TEST constant: change MAX_MEDIA_BYTES here and in letter-store.js together.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isLetterId(id) {
+      return id.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+    }
+    function baseOk(d) {
+      return d.text is string && d.text.size() <= 5000
+        && d.font in ['font-caveat','font-apple','font-shadows','font-kalam','font-dancing','font-cedarville','font-aurore']
+        && d.paper in ['assets/templates/Paper-plain.jpg','assets/templates/Paper-speckled.jpg','assets/templates/Paper-floral.jpg','assets/templates/Paper-ornate.jpg','assets/templates/Paper-blotchy.jpg','assets/templates/Paper-crumpled.jpg']
+        && d.stickers is list && d.stickers.size() <= 30
+        && d.envelope in ['kraft','ivory','sage']
+        && d.seal in ['red-floral','quill','gold-wheat','green-moon']
+        && d.createdAt == request.time;
+    }
+    function validV1(d) {
+      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt'])
+        && d.keys().hasAll(['v','text','font','paper','stickers','envelope','seal','createdAt'])
+        && d.v == 1 && baseOk(d) && (d.text.size() > 0 || d.stickers.size() > 0);
+    }
+    function validV2(d) {
+      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','voice','mediaDocs','mediaBytes'])
+        && d.keys().hasAll(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','mediaDocs','mediaBytes'])
+        && d.v == 2 && baseOk(d)
+        && d.photos is list && d.photos.size() <= 60
+        && d.mediaDocs is int && d.mediaDocs >= 0 && d.mediaDocs <= 80
+        && d.mediaBytes is int && d.mediaBytes >= 0 && d.mediaBytes <= 8000000
+        && (d.text.size() > 0 || d.stickers.size() > 0 || d.photos.size() > 0 || ('voice' in d.keys()))
+        && (!('voice' in d.keys()) || (d.voice is map && d.voice.mime in ['audio/webm','audio/mp4','audio/ogg']));
+    }
+    // A client cannot compute "server time + 30 days", so expiry is derived from
+    // the server-set createdAt. This applies to old (v1) and new (v2) letters.
+    function notExpired(d) {
+      return request.time <= d.createdAt + duration.value(30, 'd');
+    }
+
+    match /letters/{letterId} {
+      allow get: if isLetterId(letterId) && notExpired(resource.data);
+      allow list: if false;
+      allow create: if isLetterId(letterId) && (validV1(request.resource.data) || validV2(request.resource.data));
+      allow update, delete: if false;
+
+      match /media/{mediaId} {
+        allow get: if isLetterId(letterId) && mediaId.matches('^[0-9]{1,3}$')
+          && notExpired(get(/databases/$(database)/documents/letters/$(letterId)).data);
+        allow list: if false;
+        // Only in the same atomic write that creates a v2 letter that declares it.
+        allow create: if isLetterId(letterId) && mediaId.matches('^[0-9]{1,3}$')
+          && request.resource.data.keys().hasOnly(['kind','data'])
+          && request.resource.data.kind in ['photo','thumb','voice']
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() > 0 && request.resource.data.data.size() <= 900000
+          && !exists(/databases/$(database)/documents/letters/$(letterId))
+          && getAfter(/databases/$(database)/documents/letters/$(letterId)).data.v == 2
+          && int(mediaId) < getAfter(/databases/$(database)/documents/letters/$(letterId)).data.mediaDocs;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -133,7 +133,17 @@ function stickerStateFromWrap(wrap) {
 }
 
 function saveStickers(canvas) {
-  const stickers = [...canvas.querySelectorAll(".dl-sticker-wrap")].map(stickerStateFromWrap);
+  const stickers = [...canvas.querySelectorAll(".dl-sticker-wrap:not([data-photo-id])")].map(stickerStateFromWrap);
+  const photos = [...canvas.querySelectorAll(".dl-sticker-wrap[data-photo-id]")];
+  if (photos.length || window.DigiMedia?.snapshot().photos.length) {
+    const layouts = photos.map(w => ({ id: w.dataset.photoId, ...stickerStateFromWrap(w) }));
+    DigiMedia.edit(s => {
+      s.photos = s.photos.filter(p => layouts.some(l => l.id === p.id)).map(p => {
+        const l = layouts.find(l => l.id === p.id);
+        return { ...p, x: l.x, y: l.y, width: l.width, height: l.height, rotation: l.rotation };
+      });
+    }).catch(e => document.dispatchEvent(new CustomEvent('media-error', { detail: e.message })));
+  }
   localStorage.setItem(STICKERS_KEY, JSON.stringify(stickers));
   document.dispatchEvent(new CustomEvent("letter-saved"));
 }
@@ -297,6 +307,7 @@ function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
 function createPlacedSticker(canvas, sticker, layout, persist) {
   const wrap = document.createElement("div");
   wrap.className = "dl-sticker-wrap";
+  if (sticker.photoId) wrap.dataset.photoId = sticker.photoId;
   wrap.style.position = "absolute";
   wrap.style.width = `${layout.width}px`;
   wrap.style.height = `${layout.height}px`;
@@ -320,15 +331,25 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   img.style.height = "100%";
   img.style.pointerEvents = "none";
   wrap.appendChild(img);
+  if (sticker.photoId) {
+    img.classList.add('dl-photo-image');
+    const frame = document.createElement('img');
+    frame.src = 'assets/ui/frame-polaroid.png'; frame.alt = ''; frame.className = 'dl-photo-frame';
+    frame.draggable = false; wrap.appendChild(frame);
+  }
 
   const resizeHandle = document.createElement("div");
   resizeHandle.className = "dl-handle dl-resize-handle";
   resizeHandle.title = "Resize";
+  if (sticker.photoId) { resizeHandle.setAttribute('role','slider'); resizeHandle.tabIndex=0; resizeHandle.setAttribute('aria-label','Resize photo'); }
+
   wrap.appendChild(resizeHandle);
 
   const rotateHandle = document.createElement("div");
   rotateHandle.className = "dl-handle dl-rotate-handle";
   rotateHandle.title = "Rotate";
+  if (sticker.photoId) { rotateHandle.setAttribute('role','slider'); rotateHandle.tabIndex=0; rotateHandle.setAttribute('aria-label','Rotate photo'); }
+
   rotateHandle.textContent = "↻";
   wrap.appendChild(rotateHandle);
 
@@ -337,6 +358,8 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   deleteBtn.title = "Remove sticker";
   deleteBtn.setAttribute("role", "button");
   deleteBtn.textContent = "×";
+  if (sticker.photoId) { deleteBtn.tabIndex=0; deleteBtn.setAttribute('aria-label','Delete photo'); }
+
   wrap.appendChild(deleteBtn);
 
   wrap.addEventListener("click", (e) => {
@@ -351,6 +374,29 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
     saveStickers(canvas);
   });
 
+  if (sticker.photoId) {
+    wrap.tabIndex = 0; wrap.setAttribute('role','group'); wrap.setAttribute('aria-label','Photo: use arrow keys to move; handles to resize, rotate or delete');
+    wrap.addEventListener('focus', () => selectSticker(canvas, wrap));
+    wrap.addEventListener('keydown', e => {
+      if (e.target !== wrap || !e.key.startsWith('Arrow')) return;
+      e.preventDefault();
+      const step=e.shiftKey?10:2;
+      const p=clampPosition(Number(wrap.dataset.x)+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0),Number(wrap.dataset.y)+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0),parseFloat(wrap.style.width),parseFloat(wrap.style.height));
+      setPosition(wrap,p.x,p.y); saveStickers(canvas);
+    });
+    deleteBtn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();deleteBtn.click();}});
+    resizeHandle.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+      e.preventDefault(); const w=parseFloat(wrap.style.width),h=parseFloat(wrap.style.height);
+      const nw=Math.max(24,Math.min(600,w+(['ArrowRight','ArrowUp'].includes(e.key)?5:-5)));
+      wrap.style.width=nw+'px';wrap.style.height=nw*h/w+'px';saveStickers(canvas);
+    });
+    rotateHandle.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();
+      const a=parseRotation(wrap)+(e.key==='ArrowRight'?5:-5);
+      wrap.dataset.rotation=String(a);wrap.style.transform=`rotate(${a}deg)`;saveStickers(canvas);
+    });
+  }
   enableStickerInteract(canvas, wrap);
   enableStickerRotate(canvas, wrap, rotateHandle);
 

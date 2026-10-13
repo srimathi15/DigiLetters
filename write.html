@@ -54,6 +54,27 @@
           <a href="seal.html" class="btn btn-primary ml-auto hidden text-sm sm:inline-flex">Seal &amp; send</a>
         </div>
 
+        <section class="media-tools hidden mx-auto mt-3 max-w-[500px]" aria-label="Photos and voice note">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="tool-btn" id="photo-gallery"><img src="assets/ui/icons/icon-photo.png" alt="">Photos</button>
+            <button type="button" class="tool-btn" id="photo-camera" hidden style="display: none !important;">Camera</button>
+            <button type="button" class="tool-btn" id="voice-record"><img src="assets/ui/icons/icon-mic.png" alt="">Record voice</button>
+            <button type="button" class="tool-btn hidden" id="voice-stop"><img src="assets/ui/icons/icon-stop.png" alt="">Stop</button>
+          </div>
+          <input id="photo-input" type="file" accept="image/*" multiple hidden>
+          <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+          <p id="record-time" class="mt-2 text-sm text-cream" role="status"></p>
+          <div id="voice-preview" class="mt-2 hidden">
+            <audio id="voice-audio" controls preload="metadata" aria-label="Preview your voice note" class="max-w-full"></audio>
+            <button type="button" class="quiet-link" id="voice-delete">Delete voice note</button>
+          </div>
+          <label for="media-meter" class="mt-2 block text-xs text-cream" id="media-size">Loading media draft…</label>
+          <meter id="media-meter" min="0" max="9000000" value="0" class="w-full">0 / 9 MB</meter>
+          <p class="text-xs leading-relaxed text-tan">Photos are compressed on your device. One voice note, up to 3 minutes and 900 KB. Keep this page open while recording.</p>
+          <p class="mt-2 text-xs leading-relaxed text-cream">Local preview only: media sending is paused while the request-size budget is resolved. Letters with media cannot be sent yet.</p>
+          <p id="media-status" role="status" class="mt-2 text-sm text-cream"></p>
+        </section>
+
         <!-- font tray: each button is shown in its own handwriting -->
         <div id="font-tray" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-parch/95 p-3">
           <p class="mb-2 text-xs uppercase tracking-[0.14em] text-walnut">Choose your handwriting</p>
@@ -121,9 +142,11 @@
     </nav>
   </footer>
 
+  <script src="media-draft.js"></script>
   <script src="script.js"></script>
   <script type="module" src="sticker-picker.js"></script>
   <script src="assets/vendor/interactjs/interact.min.js"></script>
   <script src="sticker-canvas.js" defer></script>
+  <script src="media-tools.js" defer></script>
 </body>
 </html>
