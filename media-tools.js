@@ -32,6 +32,47 @@
   }
   function showTime(cur, total) { $('voice-time').textContent = fmtTime(cur) + ' / ' + fmtTime(total); }
   function voiceDuration() { const a=$('voice-audio'); return isFinite(a.duration) ? a.duration : (M.snapshot().voice?.duration||0); }
+  function naturalTagRatio() {
+    const img = $('voice-tag-img');
+    return (img && img.naturalWidth && img.naturalHeight)
+      ? (img.naturalHeight / img.naturalWidth)
+      : (210 / 470);
+  }
+  function applyVoiceLayout(v) {
+    const el = $('voice-preview');
+    if (!el || !v) return;
+    const ratio = naturalTagRatio();
+    const w = v.width || 220;
+    const h = v.height || Math.round(w * ratio);
+    const x = (typeof v.x === 'number') ? v.x : Math.round(500 - w - 24);
+    const y = (typeof v.y === 'number') ? v.y : 30;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.width = `${w}px`;
+    el.style.height = `${h}px`;
+    el.dataset.x = String(x);
+    el.dataset.y = String(y);
+  }
+  async function saveVoiceLayout() {
+    const el = $('voice-preview');
+    if (!el) return;
+    const x = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
+    const y = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
+    const width = parseFloat(el.style.width) || el.offsetWidth;
+    const height = parseFloat(el.style.height) || el.offsetHeight;
+    try {
+      await M.edit(s => {
+        if (s.voice) {
+          s.voice.x = Math.round(x);
+          s.voice.y = Math.round(y);
+          s.voice.width = Math.round(width);
+          s.voice.height = Math.round(height);
+        }
+      });
+    } catch (e) {
+      report(e);
+    }
+  }
   function refresh() {
     const s=M.snapshot(), n=M.size();
     $('media-meter').value=n;
@@ -45,6 +86,7 @@
         $('voice-audio').src=previewUrl;
         setPlayIcon(false);
         showTime(0, s.voice.duration||0);
+        applyVoiceLayout(s.voice);
       }
     } else {
       if(previewUrl) { M.revoke(previewUrl); previewUrl=null; }
@@ -52,6 +94,7 @@
       $('voice-audio').removeAttribute('src'); $('voice-audio').load();
       setPlayIcon(false);
       showTime(0,0);
+      $('voice-preview').classList.remove('dl-selected');
     }
     buttonStates();
   }
@@ -132,9 +175,20 @@
           if(seconds>M.VOICE_SECONDS+.75)throw new Error('This recording ran past three minutes while the browser was suspended. It was not kept; please record again.');
           if(!blob.size)throw new Error('No audio was recorded. Please try again.');
           if(blob.size>M.VOICE_LIMIT)throw new Error('This recording exceeds 900 KB and was not kept. Try a shorter recording.');
-          if(!['audio/webm','audio/mp4','audio/ogg'].some(t=>blob.type.startsWith(t)))throw new Error('This browser produced an unsupported recording format.');
-          await M.edit(s=>s.voice={blob,duration:seconds,mime:blob.type});
-          status('Voice note saved. Preview it below. Delete it to record again.');
+          const defaultW = 220;
+          const defaultH = Math.round(defaultW * naturalTagRatio());
+          const defaultX = Math.round(500 - defaultW - 24);
+          const defaultY = 30;
+          await M.edit(s=>s.voice={
+            blob,
+            duration: seconds,
+            mime: blob.type,
+            x: defaultX,
+            y: defaultY,
+            width: defaultW,
+            height: defaultH
+          });
+          status('Voice note saved on your letter. Drag or resize it, or delete it to record again.');
         } catch(e) {report(e);}
         finally {busy=false;$('record-time').textContent='';refresh();}
       };
@@ -147,7 +201,7 @@
       status('Recording. Stop when you are ready.');
     } catch(e) {release();recording=false;busy=false;buttonStates();status(e.name==='NotAllowedError'?'Microphone permission was denied. Photos and text still work.':e.name==='NotFoundError'?'No microphone was found.':e.name==='NotReadableError'?'The microphone is busy. Close another recording app and try again.':e.message);}
   };
-  $('voice-delete').onclick=async()=>{$('voice-audio').pause();busy=true;buttonStates();try{await M.edit(s=>s.voice=null);status('Voice note deleted. You can record another.');}catch(e){report(e);}finally{busy=false;refresh();}};
+  $('voice-delete').onclick=async(e)=>{e?.stopPropagation();$('voice-audio').pause();busy=true;buttonStates();try{await M.edit(s=>s.voice=null);status('Voice note deleted. You can record another.');}catch(e){report(e);}finally{busy=false;refresh();}};
   document.addEventListener('media-changed',refresh);
   document.addEventListener('media-error',e=>report({message:e.detail}));
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording)stop('Recording stopped because the page was hidden.');if(document.hidden)$('voice-audio').pause();});
@@ -155,7 +209,8 @@
   // Voice playback controls — registered once
   {
     const a=$('voice-audio');
-    $('voice-play-btn').onclick=function(){
+    $('voice-play-btn').onclick=function(e){
+      e?.stopPropagation();
       if(!a.src||a.networkState===a.NETWORK_NO_SOURCE)return;
       if(a.paused){ a.play().catch(function(err){ setPlayIcon(false); if(err.name!=='AbortError') status('Could not play the voice note. Tap play to try again.'); }); }
       else a.pause();
@@ -167,6 +222,141 @@
     a.addEventListener('timeupdate',function(){ showTime(a.currentTime,voiceDuration()); });
     a.addEventListener('loadedmetadata',function(){ showTime(a.paused?0:a.currentTime, voiceDuration()); });
   }
+  function initVoiceInteract() {
+    const el = $('voice-preview');
+    const canvas = $('letter-canvas');
+    if (!el || !canvas || !window.interact) return;
+
+    function getScale() {
+      return parseFloat(canvas.dataset.scale) || 1;
+    }
+    function clampPos(x, y, w, h) {
+      return {
+        x: Math.min(Math.max(x, -w * 0.75), 500 - w * 0.25),
+        y: Math.min(Math.max(y, -h * 0.75), 600 - h * 0.25),
+      };
+    }
+    function selectTag() {
+      canvas.querySelectorAll('.dl-sticker-wrap.dl-selected').forEach(s => s.classList.remove('dl-selected'));
+      el.classList.add('dl-selected');
+      const maxZ = Math.max(20, ...[...canvas.children].map(c => parseInt(c.style.zIndex, 10) || 0));
+      el.style.zIndex = String(maxZ + 1);
+    }
+
+    interact(el)
+      .draggable({
+        ignoreFrom: '#voice-play-btn, #voice-delete, .dl-resize-handle, .dl-voice-handle',
+        listeners: {
+          start() {
+            selectTag();
+          },
+          move(event) {
+            const scale = getScale();
+            const w = parseFloat(el.style.width) || el.offsetWidth;
+            const h = parseFloat(el.style.height) || el.offsetHeight;
+            const curX = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
+            const curY = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
+            const next = clampPos(curX + event.dx / scale, curY + event.dy / scale, w, h);
+            el.style.left = `${next.x}px`;
+            el.style.top = `${next.y}px`;
+            el.dataset.x = String(next.x);
+            el.dataset.y = String(next.y);
+          },
+          end() {
+            saveVoiceLayout();
+          },
+        },
+      })
+      .resizable({
+        edges: { right: true, bottom: true },
+        allowFrom: '.dl-resize-handle',
+        listeners: {
+          move(event) {
+            const scale = getScale();
+            const w = parseFloat(el.style.width) || el.offsetWidth;
+            const ratio = naturalTagRatio();
+            const grow = Math.abs(event.deltaRect.width) >= Math.abs(event.deltaRect.height)
+              ? event.deltaRect.width / scale
+              : event.deltaRect.height / scale / ratio;
+            const newW = Math.min(Math.max(w + grow, 150), 450);
+            const newH = Math.round(newW * ratio);
+            el.style.width = `${newW}px`;
+            el.style.height = `${newH}px`;
+          },
+          end() {
+            saveVoiceLayout();
+          },
+        },
+      });
+
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectTag();
+    });
+
+    canvas.addEventListener('click', (e) => {
+      if (e.target.closest('#voice-preview')) return;
+      el.classList.remove('dl-selected');
+    });
+
+    document.addEventListener('sticker-selected', () => {
+      el.classList.remove('dl-selected');
+    });
+
+    el.tabIndex = 0;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', 'Voice note: drag or use arrow keys to move; handles to resize or delete');
+    el.addEventListener('focus', selectTag);
+    el.addEventListener('keydown', (e) => {
+      if (e.target !== el || !e.key.startsWith('Arrow')) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 2;
+      const w = parseFloat(el.style.width) || el.offsetWidth;
+      const h = parseFloat(el.style.height) || el.offsetHeight;
+      const curX = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
+      const curY = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
+      const next = clampPos(
+        curX + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0),
+        curY + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0),
+        w,
+        h
+      );
+      el.style.left = `${next.x}px`;
+      el.style.top = `${next.y}px`;
+      el.dataset.x = String(next.x);
+      el.dataset.y = String(next.y);
+      saveVoiceLayout();
+    });
+
+    const resizeHandle = el.querySelector('.dl-resize-handle');
+    if (resizeHandle) {
+      resizeHandle.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        e.preventDefault();
+        const w = parseFloat(el.style.width) || el.offsetWidth;
+        const ratio = naturalTagRatio();
+        const step = ['ArrowRight', 'ArrowUp'].includes(e.key) ? 5 : -5;
+        const nw = Math.min(Math.max(w + step, 150), 450);
+        el.style.width = `${nw}px`;
+        el.style.height = `${Math.round(nw * ratio)}px`;
+        saveVoiceLayout();
+      });
+    }
+
+    const delBtn = $('voice-delete');
+    if (delBtn) {
+      delBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    }
+
+    const tagImg = $('voice-tag-img');
+    if (tagImg && !tagImg.complete) {
+      tagImg.addEventListener('load', () => {
+        const v = M.snapshot().voice;
+        if (v) applyVoiceLayout(v);
+      }, { once: true });
+    }
+  }
+  initVoiceInteract();
   document.querySelectorAll('a[href="seal.html"]').forEach(a=>a.addEventListener('click',async e=>{
     if(busy||recording){e.preventDefault();status('Finish adding media or stop recording before sealing.');return;}
     e.preventDefault();try{await M.settled();if(M.size()>0){status('Your media draft is saved here. Sending media is not connected yet; resolve the size budget before sealing.');return;}location.href=a.href;}catch(err){report(err);}

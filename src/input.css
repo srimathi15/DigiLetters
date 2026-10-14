@@ -238,3 +238,12 @@ meter { height:16px; }
 .voice-letter { margin:1rem auto;max-width:40rem;padding:1rem;border:1px solid rgba(196,164,119,.4);border-radius:1rem;background:rgba(30,19,11,.8); }
 .voice-letter audio { width:100%;height:44px; }
 
+/* Voice tag placed on the letter paper */
+.dl-voice-wrap { position:absolute;touch-action:none;cursor:grab;user-select:none; }
+.dl-voice-wrap:active { cursor:grabbing; }
+.dl-voice-wrap.dl-selected { outline:calc(2px * var(--inv, 1)) dashed #7A1F2B;outline-offset:calc(3px * var(--inv, 1)); }
+.dl-voice-handle { position:absolute;width:calc(22px * var(--inv, 1));height:calc(22px * var(--inv, 1));border-radius:50%;display:none;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4);touch-action:none;font-family:'Special Elite', monospace;font-size:calc(14px * var(--inv, 1));line-height:1;user-select:none;z-index:5; }
+.dl-voice-wrap.dl-selected .dl-voice-handle, .dl-voice-wrap:hover .dl-voice-handle, .dl-voice-wrap:focus-within .dl-voice-handle { display:flex; }
+.dl-voice-resize { right:calc(-11px * var(--inv, 1));bottom:calc(-11px * var(--inv, 1));background:#6B4423;border:calc(2px * var(--inv, 1)) solid #FDF6E8;cursor:nwse-resize; }
+.dl-voice-delete { top:calc(-11px * var(--inv, 1));right:calc(-11px * var(--inv, 1));background:#7A1F2B;color:#FDF6E8;border:calc(2px * var(--inv, 1)) solid #FDF6E8;cursor:pointer; }
+
