@@ -1,2 +1,4 @@
 node_modules/
 dist/
+*-debug.log
+/firestore.rules.live-backup-*.txt

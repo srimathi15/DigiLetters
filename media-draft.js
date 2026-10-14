@@ -2,7 +2,7 @@
    One atomic IDB replacement per edit; memory changes only after persistence.
    UUID revision joins the existing text fingerprint, without embedding bytes. */
 (function () {
-  const LIMIT = 9000000, VOICE_LIMIT = 900000, VOICE_SECONDS = 180;
+  const LIMIT = 7000000, VOICE_LIMIT = 900000, VOICE_SECONDS = 180;
   let state = { photos: [], voice: null }, database, queue = Promise.resolve();
   const urls = new Set();
   const req = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
@@ -27,7 +27,20 @@
       await ready;
       const next = { ...state, photos: state.photos.map(p => ({ ...p })), voice: state.voice && { ...state.voice } };
       change(next);
-      if (size(next) > LIMIT) throw new Error('This would exceed the 9 MB media budget. Remove something first.');
+      const prevSize = size(state);
+      const nextSize = size(next);
+      if (nextSize > LIMIT) {
+        // Preserve existing oversized drafts: allow reductions and layout edits, reject additions
+        if (prevSize > LIMIT && nextSize <= prevSize) {
+          // Allowed: reducing or maintaining size on existing oversized draft
+        } else {
+          const limitMb = Math.round(LIMIT / 1000000);
+          if (prevSize > LIMIT) {
+            throw new Error(`This draft has ${(prevSize / 1000000).toFixed(2)} MB of media, exceeding the ${limitMb} MB limit. Delete media before adding more.`);
+          }
+          throw new Error(`This would exceed the ${limitMb} MB media budget. Remove something first.`);
+        }
+      }
       next.revision = crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].join('-');
       const t = database.transaction('draft', 'readwrite'); const complete = done(t);
       t.objectStore('draft').put(next, 'current'); await complete;

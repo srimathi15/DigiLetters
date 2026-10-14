@@ -65,9 +65,9 @@
           <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
           <p id="record-time" class="mt-2 text-sm text-cream" role="status"></p>
           <label for="media-meter" class="mt-2 block text-xs text-cream" id="media-size">Loading media draft…</label>
-          <meter id="media-meter" min="0" max="9000000" value="0" class="w-full">0 / 9 MB</meter>
+          <meter id="media-meter" min="0" max="7000000" value="0" class="w-full">0 / 7 MB</meter>
           <p class="text-xs leading-relaxed text-tan">Photos are compressed on your device. One voice note, up to 3 minutes and 900 KB. Keep this page open while recording.</p>
-          <p class="mt-2 text-xs leading-relaxed text-cream">Local preview only: media sending is paused while the request-size budget is resolved. Letters with media cannot be sent yet.</p>
+          <p class="mt-2 text-xs leading-relaxed text-cream">Local preview only: letters with media can be previewed on the seal page, but media sending remains paused while the request-size budget is resolved.</p>
           <p id="media-status" role="status" class="mt-2 text-sm text-cream"></p>
         </section>
 
@@ -116,6 +116,7 @@
               </div>
               <audio id="voice-audio" preload="metadata" aria-label="Preview your voice note" class="hidden"></audio>
               <button type="button" id="voice-delete" class="dl-voice-handle dl-voice-delete" title="Delete voice note" aria-label="Delete voice note">×</button>
+              <div id="voice-rotate" class="dl-voice-handle dl-voice-rotate dl-rotate-handle" title="Rotate voice tag" role="slider" tabindex="0" aria-label="Rotate voice tag">↻</div>
               <div class="dl-voice-handle dl-voice-resize dl-resize-handle" title="Resize voice tag" role="slider" tabindex="0" aria-label="Resize voice tag"></div>
             </div>
           </div>

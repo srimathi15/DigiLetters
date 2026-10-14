@@ -73,7 +73,7 @@
    * Draw the letter into `container` as two halves so it can fold.
    * Returns { foldTop, foldBottom, foldFront, foldBack, foldShade }.
    */
-  function buildFoldingLetter(container, letter) {
+  function buildFoldingLetter(container, letter, media) {
     if (!container || !letter || !window.DigiLetter) return {};
     container.innerHTML = "";
 
@@ -83,7 +83,7 @@
     foldTop.style.top = "0";
     foldTop.style.zIndex = "1"; // keeps its stickers under the folded-over half
     const topInner = document.createElement("div");
-    DigiLetter.renderLetter(topInner, letter);
+    DigiLetter.renderLetter(topInner, letter, media);
     foldTop.appendChild(topInner);
 
     // bottom half: the lower 300 px. It hinges on its top edge.
@@ -97,7 +97,8 @@
     foldFront.style.position = "absolute";
     foldFront.style.left = "0";
     foldFront.style.top = "-300px";
-    DigiLetter.renderLetter(foldFront, letter);
+    DigiLetter.renderLetter(foldFront, letter, media);
+    foldFront.style.position = "absolute";
 
     // the back of the paper, seen once the half has turned over.
     // Plain paper: the back of a sheet has no printed corners.

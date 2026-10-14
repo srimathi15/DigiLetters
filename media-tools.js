@@ -32,41 +32,144 @@
   }
   function showTime(cur, total) { $('voice-time').textContent = fmtTime(cur) + ' / ' + fmtTime(total); }
   function voiceDuration() { const a=$('voice-audio'); return isFinite(a.duration) ? a.duration : (M.snapshot().voice?.duration||0); }
+  const LETTER_W = 500, LETTER_H = 600;
+  const MIN_TAG_WIDTH = 150, MAX_TAG_WIDTH = 450;
+  // Existing handles extend 11px outside the tag wrapper (width 22px with -11px offset in CSS).
+  // Insetting bounds by 11px accounts for their footprint so controls remain fully reachable and on-canvas.
+  const HANDLE_OVERHANG_TOP = 11, HANDLE_OVERHANG_RIGHT = 11, HANDLE_OVERHANG_BOTTOM = 11, HANDLE_OVERHANG_LEFT = 0;
   function naturalTagRatio() {
     const img = $('voice-tag-img');
     return (img && img.naturalWidth && img.naturalHeight)
       ? (img.naturalHeight / img.naturalWidth)
       : (210 / 470);
   }
+  function parseRotation(el) {
+    if (!el) return 0;
+    if (el.dataset.rotation !== undefined && el.dataset.rotation !== '') {
+      const r = parseFloat(el.dataset.rotation);
+      if (Number.isFinite(r)) return r;
+    }
+    const match = (el.style.transform || '').match(/rotate\((-?[\d.]+)deg\)/);
+    return match ? parseFloat(match[1]) : 0;
+  }
+  function clampVoiceLayout(layout) {
+    const ratio = naturalTagRatio();
+    let w = Number(layout?.width);
+    if (!isFinite(w)) w = 220;
+    w = Math.min(Math.max(w, MIN_TAG_WIDTH), MAX_TAG_WIDTH);
+    const h = Math.round(w * ratio);
+
+    let rot = Number(layout?.rotation);
+    if (!Number.isFinite(rot)) rot = 0;
+    rot = Math.round(rot * 10) / 10;
+    if (Math.abs(((rot + 540) % 360) - 180) < 0.1) rot = 0;
+
+    const rad = rot * (Math.PI / 180);
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+
+    // Key points relative to tag center (0, 0):
+    // Overhangs: delete handle (right/top 11px), resize handle (right/bottom 11px),
+    // rotate handle (top 34px, radius 11px), corners with margin.
+    const pts = [
+      { x: w / 2 + 11, y: -h / 2 - 11 },   // delete handle
+      { x: w / 2 + 11, y: h / 2 + 11 },    // resize handle
+      { x: -w / 2 - 11, y: h / 2 + 11 },   // bottom-left
+      { x: -w / 2 - 11, y: -h / 2 - 11 },  // top-left
+      { x: 0, y: -h / 2 - 34 },            // rotate handle top
+      { x: 11, y: -h / 2 - 23 },           // rotate handle right
+      { x: -11, y: -h / 2 - 23 },          // rotate handle left
+    ];
+
+    let minDx = Infinity, maxDx = -Infinity, minDy = Infinity, maxDy = -Infinity;
+    for (const p of pts) {
+      const rx = p.x * cos - p.y * sin;
+      const ry = p.x * sin + p.y * cos;
+      if (rx < minDx) minDx = rx;
+      if (rx > maxDx) maxDx = rx;
+      if (ry < minDy) minDy = ry;
+      if (ry > maxDy) maxDy = ry;
+    }
+
+    let rawX = Number(layout?.x);
+    if (!isFinite(rawX)) rawX = LETTER_W - w - 24;
+    let rawY = Number(layout?.y);
+    if (!isFinite(rawY)) rawY = 30;
+
+    let cx = rawX + w / 2;
+    let cy = rawY + h / 2;
+
+    const minCx = -minDx;
+    const maxCx = LETTER_W - maxDx;
+    if (minCx <= maxCx) {
+      cx = Math.min(Math.max(cx, minCx), maxCx);
+    } else {
+      cx = LETTER_W / 2;
+    }
+
+    const minCy = -minDy;
+    const maxCy = LETTER_H - maxDy;
+    if (minCy <= maxCy) {
+      cy = Math.min(Math.max(cy, minCy), maxCy);
+    } else {
+      cy = LETTER_H / 2;
+    }
+
+    const x = Math.round(cx - w / 2);
+    const y = Math.round(cy - h / 2);
+
+    let z = Number(layout?.zIndex);
+    const zIndex = (Number.isFinite(z) && z >= 20) ? Math.round(z) : null;
+
+    return {
+      x,
+      y,
+      width: Math.round(w),
+      height: Math.round(h),
+      rotation: rot,
+      zIndex,
+    };
+  }
   function applyVoiceLayout(v) {
     const el = $('voice-preview');
     if (!el || !v) return;
-    const ratio = naturalTagRatio();
-    const w = v.width || 220;
-    const h = v.height || Math.round(w * ratio);
-    const x = (typeof v.x === 'number') ? v.x : Math.round(500 - w - 24);
-    const y = (typeof v.y === 'number') ? v.y : 30;
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
-    el.style.width = `${w}px`;
-    el.style.height = `${h}px`;
-    el.dataset.x = String(x);
-    el.dataset.y = String(y);
+    const layout = clampVoiceLayout(v);
+    el.style.left = `${layout.x}px`;
+    el.style.top = `${layout.y}px`;
+    el.style.width = `${layout.width}px`;
+    el.style.height = `${layout.height}px`;
+    el.dataset.x = String(layout.x);
+    el.dataset.y = String(layout.y);
+    el.dataset.rotation = String(layout.rotation);
+    el.style.transform = layout.rotation ? `rotate(${layout.rotation}deg)` : '';
+    if (layout.zIndex !== null) {
+      el.style.zIndex = String(layout.zIndex);
+    } else if (!el.style.zIndex || el.style.zIndex === '20') {
+      const existingZ = [...$('letter-canvas').querySelectorAll('.dl-sticker-wrap')]
+        .map(c => parseInt(c.style.zIndex, 10) || 20);
+      const targetZ = existingZ.length ? (Math.max(...existingZ) + 1) : 20;
+      el.style.zIndex = String(targetZ);
+    }
   }
   async function saveVoiceLayout() {
     const el = $('voice-preview');
     if (!el) return;
-    const x = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
-    const y = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
-    const width = parseFloat(el.style.width) || el.offsetWidth;
-    const height = parseFloat(el.style.height) || el.offsetHeight;
+    const rawX = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
+    const rawY = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
+    const rawW = parseFloat(el.style.width) || el.offsetWidth;
+    const rawZ = parseInt(el.style.zIndex, 10);
+    const rawRot = parseRotation(el);
+    const valid = clampVoiceLayout({ x: rawX, y: rawY, width: rawW, zIndex: rawZ, rotation: rawRot });
+    const targetZ = valid.zIndex !== null ? valid.zIndex : 20;
     try {
       await M.edit(s => {
         if (s.voice) {
-          s.voice.x = Math.round(x);
-          s.voice.y = Math.round(y);
-          s.voice.width = Math.round(width);
-          s.voice.height = Math.round(height);
+          s.voice.x = valid.x;
+          s.voice.y = valid.y;
+          s.voice.width = valid.width;
+          s.voice.height = valid.height;
+          s.voice.rotation = valid.rotation;
+          s.voice.zIndex = targetZ;
         }
       });
     } catch (e) {
@@ -75,8 +178,20 @@
   }
   function refresh() {
     const s=M.snapshot(), n=M.size();
-    $('media-meter').value=n;
-    $('media-size').textContent=`${(n/1000000).toFixed(2)} / 9.00 MB · ${s.photos.length} photo${s.photos.length===1?'':'s'}${s.voice?' + voice':''}`;
+    const limit = (M && M.LIMIT) || 7000000;
+    const limitMb = (limit / 1000000).toFixed(2);
+    const meter = $('media-meter');
+    if (meter) {
+      meter.max = limit;
+      meter.value = n;
+    }
+    const isOver = n > limit;
+    $('media-size').textContent = `${(n/1000000).toFixed(2)} / ${limitMb} MB · ${s.photos.length} photo${s.photos.length===1?'':'s'}${s.voice?' + voice':''}${isOver ? ' · over budget' : ''}`;
+    if (isOver && !recording && !busy) {
+      status(`This draft has ${(n/1000000).toFixed(2)} MB of media, which exceeds the ${Math.round(limit/1000000)} MB budget. Reduce media before sending.`);
+    } else if (!isOver && $('media-status').textContent.includes('exceeds the')) {
+      status('');
+    }
     $('voice-preview').classList.toggle('hidden',!s.voice);
     if(s.voice) {
       if(s.voice.blob!==lastVoiceBlob) {
@@ -95,6 +210,9 @@
       setPlayIcon(false);
       showTime(0,0);
       $('voice-preview').classList.remove('dl-selected');
+      $('voice-preview').style.zIndex = '';
+      $('voice-preview').style.transform = '';
+      delete $('voice-preview').dataset.rotation;
     }
     buttonStates();
   }
@@ -102,10 +220,13 @@
     const canvas=$('letter-canvas');
     canvas.querySelectorAll('[data-photo-id]').forEach(el=>{if(window.interact)interact(el).unset();el.remove();});
     photoUrls.forEach(M.revoke);photoUrls=[];
-    M.snapshot().photos.forEach(p=>{
+    const stickerCount = canvas.querySelectorAll('.dl-sticker-wrap:not([data-photo-id])').length;
+    M.snapshot().photos.forEach((p, i)=>{
       const u=M.url(p.blob);photoUrls.push(u);
-      createPlacedSticker(canvas,{file:u,name:'Your photo',photoId:p.id},p,false);
+      const z = (Number.isFinite(p.zIndex) && p.zIndex >= 20) ? Math.round(p.zIndex) : (20 + stickerCount + i);
+      createPlacedSticker(canvas,{file:u,name:'Your photo',photoId:p.id},{ ...p, zIndex: z },false);
     });
+    canvas.dataset.photosRestored = "true";
   }
   function encode(canvas,type,quality) {
     return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('This browser could not compress the photo.')),type,quality));
@@ -136,6 +257,11 @@
       for(const file of files) {
         status(`Compressing photo ${added+1} of ${files.length}…`);
         const p=await compress(file);
+        const canvas = $('letter-canvas');
+        const canvasZ = [...canvas.querySelectorAll('.dl-sticker-wrap, #voice-preview:not(.hidden)')].map(el => parseInt(el.style.zIndex, 10) || 20);
+        const photoZ = M.snapshot().photos.map(ph => Number.isFinite(ph.zIndex) ? ph.zIndex : 20);
+        const top = Math.max(20, ...canvasZ, ...photoZ);
+        p.zIndex = top + 1;
         await M.edit(s=>s.photos.push(p));added++;
       }
       status(`${added} photo${added===1?'':'s'} saved on this device. Tap a photo to move, resize, rotate or delete it.`);
@@ -175,18 +301,27 @@
           if(seconds>M.VOICE_SECONDS+.75)throw new Error('This recording ran past three minutes while the browser was suspended. It was not kept; please record again.');
           if(!blob.size)throw new Error('No audio was recorded. Please try again.');
           if(blob.size>M.VOICE_LIMIT)throw new Error('This recording exceeds 900 KB and was not kept. Try a shorter recording.');
-          const defaultW = 220;
-          const defaultH = Math.round(defaultW * naturalTagRatio());
-          const defaultX = Math.round(500 - defaultW - 24);
-          const defaultY = 30;
+          const canvas = $('letter-canvas');
+          const canvasZ = [...canvas.querySelectorAll('.dl-sticker-wrap, #voice-preview:not(.hidden)')].map(el => parseInt(el.style.zIndex, 10) || 20);
+          const top = Math.max(20, ...canvasZ);
+          const initialZ = top + 1;
+          const initial = clampVoiceLayout({
+            x: LETTER_W - 220 - 24,
+            y: 30,
+            width: 220,
+            rotation: 0,
+            zIndex: initialZ,
+          });
           await M.edit(s=>s.voice={
             blob,
             duration: seconds,
             mime: blob.type,
-            x: defaultX,
-            y: defaultY,
-            width: defaultW,
-            height: defaultH
+            x: initial.x,
+            y: initial.y,
+            width: initial.width,
+            height: initial.height,
+            rotation: 0,
+            zIndex: initial.zIndex || initialZ,
           });
           status('Voice note saved on your letter. Drag or resize it, or delete it to record again.');
         } catch(e) {report(e);}
@@ -230,22 +365,101 @@
     function getScale() {
       return parseFloat(canvas.dataset.scale) || 1;
     }
-    function clampPos(x, y, w, h) {
-      return {
-        x: Math.min(Math.max(x, -w * 0.75), 500 - w * 0.25),
-        y: Math.min(Math.max(y, -h * 0.75), 600 - h * 0.25),
-      };
-    }
     function selectTag() {
       canvas.querySelectorAll('.dl-sticker-wrap.dl-selected').forEach(s => s.classList.remove('dl-selected'));
       el.classList.add('dl-selected');
-      const maxZ = Math.max(20, ...[...canvas.children].map(c => parseInt(c.style.zIndex, 10) || 0));
-      el.style.zIndex = String(maxZ + 1);
+      const others = [...canvas.querySelectorAll('.dl-sticker-wrap')];
+      const maxOtherZ = others.length ? Math.max(...others.map(c => parseInt(c.style.zIndex, 10) || 20)) : 19;
+      const currentZ = parseInt(el.style.zIndex, 10) || 20;
+      if (currentZ <= maxOtherZ || currentZ < 20) {
+        const newZ = Math.max(20, maxOtherZ) + 1;
+        el.style.zIndex = String(newZ);
+        saveVoiceLayout();
+      }
+    }
+
+    function enableVoiceRotate(canvasEl, targetEl, handleEl) {
+      let rotating = false;
+      let centerX = 0;
+      let centerY = 0;
+
+      handleEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        selectTag();
+        const rect = targetEl.getBoundingClientRect();
+        centerX = rect.left + rect.width / 2;
+        centerY = rect.top + rect.height / 2;
+        rotating = true;
+        handleEl.setPointerCapture(e.pointerId);
+      });
+
+      handleEl.addEventListener('pointermove', (e) => {
+        if (!rotating) return;
+        let angle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI) + 90;
+        if (Math.abs(((angle + 540) % 360) - 180) < 4) angle = 0;
+        angle = Math.round(angle * 10) / 10;
+        targetEl.dataset.rotation = String(angle);
+        targetEl.style.transform = angle ? `rotate(${angle}deg)` : '';
+      });
+
+      function stop(e) {
+        if (!rotating) return;
+        rotating = false;
+        if (handleEl.hasPointerCapture(e.pointerId)) {
+          handleEl.releasePointerCapture(e.pointerId);
+        }
+        const curX = parseFloat(targetEl.dataset.x) || parseFloat(targetEl.style.left) || 0;
+        const curY = parseFloat(targetEl.dataset.y) || parseFloat(targetEl.style.top) || 0;
+        const curW = parseFloat(targetEl.style.width) || targetEl.offsetWidth;
+        const curRot = parseRotation(targetEl);
+        const next = clampVoiceLayout({
+          x: curX,
+          y: curY,
+          width: curW,
+          rotation: curRot,
+          zIndex: parseInt(targetEl.style.zIndex, 10) || 20,
+        });
+        targetEl.style.left = `${next.x}px`;
+        targetEl.style.top = `${next.y}px`;
+        targetEl.dataset.x = String(next.x);
+        targetEl.dataset.y = String(next.y);
+        saveVoiceLayout();
+      }
+      handleEl.addEventListener('pointerup', stop);
+      handleEl.addEventListener('pointercancel', stop);
+
+      handleEl.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        e.preventDefault();
+        selectTag();
+        let a = parseRotation(targetEl) + (e.key === 'ArrowRight' ? 5 : -5);
+        if (Math.abs(((a + 540) % 360) - 180) < 4) a = 0;
+        a = Math.round(a * 10) / 10;
+        targetEl.dataset.rotation = String(a);
+        targetEl.style.transform = a ? `rotate(${a}deg)` : '';
+
+        const curX = parseFloat(targetEl.dataset.x) || parseFloat(targetEl.style.left) || 0;
+        const curY = parseFloat(targetEl.dataset.y) || parseFloat(targetEl.style.top) || 0;
+        const curW = parseFloat(targetEl.style.width) || targetEl.offsetWidth;
+        const next = clampVoiceLayout({
+          x: curX,
+          y: curY,
+          width: curW,
+          rotation: a,
+          zIndex: parseInt(targetEl.style.zIndex, 10) || 20,
+        });
+        targetEl.style.left = `${next.x}px`;
+        targetEl.style.top = `${next.y}px`;
+        targetEl.dataset.x = String(next.x);
+        targetEl.dataset.y = String(next.y);
+        saveVoiceLayout();
+      });
     }
 
     interact(el)
       .draggable({
-        ignoreFrom: '#voice-play-btn, #voice-delete, .dl-resize-handle, .dl-voice-handle',
+        ignoreFrom: '#voice-play-btn, #voice-delete, #voice-rotate, .dl-resize-handle, .dl-voice-handle, .dl-rotate-handle',
         listeners: {
           start() {
             selectTag();
@@ -253,10 +467,16 @@
           move(event) {
             const scale = getScale();
             const w = parseFloat(el.style.width) || el.offsetWidth;
-            const h = parseFloat(el.style.height) || el.offsetHeight;
             const curX = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
             const curY = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
-            const next = clampPos(curX + event.dx / scale, curY + event.dy / scale, w, h);
+            const curRot = parseRotation(el);
+            const next = clampVoiceLayout({
+              x: curX + event.dx / scale,
+              y: curY + event.dy / scale,
+              width: w,
+              rotation: curRot,
+              zIndex: parseInt(el.style.zIndex, 10) || 20,
+            });
             el.style.left = `${next.x}px`;
             el.style.top = `${next.y}px`;
             el.dataset.x = String(next.x);
@@ -275,13 +495,45 @@
             const scale = getScale();
             const w = parseFloat(el.style.width) || el.offsetWidth;
             const ratio = naturalTagRatio();
-            const grow = Math.abs(event.deltaRect.width) >= Math.abs(event.deltaRect.height)
-              ? event.deltaRect.width / scale
-              : event.deltaRect.height / scale / ratio;
-            const newW = Math.min(Math.max(w + grow, 150), 450);
+            const curRot = parseRotation(el);
+            const rad = curRot * (Math.PI / 180);
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+
+            const localDx = (event.dx * cos + event.dy * sin) / scale;
+            const localDy = (-event.dx * sin + event.dy * cos) / scale;
+            const grow = Math.abs(localDx) >= Math.abs(localDy / ratio)
+              ? localDx
+              : localDy / ratio;
+
+            const newW = Math.min(Math.max(w + grow, MIN_TAG_WIDTH), MAX_TAG_WIDTH);
             const newH = Math.round(newW * ratio);
-            el.style.width = `${newW}px`;
-            el.style.height = `${newH}px`;
+
+            const curX = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
+            const curY = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
+            const curH = parseFloat(el.style.height) || Math.round(w * ratio);
+            const curCx = curX + w / 2;
+            const curCy = curY + curH / 2;
+
+            const tlX = curCx - (w / 2) * cos + (curH / 2) * sin;
+            const tlY = curCy - (w / 2) * sin - (curH / 2) * cos;
+
+            const newCx = tlX + (newW / 2) * cos - (newH / 2) * sin;
+            const newCy = tlY + (newW / 2) * sin + (newH / 2) * cos;
+
+            const next = clampVoiceLayout({
+              x: newCx - newW / 2,
+              y: newCy - newH / 2,
+              width: newW,
+              rotation: curRot,
+              zIndex: parseInt(el.style.zIndex, 10) || 20,
+            });
+            el.style.left = `${next.x}px`;
+            el.style.top = `${next.y}px`;
+            el.style.width = `${next.width}px`;
+            el.style.height = `${next.height}px`;
+            el.dataset.x = String(next.x);
+            el.dataset.y = String(next.y);
           },
           end() {
             saveVoiceLayout();
@@ -305,22 +557,23 @@
 
     el.tabIndex = 0;
     el.setAttribute('role', 'group');
-    el.setAttribute('aria-label', 'Voice note: drag or use arrow keys to move; handles to resize or delete');
+    el.setAttribute('aria-label', 'Voice note: drag or use arrow keys to move; handles to resize, rotate or delete');
     el.addEventListener('focus', selectTag);
     el.addEventListener('keydown', (e) => {
       if (e.target !== el || !e.key.startsWith('Arrow')) return;
       e.preventDefault();
       const step = e.shiftKey ? 10 : 2;
       const w = parseFloat(el.style.width) || el.offsetWidth;
-      const h = parseFloat(el.style.height) || el.offsetHeight;
       const curX = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
       const curY = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
-      const next = clampPos(
-        curX + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0),
-        curY + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0),
-        w,
-        h
-      );
+      const curRot = parseRotation(el);
+      const next = clampVoiceLayout({
+        x: curX + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0),
+        y: curY + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0),
+        width: w,
+        rotation: curRot,
+        zIndex: parseInt(el.style.zIndex, 10) || 20,
+      });
       el.style.left = `${next.x}px`;
       el.style.top = `${next.y}px`;
       el.dataset.x = String(next.x);
@@ -336,11 +589,46 @@
         const w = parseFloat(el.style.width) || el.offsetWidth;
         const ratio = naturalTagRatio();
         const step = ['ArrowRight', 'ArrowUp'].includes(e.key) ? 5 : -5;
-        const nw = Math.min(Math.max(w + step, 150), 450);
-        el.style.width = `${nw}px`;
-        el.style.height = `${Math.round(nw * ratio)}px`;
+        const newW = Math.min(Math.max(w + step, MIN_TAG_WIDTH), MAX_TAG_WIDTH);
+        const newH = Math.round(newW * ratio);
+
+        const curRot = parseRotation(el);
+        const rad = curRot * (Math.PI / 180);
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+
+        const curX = parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0;
+        const curY = parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0;
+        const curH = parseFloat(el.style.height) || Math.round(w * ratio);
+        const curCx = curX + w / 2;
+        const curCy = curY + curH / 2;
+
+        const tlX = curCx - (w / 2) * cos + (curH / 2) * sin;
+        const tlY = curCy - (w / 2) * sin - (curH / 2) * cos;
+
+        const newCx = tlX + (newW / 2) * cos - (newH / 2) * sin;
+        const newCy = tlY + (newW / 2) * sin + (newH / 2) * cos;
+
+        const next = clampVoiceLayout({
+          x: newCx - newW / 2,
+          y: newCy - newH / 2,
+          width: newW,
+          rotation: curRot,
+          zIndex: parseInt(el.style.zIndex, 10) || 20,
+        });
+        el.style.left = `${next.x}px`;
+        el.style.top = `${next.y}px`;
+        el.style.width = `${next.width}px`;
+        el.style.height = `${next.height}px`;
+        el.dataset.x = String(next.x);
+        el.dataset.y = String(next.y);
         saveVoiceLayout();
       });
+    }
+
+    const rotateHandle = $('voice-rotate') || el.querySelector('.dl-rotate-handle');
+    if (rotateHandle) {
+      enableVoiceRotate(canvas, el, rotateHandle);
     }
 
     const delBtn = $('voice-delete');
@@ -359,7 +647,13 @@
   initVoiceInteract();
   document.querySelectorAll('a[href="seal.html"]').forEach(a=>a.addEventListener('click',async e=>{
     if(busy||recording){e.preventDefault();status('Finish adding media or stop recording before sealing.');return;}
-    e.preventDefault();try{await M.settled();if(M.size()>0){status('Your media draft is saved here. Sending media is not connected yet; resolve the size budget before sealing.');return;}location.href=a.href;}catch(err){report(err);}
+    e.preventDefault();
+    try {
+      await M.settled();
+      location.href = a.href;
+    } catch(err) {
+      report(err);
+    }
   }));
   M.ready.then(()=>{restorePhotos();refresh();if(!supportedMime())status('Voice recording is unavailable here. Use HTTPS (or localhost) and a browser that supports MediaRecorder.');})
     .catch(()=>{busy=true;buttonStates();status('Media draft storage is unavailable. No media has been saved. Enable site storage or try another browser.');});

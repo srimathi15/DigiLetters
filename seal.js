@@ -53,8 +53,62 @@ DigiStage.fitStage(frame, stage);
 /* ---------- the letter, split into two halves so it can fold ---------- */
 
 const letter = window.DigiLetter ? DigiLetter.readLetter() : null;
-const fold = DigiStage.buildFoldingLetter(stageLetter, letter);
-const { foldBottom, foldShade } = fold;
+let currentMedia = null;
+let fold = {};
+
+let previewPhotoUrls = [];
+function clearPreviewPhotoUrls() {
+  if (previewPhotoUrls.length && window.DigiMedia) {
+    previewPhotoUrls.forEach((u) => DigiMedia.revoke(u));
+    previewPhotoUrls = [];
+  }
+}
+
+async function initPreview() {
+  clearPreviewPhotoUrls();
+  if (window.DigiMedia) {
+    try {
+      const snap = await DigiMedia.settled();
+      if (snap) {
+        const photos = (snap.photos || []).map((p) => {
+          const u = DigiMedia.url(p.blob);
+          previewPhotoUrls.push(u);
+          return {
+            id: p.id,
+            file: u,
+            name: "Your photo",
+            x: p.x,
+            y: p.y,
+            width: p.width,
+            height: p.height,
+            rotation: p.rotation,
+            zIndex: p.zIndex,
+          };
+        });
+        const voice = snap.voice ? {
+          x: snap.voice.x,
+          y: snap.voice.y,
+          width: snap.voice.width,
+          height: snap.voice.height,
+          rotation: snap.voice.rotation,
+          zIndex: snap.voice.zIndex,
+          duration: snap.voice.duration,
+        } : null;
+        if (photos.length || voice) {
+          currentMedia = { photos, voice };
+        }
+      }
+    } catch {
+      currentMedia = null;
+    }
+  }
+  fold = DigiStage.buildFoldingLetter(stageLetter, letter, currentMedia);
+  return fold;
+}
+
+const previewReady = initPreview();
+window.__previewReady = previewReady;
+window.addEventListener("pagehide", clearPreviewPhotoUrls);
 
 /* ---------- envelope colour ---------- */
 
@@ -214,16 +268,16 @@ function sealTimeline() {
   const tl = gsap.timeline({ paused: true });
   const flapSettings = { transformOrigin: flapOrigin(), transformPerspective: 1800 };
   gsap.set([flapOpen, flapClosed], flapSettings);
-  gsap.set(foldBottom, { transformPerspective: 1600, transformOrigin: "50% 0%" });
+  gsap.set(fold.foldBottom, { transformPerspective: 1600, transformOrigin: "50% 0%" });
 
   // 1. fold: the bottom half turns up over the top half (0.8 s)
   let flipped = false;
-  tl.to(foldBottom, {
+  tl.to(fold.foldBottom, {
     rotationX: 180,
     duration: 0.8,
     ease: "power2.inOut",
     onUpdate() {
-      const r = gsap.getProperty(foldBottom, "rotationX");
+      const r = gsap.getProperty(fold.foldBottom, "rotationX");
       const past = r > 90;
       if (past !== flipped) {
         flipped = past;
@@ -231,8 +285,8 @@ function sealTimeline() {
       }
     },
   });
-  tl.to(foldShade, { opacity: 1, duration: 0.4, ease: "power1.in" }, 0);
-  tl.to(foldShade, { opacity: 0.25, duration: 0.4, ease: "power1.out" }, 0.4);
+  tl.to(fold.foldShade, { opacity: 1, duration: 0.4, ease: "power1.in" }, 0);
+  tl.to(fold.foldShade, { opacity: 0.25, duration: 0.4, ease: "power1.out" }, 0.4);
 
   // 2. slide in: the folded letter drops into the pocket, behind the front (0.9 s)
   tl.addLabel("slide", "+=0.1");
@@ -284,9 +338,10 @@ function reducedTimeline() {
   return tl;
 }
 
-function sealLetter() {
+async function sealLetter() {
   if (busy) return;
-  if (!letter || DigiLetter.isEmpty(letter)) {
+  await previewReady;
+  if (!letter || DigiLetter.isEmpty(letter, currentMedia)) {
     showMessage('Your letter is empty. <a href="write.html" class="underline underline-offset-4">Write a few words first</a>, then come back to seal it.');
     message.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
@@ -327,8 +382,8 @@ function unsealTimeline(go) {
   const flapSettings = { transformOrigin: flapOrigin(), transformPerspective: 1800 };
   gsap.set([flapOpen, flapClosed], flapSettings);
   // start from the sealed look: letter folded inside the pocket
-  gsap.set(foldBottom, { rotationX: 180, transformPerspective: 1600, transformOrigin: "50% 0%" });
-  gsap.set(foldShade, { opacity: 0.25 });
+  gsap.set(fold.foldBottom, { rotationX: 180, transformPerspective: 1600, transformOrigin: "50% 0%" });
+  gsap.set(fold.foldShade, { opacity: 0.25 });
   setFaces(false);
   gsap.set(stageLetter, { y: LETTER_IN_POCKET_Y, autoAlpha: 0 });
 
@@ -361,19 +416,19 @@ function unsealTimeline(go) {
   // 5. it unfolds
   let front = false;
   tl.addLabel("unfold", "out+=1.05");
-  tl.to(foldBottom, {
+  tl.to(fold.foldBottom, {
     rotationX: 0,
     duration: 0.85,
     ease: "power2.inOut",
     onUpdate() {
-      const nowFront = gsap.getProperty(foldBottom, "rotationX") < 90;
+      const nowFront = gsap.getProperty(fold.foldBottom, "rotationX") < 90;
       if (nowFront !== front) {
         front = nowFront;
         setFaces(front);
       }
     },
   }, "unfold");
-  tl.to(foldShade, { opacity: 0, duration: 0.85, ease: "power1.inOut" }, "unfold");
+  tl.to(fold.foldShade, { opacity: 0, duration: 0.85, ease: "power1.inOut" }, "unfold");
 
   // 6. a short pause on the open letter, then the page fades to the desk
   tl.to("main", { autoAlpha: 0, duration: 0.4, ease: "power1.in" }, "unfold+=1.25");
@@ -381,7 +436,7 @@ function unsealTimeline(go) {
 }
 
 function reducedUnsealTimeline(go) {
-  gsap.set(foldBottom, { rotationX: 0 });
+  gsap.set(fold.foldBottom, { rotationX: 0 });
   setFaces(true);
   gsap.set(stageLetter, { y: 0, autoAlpha: 0 });
   const tl = gsap.timeline({ paused: true, onComplete: go });
@@ -398,16 +453,20 @@ function reducedUnsealTimeline(go) {
 }
 
 if (unsealBtn) {
-  unsealBtn.addEventListener("click", () => {
+  unsealBtn.addEventListener("click", async () => {
     if (busy || sending) return;
     busy = true;
     unsealBtn.disabled = true;
+    await previewReady;
     localStorage.removeItem("letterSealed");
     sessionStorage.setItem("dlArrive", "unseal"); // the desk fades in gently
     const title = $("seal-title");
     if (title) title.textContent = "Opening your envelope";
     bringStageIntoView();
-    const go = () => (window.location.href = "write.html");
+    const go = () => {
+      clearPreviewPhotoUrls();
+      window.location.href = "write.html";
+    };
     if (!hasGsap) return go();
     const tl = reducedMotion ? reducedUnsealTimeline(go) : unsealTimeline(go);
     window.__unsealTimeline = tl; // lets the automated tests step through it
@@ -536,10 +595,9 @@ async function sendLetter() {
     }
     if (window.DigiMedia) {
       await DigiMedia.settled();
-      if (DigiMedia.size() > 0) { const e=new Error('Media saving is pending'); e.code='media-pending';throw e; }
     }
     const store = await getStore();
-    const id = await store.saveLetter(store.readSendable());
+    const id = await store.saveLetter(await store.readSendable());
     localStorage.setItem(SENT_KEY, JSON.stringify({ id, fingerprint, sentAt: Date.now() }));
     showSendState();
     linkField?.focus({ preventScroll: true });
@@ -569,6 +627,7 @@ async function writeAnother(event) {
       localStorage.removeItem(k)
     );
   }
+  clearPreviewPhotoUrls();
   window.location.href = "templates.html";
 }
 $("another-btn")?.addEventListener("click", writeAnother);
@@ -627,7 +686,7 @@ linkField?.addEventListener("focus", () => linkField.select());
 
 /* ---------- start: already sealed? ---------- */
 
-if (localStorage.getItem("letterSealed") === "true" && letter && !DigiLetter.isEmpty(letter)) {
+if (localStorage.getItem("letterSealed") === "true" && letter && (!DigiLetter.isEmpty(letter) || localStorage.getItem("mediaRevision"))) {
   setSealedState();
   showSealedPanel(false);
 } else {

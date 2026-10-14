@@ -118,6 +118,11 @@ function parseRotation(wrap) {
   return match ? parseFloat(match[1]) : 0;
 }
 
+function parseZIndex(wrap, fallback = 20) {
+  const z = parseInt(wrap.style.zIndex, 10);
+  return (Number.isFinite(z) && z >= 20) ? z : fallback;
+}
+
 function stickerStateFromWrap(wrap) {
   const img = wrap.querySelector("img.dl-placed-sticker");
   return {
@@ -129,18 +134,19 @@ function stickerStateFromWrap(wrap) {
     width: parseFloat(wrap.style.width) || wrap.offsetWidth,
     height: parseFloat(wrap.style.height) || wrap.offsetHeight,
     rotation: parseRotation(wrap),
+    zIndex: parseZIndex(wrap, 20),
   };
 }
 
 function saveStickers(canvas) {
   const stickers = [...canvas.querySelectorAll(".dl-sticker-wrap:not([data-photo-id])")].map(stickerStateFromWrap);
   const photos = [...canvas.querySelectorAll(".dl-sticker-wrap[data-photo-id]")];
-  if (photos.length || window.DigiMedia?.snapshot().photos.length) {
+  if (window.DigiMedia && (photos.length || canvas.dataset.photosRestored === "true")) {
     const layouts = photos.map(w => ({ id: w.dataset.photoId, ...stickerStateFromWrap(w) }));
     DigiMedia.edit(s => {
       s.photos = s.photos.filter(p => layouts.some(l => l.id === p.id)).map(p => {
         const l = layouts.find(l => l.id === p.id);
-        return { ...p, x: l.x, y: l.y, width: l.width, height: l.height, rotation: l.rotation };
+        return { ...p, x: l.x, y: l.y, width: l.width, height: l.height, rotation: l.rotation, zIndex: l.zIndex };
       });
     }).catch(e => document.dispatchEvent(new CustomEvent('media-error', { detail: e.message })));
   }
@@ -160,8 +166,9 @@ function restoreStickers(canvas) {
   }
   if (!Array.isArray(entries)) return;
 
-  entries.forEach((entry) => {
+  entries.forEach((entry, i) => {
     if (!entry?.file) return;
+    const z = (Number.isFinite(entry.zIndex) && entry.zIndex >= 20) ? Math.round(entry.zIndex) : (20 + i);
     createPlacedSticker(
       canvas,
       { file: entry.file, name: entry.name, category: entry.category },
@@ -171,6 +178,7 @@ function restoreStickers(canvas) {
         width: entry.width,
         height: entry.height,
         rotation: entry.rotation || 0,
+        zIndex: z,
       },
       false
     );
@@ -186,9 +194,19 @@ function clearStickerSelection(canvas) {
 function selectSticker(canvas, wrap) {
   clearStickerSelection(canvas);
   wrap.classList.add("dl-selected");
-  // bring the selected sticker to the front
-  const top = Math.max(20, ...[...canvas.querySelectorAll(".dl-sticker-wrap")].map((el) => parseInt(el.style.zIndex, 10) || 20));
-  wrap.style.zIndex = String(top + 1);
+  const voiceTag = document.getElementById("voice-preview");
+  if (voiceTag) voiceTag.classList.remove("dl-selected");
+
+  // bring selected item forward across stickers, photos, and active voice tag
+  const others = [...canvas.querySelectorAll(".dl-sticker-wrap, #voice-preview:not(.hidden)")].filter(el => el !== wrap);
+  const maxOtherZ = others.length ? Math.max(...others.map(el => parseInt(el.style.zIndex, 10) || 20)) : 19;
+  const currentZ = parseInt(wrap.style.zIndex, 10) || 20;
+
+  if (currentZ <= maxOtherZ || currentZ < 20) {
+    const newZ = Math.max(20, maxOtherZ) + 1;
+    wrap.style.zIndex = String(newZ);
+    saveStickers(canvas);
+  }
 }
 
 function setPosition(wrap, x, y) {
@@ -295,10 +313,11 @@ function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
   const ratio = (sticker.h || displayW) / (sticker.w || displayW);
   const displayH = displayW * ratio;
   const pos = clampPosition(letterX - displayW / 2, letterY - displayH / 2, displayW, displayH);
+  const top = Math.max(20, ...[...canvas.querySelectorAll(".dl-sticker-wrap, #voice-preview:not(.hidden)")].map((el) => parseInt(el.style.zIndex, 10) || 20));
   const wrap = createPlacedSticker(
     canvas,
     sticker,
-    { x: pos.x, y: pos.y, width: displayW, height: displayH, rotation: 0 },
+    { x: pos.x, y: pos.y, width: displayW, height: displayH, rotation: 0, zIndex: top + 1 },
     true
   );
   selectSticker(canvas, wrap);
@@ -311,7 +330,8 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   wrap.style.position = "absolute";
   wrap.style.width = `${layout.width}px`;
   wrap.style.height = `${layout.height}px`;
-  wrap.style.zIndex = "20";
+  const initialZ = (Number.isFinite(layout.zIndex) && layout.zIndex >= 20) ? Math.round(layout.zIndex) : 20;
+  wrap.style.zIndex = String(initialZ);
   wrap.style.pointerEvents = "auto";
   setPosition(wrap, layout.x, layout.y);
   wrap.dataset.rotation = String(layout.rotation || 0);

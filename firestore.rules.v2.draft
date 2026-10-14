@@ -1,10 +1,14 @@
 rules_version = '2';
 
-// DRAFT, NOT PUBLISHED. Do not paste into the console until the media size
-// decision is made and the client saving code exists.
-// Keeps all v1 letter protections, hides every letter 30 days after createdAt,
-// and adds v2 media chunks. Publishing hides existing letters older than 30 days.
-// TEST constant: change MAX_MEDIA_BYTES here and in letter-store.js together.
+// DigiLetters Firestore Security Rules (v2).
+// Manually published to Firebase project digiletters-ed886 on 14 Oct 2026.
+//
+// Key protections:
+//   - Keeps all v1 letter protections and adds v2 letters with media chunks.
+//   - Hides every letter (v1 and v2) 30 days after createdAt.
+//   - Rejects updates, deletes, and listing across the database.
+//   - Note: The actual combined 7,000,000-byte media size is enforced client-side;
+//     rules enforce parent mediaBytes <= 7000000 and individual chunk limits.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -31,7 +35,7 @@ service cloud.firestore {
         && d.v == 2 && baseOk(d)
         && d.photos is list && d.photos.size() <= 60
         && d.mediaDocs is int && d.mediaDocs >= 0 && d.mediaDocs <= 80
-        && d.mediaBytes is int && d.mediaBytes >= 0 && d.mediaBytes <= 8000000
+        && d.mediaBytes is int && d.mediaBytes >= 0 && d.mediaBytes <= 7000000
         && (d.text.size() > 0 || d.stickers.size() > 0 || d.photos.size() > 0 || ('voice' in d.keys()))
         && (!('voice' in d.keys()) || (d.voice is map && d.voice.mime in ['audio/webm','audio/mp4','audio/ogg']));
     }

@@ -37,14 +37,43 @@
     };
   }
 
-  function isEmpty(letter) {
-    return !letter.text.trim() && letter.stickers.length === 0;
+  function isEmpty(letter, media) {
+    if (!letter) return true;
+    const hasMedia = Boolean(media && ((media.photos && media.photos.length > 0) || media.voice));
+    return !letter.text.trim() && letter.stickers.length === 0 && !hasMedia;
   }
 
-  function renderLetter(container, letter) {
+  function formatVoiceSeconds(sec) {
+    if (typeof sec !== "number" || !Number.isFinite(sec) || sec < 0) return null;
+    const floored = Math.floor(sec);
+    const m = Math.floor(floored / 60);
+    const s = floored % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function resolveVoiceTotal(browserDuration, savedDuration) {
+    if (typeof browserDuration === "number" && Number.isFinite(browserDuration) && browserDuration > 0) {
+      return browserDuration;
+    }
+    if (typeof savedDuration === "number" && Number.isFinite(savedDuration) && savedDuration > 0) {
+      return savedDuration;
+    }
+    return null;
+  }
+
+  function formatVoiceTime(curSec, totSec) {
+    const curFormatted = formatVoiceSeconds(curSec) || "0:00";
+    const totalDuration = (typeof totSec === "number" && Number.isFinite(totSec) && totSec > 0)
+      ? totSec
+      : null;
+    const totFormatted = totalDuration !== null ? (formatVoiceSeconds(totalDuration) || "--:--") : "--:--";
+    return `${curFormatted} / ${totFormatted}`;
+  }
+
+  function renderLetter(container, letter, media, options = {}) {
     letter = letter || readLetter();
     container.innerHTML = "";
-    container.style.position = "relative";
+    if (!container.style.position) container.style.position = "relative";
     container.style.width = `${LETTER_W}px`;
     container.style.height = `${LETTER_H}px`;
     container.style.overflow = "hidden";
@@ -61,6 +90,7 @@
     text.style.whiteSpace = "pre-wrap";
     text.style.overflowWrap = "break-word";
     text.style.overflow = "hidden";
+    text.style.zIndex = "10";
     text.textContent = letter.text;
     container.appendChild(text);
 
@@ -71,17 +101,204 @@
       img.alt = s.name || "";
       img.draggable = false;
       img.style.position = "absolute";
-      img.style.left = `${s.x}px`;
-      img.style.top = `${s.y}px`;
-      img.style.width = `${s.width}px`;
-      img.style.height = `${s.height}px`;
-      img.style.zIndex = String(20 + i);
+      const x = Number.isFinite(s.x) ? s.x : 0;
+      const y = Number.isFinite(s.y) ? s.y : 0;
+      const w = Number.isFinite(s.width) ? s.width : (s.w || 90);
+      const h = Number.isFinite(s.height) ? s.height : (s.h || w);
+      img.style.left = `${x}px`;
+      img.style.top = `${y}px`;
+      img.style.width = `${w}px`;
+      img.style.height = `${h}px`;
+      const z = (Number.isFinite(s.zIndex) && s.zIndex >= 20) ? Math.round(s.zIndex) : (20 + i);
+      img.style.zIndex = String(z);
       img.style.transformOrigin = "center center";
-      if (s.rotation) img.style.transform = `rotate(${s.rotation}deg)`;
+      img.style.pointerEvents = "none";
+      const rot = Number.isFinite(s.rotation) ? s.rotation : 0;
+      if (rot) img.style.transform = `rotate(${rot}deg)`;
       container.appendChild(img);
     });
+
+    if (media && Array.isArray(media.photos)) {
+      media.photos.forEach((p, i) => {
+        if (!p || (!p.file && !p.url)) return;
+        const wrap = document.createElement("div");
+        wrap.className = "dl-photo-read";
+        wrap.style.position = "absolute";
+        const w = (Number.isFinite(p.width) && p.width > 0) ? p.width : 160;
+        const h = (Number.isFinite(p.height) && p.height > 0) ? p.height : Math.round(w * 845 / 648);
+        const x = Number.isFinite(p.x) ? p.x : 80;
+        const y = Number.isFinite(p.y) ? p.y : 90;
+        wrap.style.left = `${x}px`;
+        wrap.style.top = `${y}px`;
+        wrap.style.width = `${w}px`;
+        wrap.style.height = `${h}px`;
+        const z = (Number.isFinite(p.zIndex) && p.zIndex >= 20) ? Math.round(p.zIndex) : (20 + letter.stickers.length + i);
+        wrap.style.zIndex = String(z);
+        wrap.style.transformOrigin = "center center";
+        wrap.style.pointerEvents = "none";
+        const rot = Number.isFinite(p.rotation) ? p.rotation : 0;
+        if (rot) wrap.style.transform = `rotate(${rot}deg)`;
+
+        const img = document.createElement("img");
+        img.src = p.file || p.url;
+        img.alt = p.name || "Photo";
+        img.className = "dl-photo-image";
+        img.draggable = false;
+        img.style.position = "absolute";
+        img.style.left = "11.2%";
+        img.style.top = "9.2%";
+        img.style.width = "78.2%";
+        img.style.height = "67.7%";
+        img.style.objectFit = "cover";
+        img.style.pointerEvents = "none";
+        wrap.appendChild(img);
+
+        const frame = document.createElement("img");
+        frame.src = "assets/ui/frame-polaroid.png";
+        frame.alt = "";
+        frame.className = "dl-photo-frame";
+        frame.draggable = false;
+        frame.style.position = "absolute";
+        frame.style.inset = "0";
+        frame.style.width = "100%";
+        frame.style.height = "100%";
+        frame.style.pointerEvents = "none";
+        wrap.appendChild(frame);
+
+        container.appendChild(wrap);
+      });
+    }
+
+    if (media && media.voice) {
+      const v = media.voice;
+      const wrap = document.createElement("div");
+      wrap.className = "dl-voice-wrap";
+      wrap.style.position = "absolute";
+      const w = (Number.isFinite(v.width) && v.width >= 150) ? Math.round(v.width) : 220;
+      const h = (Number.isFinite(v.height) && v.height > 0) ? Math.round(v.height) : Math.round(w * (210 / 470));
+      const x = Number.isFinite(v.x) ? Math.round(v.x) : (LETTER_W - w - 24);
+      const y = Number.isFinite(v.y) ? Math.round(v.y) : 30;
+      wrap.style.left = `${x}px`;
+      wrap.style.top = `${y}px`;
+      wrap.style.width = `${w}px`;
+      wrap.style.height = `${h}px`;
+      const z = (Number.isFinite(v.zIndex) && v.zIndex >= 20) ? Math.round(v.zIndex) : 20;
+      wrap.style.zIndex = String(z);
+      wrap.style.transformOrigin = "center center";
+      wrap.style.userSelect = "none";
+      wrap.style.cursor = "default";
+      const rot = Number.isFinite(v.rotation) ? v.rotation : 0;
+      if (rot) wrap.style.transform = `rotate(${rot}deg)`;
+
+      const tagImg = document.createElement("img");
+      tagImg.src = "assets/ui/voice-tag.png";
+      tagImg.alt = "";
+      tagImg.className = "pointer-events-none block h-full w-full select-none";
+      tagImg.draggable = false;
+      tagImg.style.display = "block";
+      tagImg.style.width = "100%";
+      tagImg.style.height = "100%";
+      tagImg.style.pointerEvents = "none";
+      wrap.appendChild(tagImg);
+
+      const overlay = document.createElement("div");
+      overlay.className = "pointer-events-none absolute inset-y-0 left-[36%] right-[5%] flex items-center";
+      overlay.style.position = "absolute";
+      overlay.style.top = "0";
+      overlay.style.bottom = "0";
+      overlay.style.left = "36%";
+      overlay.style.right = "5%";
+      overlay.style.display = "flex";
+      overlay.style.alignItems = "center";
+      overlay.style.pointerEvents = "none";
+
+      const initialTotal = resolveVoiceTotal(null, v.duration);
+      const timeStr = formatVoiceTime(0, initialTotal);
+
+      const audioSrc = v.url || v.file || "";
+      const isInteractive = Boolean(options.interactiveAudio && audioSrc);
+
+      const playBtnMarkup = isInteractive
+        ? `<button type="button" class="dl-voice-play pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:scale-105 active:scale-95" aria-label="Play voice note">
+             <img src="assets/ui/icons/icon-play.png" alt="" class="dl-voice-play-icon h-6 w-6" draggable="false" style="width:1.5rem;height:1.5rem;display:block;">
+           </button>`
+        : `<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="display:flex;width:2.25rem;height:2.25rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;">
+             <img src="assets/ui/icons/icon-play.png" alt="" class="h-6 w-6" draggable="false" style="width:1.5rem;height:1.5rem;display:block;">
+           </div>`;
+
+      overlay.innerHTML = `
+        <div class="flex w-full items-center justify-between gap-1" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:0.25rem;">
+          <div class="flex min-w-0 flex-col" style="display:flex;min-width:0;flex-direction:column;">
+            <span class="truncate font-display text-xs font-semibold leading-tight text-ink sm:text-sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.25;color:#2B1D14;">Voice note</span>
+            <span class="dl-voice-time truncate font-type text-[10px] text-ink/70 sm:text-xs" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Special Elite','Courier New',monospace;font-size:10px;color:rgba(43,29,20,0.7);">${timeStr}</span>
+          </div>
+          ${playBtnMarkup}
+        </div>
+      `;
+      wrap.appendChild(overlay);
+
+      if (isInteractive) {
+        wrap.style.pointerEvents = "auto";
+        const audio = document.createElement("audio");
+        audio.src = audioSrc;
+        audio.preload = "metadata";
+        audio.autoplay = false;
+        audio.className = "hidden";
+        wrap.appendChild(audio);
+
+        const playBtn = overlay.querySelector(".dl-voice-play");
+        const playIcon = overlay.querySelector(".dl-voice-play-icon");
+        const timeDisplay = overlay.querySelector(".dl-voice-time");
+
+        const updateTime = (cur = audio.currentTime) => {
+          const tot = resolveVoiceTotal(audio.duration, v.duration);
+          timeDisplay.textContent = formatVoiceTime(cur, tot);
+        };
+
+        const setPlayState = (playing) => {
+          if (playIcon) playIcon.src = playing ? "assets/ui/icons/icon-pause.png" : "assets/ui/icons/icon-play.png";
+          if (playBtn) playBtn.setAttribute("aria-label", playing ? "Pause voice note" : "Play voice note");
+        };
+
+        playBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (audio.paused) {
+            audio.play().catch(() => {});
+          } else {
+            audio.pause();
+          }
+        });
+
+        audio.addEventListener("play", () => setPlayState(true));
+        audio.addEventListener("pause", () => setPlayState(false));
+        audio.addEventListener("loadedmetadata", () => updateTime());
+        audio.addEventListener("durationchange", () => updateTime());
+        audio.addEventListener("timeupdate", () => updateTime());
+        audio.addEventListener("ended", () => {
+          setPlayState(false);
+          audio.currentTime = 0;
+          updateTime(0);
+        });
+      } else {
+        wrap.style.pointerEvents = "none";
+      }
+
+      container.appendChild(wrap);
+    }
+
     return container;
   }
 
-  window.DigiLetter = { LETTER_W, LETTER_H, LETTER_FONTS, readLetter, isEmpty, renderLetter };
+  const root = typeof window !== "undefined" ? window : globalThis;
+  root.DigiLetter = {
+    LETTER_W,
+    LETTER_H,
+    LETTER_FONTS,
+    readLetter,
+    isEmpty,
+    renderLetter,
+    formatVoiceSeconds,
+    resolveVoiceTotal,
+    formatVoiceTime,
+  };
 })();

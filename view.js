@@ -45,6 +45,50 @@ let fold = {};
 let halves = [];
 let opening = false;
 
+let recipientMediaUrls = [];
+
+function clearRecipientMediaUrls() {
+  recipientMediaUrls.forEach((u) => {
+    try { URL.revokeObjectURL(u); } catch {}
+  });
+  recipientMediaUrls = [];
+}
+
+window.addEventListener("pagehide", clearRecipientMediaUrls);
+
+function prepareRecipientMedia(letter) {
+  clearRecipientMediaUrls();
+  if (!letter || !letter.media) {
+    if (letter) letter.preparedMedia = null;
+    return;
+  }
+  const photos = (letter.media.photos || []).map((p) => {
+    let url = p.url || p.file;
+    if (!url && p.blob) {
+      url = URL.createObjectURL(p.blob);
+      recipientMediaUrls.push(url);
+    }
+    return {
+      ...p,
+      url,
+      file: url,
+    };
+  });
+  let voice = null;
+  if (letter.media.voice) {
+    let voiceUrl = letter.media.voice.url;
+    if (!voiceUrl && letter.media.voice.blob) {
+      voiceUrl = URL.createObjectURL(letter.media.voice.blob);
+      recipientMediaUrls.push(voiceUrl);
+    }
+    voice = {
+      ...letter.media.voice,
+      url: voiceUrl,
+    };
+  }
+  letter.preparedMedia = (photos.length > 0 || voice) ? { photos, voice } : null;
+}
+
 /* ---------- reading the link ---------- */
 
 /* Chat apps sometimes add a full stop or a bracket after a link, or change
@@ -140,7 +184,7 @@ function setSealedLook(letter) {
   });
 
   // the letter is inside, folded, ready to come out
-  fold = S.buildFoldingLetter(stageLetter, letter);
+  fold = S.buildFoldingLetter(stageLetter, letter, letter.preparedMedia);
 
   if (hasGsap) {
     gsap.set(stageLetter, { y: S.LETTER_IN_POCKET_Y, autoAlpha: 0 });
@@ -361,7 +405,7 @@ function updateReadMore() {
 }
 
 function renderReading(letter) {
-  DigiLetter.renderLetter(readLetter, letter);
+  DigiLetter.renderLetter(readLetter, letter, letter.preparedMedia, { interactiveAudio: true });
   // the renderer makes its box position: relative (500 x 600), which would
   // stretch the frame; keep it absolute so the frame follows the scale
   readLetter.style.position = "absolute";
@@ -414,6 +458,11 @@ function showReading(from) {
 function replayOpening() {
   if (!hasGsap || !currentLetter) return;
   hideDraftAsk();
+  const audio = readLetter.querySelector("audio");
+  if (audio) {
+    audio.pause();
+    audio.currentTime = 0;
+  }
   setSealedLook(currentLetter);
   $("view-eyebrow").textContent = "Someone wrote to you";
   show("envelope");
@@ -534,6 +583,7 @@ async function openLetter() {
     const letter = await store.loadLetter(link.id);
     if (!letter) return showProblem("notfound");
     currentLetter = letter;
+    prepareRecipientMedia(letter);
     S.fitStage($("seal-frame"), $("seal-stage"));
     setSealedLook(letter);
     if (openedBefore(letter.id)) {

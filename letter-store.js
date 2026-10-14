@@ -27,13 +27,21 @@ import {
   getDoc,
   setDoc,
   serverTimestamp,
+  writeBatch,
+  Bytes,
 } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-lite.js";
 
 export const COLLECTION = "letters";
 export const RECORD_VERSION = 1;
+export const RECORD_VERSION_V2 = 2;
 export const MAX_TEXT = 5000;
 export const MAX_STICKERS = 30;
-const TIMEOUT_MS = 15000;
+export const MAX_PHOTOS = 60;
+export const MAX_MEDIA_DOCS = 80;
+export const MAX_MEDIA_BYTES = 7000000; // 7 MB approved media budget
+export const MAX_CHUNK_BYTES = 900000;  // 900 KB per chunk document limit
+export const MEDIA_SEND_BLOCKED = false;
+const TIMEOUT_MS = 25000;
 
 export const FONTS = [
   "font-caveat", "font-apple", "font-shadows", "font-kalam",
@@ -49,6 +57,7 @@ export const PAPERS = [
 ];
 export const ENVELOPES = ["kraft", "ivory", "sage"];
 export const SEALS = ["red-floral", "quill", "gold-wheat", "green-moon"];
+const ALLOWED_VOICE_MIMES = ["audio/webm", "audio/mp4", "audio/ogg"];
 
 const DEFAULTS = {
   font: "font-caveat",
@@ -105,6 +114,45 @@ function cleanSticker(s) {
     width: num(s.width, 10, 600, 80),
     height: num(s.height, 10, 600, 80),
     rotation: num(s.rotation, -360, 360, 0),
+    zIndex: num(s.zIndex, 20, 1000, 20),
+  };
+}
+
+function cleanPhoto(p) {
+  if (!p) return null;
+  const id = typeof p.id === "string" ? p.id.slice(0, 64) : "";
+  const w = num(p.width, 10, 600, 160);
+  const h = num(p.height, 10, 800, Math.round(w * 845 / 648));
+  return {
+    id,
+    x: num(p.x, -300, 800, 80),
+    y: num(p.y, -300, 900, 90),
+    width: w,
+    height: h,
+    rotation: num(p.rotation, -360, 360, 0),
+    zIndex: num(p.zIndex, 20, 1000, 20),
+    ...(p.photoDoc !== undefined ? { photoDoc: Math.max(0, Math.floor(Number(p.photoDoc) || 0)) } : {}),
+    ...(p.thumbDoc !== undefined ? { thumbDoc: Math.max(0, Math.floor(Number(p.thumbDoc) || 0)) } : {}),
+  };
+}
+
+function cleanVoice(v) {
+  if (!v) return null;
+  const rawMime = typeof v.mime === "string" ? v.mime.split(";")[0].trim().toLowerCase() : "";
+  const mime = pick(rawMime, ALLOWED_VOICE_MIMES, null);
+  if (!mime) return null;
+  const w = num(v.width, 150, 450, 220);
+  const h = num(v.height, 50, 400, Math.round(w * (210 / 470)));
+  return {
+    mime,
+    duration: num(v.duration, 0, 180, 0),
+    x: num(v.x, -300, 800, 256),
+    y: num(v.y, -300, 900, 30),
+    width: w,
+    height: h,
+    rotation: num(v.rotation, -360, 360, 0),
+    zIndex: num(v.zIndex, 20, 1000, 20),
+    ...(v.voiceDoc !== undefined ? { voiceDoc: Math.max(0, Math.floor(Number(v.voiceDoc) || 0)) } : {}),
   };
 }
 
@@ -117,7 +165,7 @@ export function cleanLetter(raw) {
     .map(cleanSticker)
     .filter(Boolean)
     .slice(0, MAX_STICKERS);
-  return {
+  const base = {
     text: typeof raw.text === "string" ? raw.text.slice(0, MAX_TEXT) : "",
     font: pick(raw.font, FONTS, DEFAULTS.font),
     paper: pick(raw.paper, PAPERS, DEFAULTS.paper),
@@ -125,15 +173,69 @@ export function cleanLetter(raw) {
     envelope: pick(raw.envelope, ENVELOPES, DEFAULTS.envelope),
     seal: pick(raw.seal, SEALS, DEFAULTS.seal),
   };
+  const isV2 = raw.v === 2 || raw.media || (Array.isArray(raw.photos) && raw.photos.length > 0) || raw.voice;
+  if (isV2) {
+    const rawPhotos = (raw.media && Array.isArray(raw.media.photos)) ? raw.media.photos : raw.photos;
+    const photos = (Array.isArray(rawPhotos) ? rawPhotos : [])
+      .map(cleanPhoto)
+      .filter(Boolean)
+      .slice(0, MAX_PHOTOS);
+    const rawVoice = (raw.media && raw.media.voice) ? raw.media.voice : raw.voice;
+    const voice = cleanVoice(rawVoice);
+    const mediaDocs = typeof raw.mediaDocs === "number" ? Math.max(0, Math.floor(raw.mediaDocs)) : 0;
+    const mediaBytes = typeof raw.mediaBytes === "number" ? Math.max(0, Math.floor(raw.mediaBytes)) : 0;
+    return {
+      v: RECORD_VERSION_V2,
+      ...base,
+      photos,
+      ...(voice ? { voice } : {}),
+      mediaDocs,
+      mediaBytes,
+    };
+  }
+  return {
+    v: RECORD_VERSION,
+    ...base,
+  };
 }
 
-/** The letter on this device, plus the envelope and seal choices. */
-export function readSendable() {
+/** The letter on this device, plus the envelope and seal choices, and any settled media. */
+export async function readSendable() {
   const letter = window.DigiLetter ? window.DigiLetter.readLetter() : {};
-  return cleanLetter({
+  let media = null;
+  if (window.DigiMedia) {
+    try {
+      const snap = await window.DigiMedia.settled();
+      if (snap && ((snap.photos && snap.photos.length > 0) || snap.voice)) {
+        media = {
+          photos: snap.photos || [],
+          voice: snap.voice || null,
+        };
+      }
+    } catch {
+      media = null;
+    }
+  }
+  const base = {
     ...letter,
     envelope: localStorage.getItem("envelopeColour"),
     seal: localStorage.getItem("sealDesign"),
+  };
+  if (media && (media.photos.length > 0 || media.voice)) {
+    const cleaned = cleanLetter({
+      ...base,
+      v: RECORD_VERSION_V2,
+      photos: media.photos,
+      voice: media.voice,
+    });
+    return {
+      ...cleaned,
+      media, // preserve binary Blobs for saving
+    };
+  }
+  return cleanLetter({
+    ...base,
+    v: RECORD_VERSION,
   });
 }
 
@@ -146,7 +248,7 @@ function withTimeout(promise) {
 }
 
 function translate(err) {
-  if (err && err.code && ["offline", "timeout", "refused", "invalid", "failed"].includes(err.code)) return err;
+  if (err && err.code && ["offline", "timeout", "refused", "invalid", "media-pending", "failed"].includes(err.code)) return err;
   if (!navigator.onLine) return storeError("offline", "No internet connection", err);
   const code = err && err.code;
   if (code === "permission-denied") return storeError("refused", "Firebase refused the letter", err);
@@ -157,21 +259,129 @@ function translate(err) {
 /* ---------- public ---------- */
 
 /** Save a letter once. Returns its new ID. */
-export async function saveLetter(record) {
+export async function saveLetter(record, options = {}) {
   const letter = cleanLetter(record);
-  if (!letter.text.trim() && letter.stickers.length === 0) {
+  const media = record && record.media;
+  const hasPhotos = Boolean(media && Array.isArray(media.photos) && media.photos.length > 0);
+  const hasVoice = Boolean(media && media.voice && media.voice.blob);
+  const hasMedia = hasPhotos || hasVoice;
+
+  if (!letter.text.trim() && letter.stickers.length === 0 && !hasMedia) {
     throw storeError("invalid", "The letter is empty");
   }
   if (!navigator.onLine) throw storeError("offline", "No internet connection");
+
+  // Keep media sending blocked while budget decision is unresolved
+  if (hasMedia && MEDIA_SEND_BLOCKED && !options.bypassBlock) {
+    throw storeError("media-pending", "Media sending is paused while the request-size budget is resolved.");
+  }
+
   const id = newLetterId();
+
+  // v1 text/stickers letter save
+  if (!hasMedia) {
+    try {
+      await withTimeout(
+        setDoc(doc(db, COLLECTION, id), {
+          v: RECORD_VERSION,
+          text: letter.text,
+          font: letter.font,
+          paper: letter.paper,
+          stickers: letter.stickers,
+          envelope: letter.envelope,
+          seal: letter.seal,
+          createdAt: serverTimestamp(),
+        })
+      );
+      return id;
+    } catch (err) {
+      throw translate(err);
+    }
+  }
+
+  // v2 letter with media chunks
+  const chunkDocs = [];
+  let totalBytes = 0;
+  let nextDocIndex = 0;
+
+  const serializedPhotos = [];
+  if (hasPhotos) {
+    for (const p of media.photos) {
+      if (!p || !p.blob) continue;
+      const fullBuf = await p.blob.arrayBuffer();
+      const fullBytes = new Uint8Array(fullBuf);
+      if (fullBytes.byteLength === 0 || fullBytes.byteLength > MAX_CHUNK_BYTES) {
+        throw storeError("invalid", `Photo chunk size (${fullBytes.byteLength}) exceeds limit of ${MAX_CHUNK_BYTES} bytes`);
+      }
+      totalBytes += fullBytes.byteLength;
+      const photoDocId = nextDocIndex++;
+      chunkDocs.push([photoDocId, { kind: "photo", data: Bytes.fromUint8Array(fullBytes) }]);
+
+      const thumbBlob = p.thumb || p.blob;
+      const thumbBuf = await thumbBlob.arrayBuffer();
+      const thumbBytes = new Uint8Array(thumbBuf);
+      if (thumbBytes.byteLength === 0 || thumbBytes.byteLength > MAX_CHUNK_BYTES) {
+        throw storeError("invalid", `Thumbnail chunk size (${thumbBytes.byteLength}) exceeds limit of ${MAX_CHUNK_BYTES} bytes`);
+      }
+      totalBytes += thumbBytes.byteLength;
+      const thumbDocId = nextDocIndex++;
+      chunkDocs.push([thumbDocId, { kind: "thumb", data: Bytes.fromUint8Array(thumbBytes) }]);
+
+      const cleanedP = cleanPhoto({
+        ...p,
+        photoDoc: photoDocId,
+        thumbDoc: thumbDocId,
+      });
+      if (cleanedP) serializedPhotos.push(cleanedP);
+    }
+  }
+
+  let serializedVoice = null;
+  if (hasVoice) {
+    const v = media.voice;
+    const voiceBuf = await v.blob.arrayBuffer();
+    const voiceBytes = new Uint8Array(voiceBuf);
+    if (voiceBytes.byteLength === 0 || voiceBytes.byteLength > MAX_CHUNK_BYTES) {
+      throw storeError("invalid", `Voice chunk size (${voiceBytes.byteLength}) exceeds limit of ${MAX_CHUNK_BYTES} bytes`);
+    }
+    totalBytes += voiceBytes.byteLength;
+    const voiceDocId = nextDocIndex++;
+    chunkDocs.push([voiceDocId, { kind: "voice", data: Bytes.fromUint8Array(voiceBytes) }]);
+    serializedVoice = cleanVoice({
+      ...v,
+      voiceDoc: voiceDocId,
+    });
+  }
+
+  if (totalBytes > MAX_MEDIA_BYTES) {
+    throw storeError("invalid", `Total media size (${(totalBytes / 1000000).toFixed(2)} MB) exceeds the ${Math.round(MAX_MEDIA_BYTES / 1000000)} MB budget. Reduce media before sending.`);
+  }
+  if (chunkDocs.length > MAX_MEDIA_DOCS) {
+    throw storeError("invalid", `Total media docs (${chunkDocs.length}) exceeds limit of ${MAX_MEDIA_DOCS}`);
+  }
+
+  const parentDoc = {
+    v: RECORD_VERSION_V2,
+    text: letter.text,
+    font: letter.font,
+    paper: letter.paper,
+    stickers: letter.stickers,
+    envelope: letter.envelope,
+    seal: letter.seal,
+    createdAt: serverTimestamp(),
+    photos: serializedPhotos,
+    ...(serializedVoice ? { voice: serializedVoice } : {}),
+    mediaDocs: chunkDocs.length,
+    mediaBytes: totalBytes,
+  };
+
   try {
-    await withTimeout(
-      setDoc(doc(db, COLLECTION, id), {
-        v: RECORD_VERSION,
-        ...letter,
-        createdAt: serverTimestamp(),
-      })
-    );
+    const batch = writeBatch(db);
+    batch.set(doc(db, COLLECTION, id), parentDoc);
+    for (const [docIndex, chunk] of chunkDocs) {
+      batch.set(doc(db, COLLECTION, id, "media", String(docIndex)), chunk);
+    }
+    await withTimeout(batch.commit());
     return id;
   } catch (err) {
     throw translate(err);
@@ -179,7 +389,7 @@ export async function saveLetter(record) {
 }
 
 /** Load a letter by ID. Returns the cleaned letter, or null if there is no
- *  letter with that ID. */
+ *  letter with that ID. Reconstructs media Blobs for v2 letters. */
 export async function loadLetter(id) {
   if (!isLetterId(id)) throw storeError("invalid", "That is not a DigiLetters link");
   if (!navigator.onLine) throw storeError("offline", "No internet connection");
@@ -187,13 +397,99 @@ export async function loadLetter(id) {
     const snap = await withTimeout(getDoc(doc(db, COLLECTION, id)));
     if (!snap.exists()) return null;
     const data = snap.data();
-    const letter = cleanLetter(data);
     const created = data.createdAt && data.createdAt.toDate ? data.createdAt.toDate() : null;
-    return { id, ...letter, createdAt: created };
+    const letter = cleanLetter(data);
+
+    // v1 letter or letters without media docs
+    if (letter.v !== 2 || !letter.mediaDocs) {
+      return { id, ...letter, createdAt: created, media: null };
+    }
+
+    // v2 letter: fetch media subcollection docs
+    const mediaDocCount = Math.min(Number(letter.mediaDocs) || 0, MAX_MEDIA_DOCS);
+    const mediaChunks = {};
+
+    if (mediaDocCount > 0) {
+      const fetches = Array.from({ length: mediaDocCount }, async (_, i) => {
+        const mSnap = await withTimeout(getDoc(doc(db, COLLECTION, id, "media", String(i))));
+        if (!mSnap.exists()) {
+          throw storeError("failed", `Missing media document ${i}`);
+        }
+        return [i, mSnap.data()];
+      });
+      const results = await Promise.all(fetches);
+      for (const [i, d] of results) {
+        mediaChunks[i] = d;
+      }
+    }
+
+    // Reconstruct photos
+    const photos = (letter.photos || []).map((p) => {
+      const pDoc = mediaChunks[p.photoDoc];
+      const tDoc = mediaChunks[p.thumbDoc];
+      if (!pDoc || !pDoc.data || typeof pDoc.data.toUint8Array !== "function") return null;
+      const fullBlob = new Blob([pDoc.data.toUint8Array()], { type: "image/webp" });
+      const thumbBlob = (tDoc && tDoc.data && typeof tDoc.data.toUint8Array === "function")
+        ? new Blob([tDoc.data.toUint8Array()], { type: "image/webp" })
+        : fullBlob;
+      return {
+        id: p.id,
+        blob: fullBlob,
+        thumb: thumbBlob,
+        x: p.x,
+        y: p.y,
+        width: p.width,
+        height: p.height,
+        rotation: p.rotation,
+        zIndex: p.zIndex,
+      };
+    }).filter(Boolean);
+
+    // Reconstruct voice
+    let voice = null;
+    if (letter.voice && letter.voice.voiceDoc !== undefined) {
+      const vDoc = mediaChunks[letter.voice.voiceDoc];
+      if (vDoc && vDoc.data && typeof vDoc.data.toUint8Array === "function") {
+        const mime = letter.voice.mime || "audio/webm";
+        const voiceBlob = new Blob([vDoc.data.toUint8Array()], { type: mime });
+        voice = {
+          blob: voiceBlob,
+          mime,
+          duration: letter.voice.duration || 0,
+          x: letter.voice.x,
+          y: letter.voice.y,
+          width: letter.voice.width,
+          height: letter.voice.height,
+          rotation: letter.voice.rotation,
+          zIndex: letter.voice.zIndex,
+        };
+      }
+    }
+
+    const media = (photos.length > 0 || voice) ? { photos, voice } : null;
+    return {
+      id,
+      ...letter,
+      media,
+      createdAt: created,
+    };
   } catch (err) {
     throw translate(err);
   }
 }
 
-window.DigiLetterStore = { saveLetter, loadLetter, readSendable, cleanLetter, isLetterId, newLetterId };
+window.DigiLetterStore = {
+  saveLetter,
+  loadLetter,
+  readSendable,
+  cleanLetter,
+  cleanSticker,
+  cleanPhoto,
+  cleanVoice,
+  isLetterId,
+  newLetterId,
+  MAX_MEDIA_BYTES,
+  MAX_CHUNK_BYTES,
+  MEDIA_SEND_BLOCKED,
+};
 document.dispatchEvent(new CustomEvent("letter-store-ready"));

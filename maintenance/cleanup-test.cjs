@@ -1,3 +1,7 @@
+const host = process.env.FIRESTORE_EMULATOR_HOST;
+if (!host || !/^(localhost|127\.0\.0\.1|\[?::1\]?):\d+$/i.test(host)) {
+  throw new Error(`Refusing to run: cleanup-test requires FIRESTORE_EMULATOR_HOST set to a local loopback address (localhost, 127.0.0.1, or ::1 with a port), got: ${host}`);
+}
 process.env.GOOGLE_CLOUD_PROJECT='demo-digiletters-retention';
 const assert=require('assert');
 const {initializeApp}=require('firebase-admin/app');
