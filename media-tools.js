@@ -9,6 +9,7 @@
   const $ = id => document.getElementById(id), M = window.DigiMedia;
   let busy=false, recording=false, recorder, stream, timer, chunks=[], started=0, bytes=0, previewUrl;
   let photoUrls=[];
+  let lastVoiceBlob=null;
   const status = text => { $('media-status').textContent=text; };
   const report = e => status(e?.message || 'We could not save this media. Your earlier draft is unchanged.');
   function buttonStates() {
@@ -16,6 +17,7 @@
     $('photo-camera').disabled = busy || recording;
     $('voice-record').disabled = busy || recording || !!M.snapshot().voice || !supportedMime();
     $('voice-delete').disabled = busy || recording;
+    $('voice-play-btn').disabled = busy || recording;
     $('voice-stop').classList.toggle('hidden',!recording);
   }
   function supportedMime() {
@@ -23,14 +25,34 @@
     return ['audio/webm;codecs=opus','audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/ogg;codecs=opus']
       .find(t=>MediaRecorder.isTypeSupported(t)) || null;
   }
+  function fmtTime(s) { s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  function setPlayIcon(playing) {
+    $('voice-play-icon').src = playing ? 'assets/ui/icons/icon-pause.png' : 'assets/ui/icons/icon-play.png';
+    $('voice-play-btn').setAttribute('aria-label', playing ? 'Pause voice note' : 'Play voice note');
+  }
+  function showTime(cur, total) { $('voice-time').textContent = fmtTime(cur) + ' / ' + fmtTime(total); }
+  function voiceDuration() { const a=$('voice-audio'); return isFinite(a.duration) ? a.duration : (M.snapshot().voice?.duration||0); }
   function refresh() {
     const s=M.snapshot(), n=M.size();
     $('media-meter').value=n;
     $('media-size').textContent=`${(n/1000000).toFixed(2)} / 9.00 MB · ${s.photos.length} photo${s.photos.length===1?'':'s'}${s.voice?' + voice':''}`;
     $('voice-preview').classList.toggle('hidden',!s.voice);
-    if(previewUrl) { M.revoke(previewUrl); previewUrl=null; }
-    if(s.voice) { previewUrl=M.url(s.voice.blob); $('voice-audio').src=previewUrl; }
-    else { $('voice-audio').removeAttribute('src'); $('voice-audio').load(); }
+    if(s.voice) {
+      if(s.voice.blob!==lastVoiceBlob) {
+        if(previewUrl) { M.revoke(previewUrl); previewUrl=null; }
+        lastVoiceBlob=s.voice.blob;
+        previewUrl=M.url(s.voice.blob);
+        $('voice-audio').src=previewUrl;
+        setPlayIcon(false);
+        showTime(0, s.voice.duration||0);
+      }
+    } else {
+      if(previewUrl) { M.revoke(previewUrl); previewUrl=null; }
+      lastVoiceBlob=null;
+      $('voice-audio').removeAttribute('src'); $('voice-audio').load();
+      setPlayIcon(false);
+      showTime(0,0);
+    }
     buttonStates();
   }
   function restorePhotos() {
@@ -125,11 +147,26 @@
       status('Recording. Stop when you are ready.');
     } catch(e) {release();recording=false;busy=false;buttonStates();status(e.name==='NotAllowedError'?'Microphone permission was denied. Photos and text still work.':e.name==='NotFoundError'?'No microphone was found.':e.name==='NotReadableError'?'The microphone is busy. Close another recording app and try again.':e.message);}
   };
-  $('voice-delete').onclick=async()=>{busy=true;buttonStates();try{await M.edit(s=>s.voice=null);status('Voice note deleted. You can record another.');}catch(e){report(e);}finally{busy=false;refresh();}};
+  $('voice-delete').onclick=async()=>{$('voice-audio').pause();busy=true;buttonStates();try{await M.edit(s=>s.voice=null);status('Voice note deleted. You can record another.');}catch(e){report(e);}finally{busy=false;refresh();}};
   document.addEventListener('media-changed',refresh);
   document.addEventListener('media-error',e=>report({message:e.detail}));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording)stop('Recording stopped because the page was hidden.');});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording)stop('Recording stopped because the page was hidden.');if(document.hidden)$('voice-audio').pause();});
   window.addEventListener('pagehide',release);
+  // Voice playback controls — registered once
+  {
+    const a=$('voice-audio');
+    $('voice-play-btn').onclick=function(){
+      if(!a.src||a.networkState===a.NETWORK_NO_SOURCE)return;
+      if(a.paused){ a.play().catch(function(err){ setPlayIcon(false); if(err.name!=='AbortError') status('Could not play the voice note. Tap play to try again.'); }); }
+      else a.pause();
+    };
+    a.addEventListener('play',function(){ setPlayIcon(true); });
+    a.addEventListener('pause',function(){ setPlayIcon(false); });
+    a.addEventListener('ended',function(){ setPlayIcon(false); a.currentTime=0; showTime(0,voiceDuration()); });
+    a.addEventListener('error',function(){ setPlayIcon(false); if(a.getAttribute('src')) status('Could not play the voice note. Tap play to try again.'); });
+    a.addEventListener('timeupdate',function(){ showTime(a.currentTime,voiceDuration()); });
+    a.addEventListener('loadedmetadata',function(){ showTime(a.paused?0:a.currentTime, voiceDuration()); });
+  }
   document.querySelectorAll('a[href="seal.html"]').forEach(a=>a.addEventListener('click',async e=>{
     if(busy||recording){e.preventDefault();status('Finish adding media or stop recording before sealing.');return;}
     e.preventDefault();try{await M.settled();if(M.size()>0){status('Your media draft is saved here. Sending media is not connected yet; resolve the size budget before sealing.');return;}location.href=a.href;}catch(err){report(err);}
