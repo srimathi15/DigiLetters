@@ -1,11 +1,8 @@
 /* Photos and one user-started voice recording. No upload occurs on the desk. */
 (function () {
-  // Unfinished feature: hidden from visitors. Owner testing only: write.html?media=1 (remembered); ?media=0 turns it off.
-  const q = new URLSearchParams(location.search).get('media');
-  if (q === '1') localStorage.setItem('mediaPreview', '1');
-  if (q === '0') localStorage.removeItem('mediaPreview');
-  if (localStorage.getItem('mediaPreview') !== '1') return;
-  document.querySelector('.media-tools').classList.remove('hidden');
+  const tools = document.querySelector('.media-tools');
+  if (!tools) return;
+  tools.classList.remove('hidden');
   const $ = id => document.getElementById(id), M = window.DigiMedia;
   let busy=false, recording=false, recorder, stream, timer, chunks=[], started=0, bytes=0, previewUrl;
   let photoUrls=[];
