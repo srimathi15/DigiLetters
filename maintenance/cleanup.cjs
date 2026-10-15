@@ -37,19 +37,12 @@ async function cleanup(db, options={}) {
   const summary={dryRun,expiredLetters:0,deletedLetters:0,deletedMedia:0,wouldDelete:0,failedLetters:0,budgetReached:false};
   let used=0, cursor;
   async function removeTree(ref,isParent=false) {
-    // listCollections also finds descendant data beneath a missing document.
+    // listCollections and listDocuments also find descendant data beneath a missing document.
     const collections=await retry(()=>ref.listCollections(),'list-descendants',log);
     for(const collection of collections) {
-      let after;
-      while(true) {
-        let q=collection.orderBy('__name__').limit(100);if(after)q=q.startAfter(after);
-        const children=await retry(()=>q.get(),'read-descendants',log);
-        if(children.empty)break;
-        for(const child of children.docs) {
-          if(!await removeTree(child.ref))return false;
-          after=child;
-        }
-        if(children.size<100)break;
+      const docRefs=await retry(()=>collection.listDocuments(),'list-descendants',log);
+      for(const docRef of docRefs) {
+        if(!await removeTree(docRef))return false;
       }
     }
     if(used>=maxDeletes){summary.budgetReached=true;return false;}
