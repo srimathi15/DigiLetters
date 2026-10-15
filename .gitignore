@@ -2,3 +2,4 @@ node_modules/
 dist/
 *-debug.log
 /firestore.rules.live-backup-*.txt
+gha-creds-*.json

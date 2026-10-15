@@ -3,11 +3,10 @@ if (!host || !/^(localhost|127\.0\.0\.1|\[?::1\]?):\d+$/i.test(host)) {
   throw new Error(`Refusing to run: cleanup-test requires FIRESTORE_EMULATOR_HOST set to a local loopback address (localhost, 127.0.0.1, or ::1 with a port), got: ${host}`);
 }
 process.env.GOOGLE_CLOUD_PROJECT='demo-digiletters-retention';
-const assert=require('assert');
-const {initializeApp}=require('firebase-admin/app');
-const {getFirestore,Timestamp}=require('firebase-admin/firestore');
-const {cleanup,DAYS_MS}=require('./cleanup.cjs');
-initializeApp({projectId:'demo-digiletters-retention'});const db=getFirestore();
+const assert = require('assert');
+const { Firestore, Timestamp } = require('@google-cloud/firestore');
+const { cleanup, DAYS_MS } = require('./cleanup.cjs');
+const db = new Firestore({ projectId: 'demo-digiletters-retention' });
 const now=Date.now(), id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 async function seed(n,ageDays,media=2,nested=false,withCreated=true){
  const ref=db.collection('letters').doc(id(n));

@@ -1,11 +1,10 @@
 /* Physical cleanup: descendants first, parent LAST. Admin SDK bypasses rules.
    No media/data contents or public links are logged. Dry run is the default.
    Only timestamped expired letters are selected; missing timestamps are not guessed. */
-const { initializeApp, cert, applicationDefault, getApps } = require('firebase-admin/app');
-const { getFirestore, Timestamp } = require('firebase-admin/firestore');
+const { Firestore, Timestamp } = require('@google-cloud/firestore');
 const DAYS_MS = 30 * 86400000;
 const PROJECT = 'digiletters-ed886';
-function credentials() {
+function clientOptions() {
   const projectId = process.env.GOOGLE_CLOUD_PROJECT || PROJECT;
   if (process.env.FIRESTORE_EMULATOR_HOST) {
     if (!projectId.startsWith('demo-')) throw new Error('Emulator tests must use a demo- project ID.');
@@ -15,9 +14,9 @@ function credentials() {
   if (process.env.FIREBASE_SA_KEY) {
     const key = JSON.parse(process.env.FIREBASE_SA_KEY);
     if (key.project_id !== PROJECT) throw new Error('The credential is for the wrong Firebase project.');
-    return { projectId, credential: cert(key) };
+    return { projectId, credentials: key };
   }
-  return { projectId, credential: applicationDefault() };
+  return { projectId };
 }
 async function retry(fn, label, log) {
   for (let attempt=1;attempt<=3;attempt++) {
@@ -82,9 +81,8 @@ async function cleanup(db, options={}) {
   return summary;
 }
 async function main() {
-  if(!getApps().length)initializeApp(credentials());
-  const db=getFirestore();
-  const result=await cleanup(db,{dryRun:process.env.CLEANUP_EXECUTE!=='true',maxDeletes:process.env.CLEANUP_MAX_DELETES});
+  const db = new Firestore(clientOptions());
+  const result = await cleanup(db, {dryRun: process.env.CLEANUP_EXECUTE !== 'true', maxDeletes: process.env.CLEANUP_MAX_DELETES});
   if(result.failedLetters || result.budgetReached) process.exitCode=1; // visible failure, resume on next run
 }
 if(require.main===module) main().catch(e=>{console.error(JSON.stringify({event:'cleanup-failed',code:e.code||'unknown',message:e.message}));process.exitCode=1;});
