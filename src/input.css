@@ -234,7 +234,10 @@
 .dl-photo-read { position:absolute; }
 .media-tools { padding:.8rem;border:1px solid rgba(196,164,119,.35);border-radius:1rem;background:rgba(30,19,11,.65); }
 .media-tools audio { width:100%;height:44px; }
-meter { height:16px; }
+meter { height:6px; border-radius:9999px; accent-color:#C9A876; }
+meter::-webkit-meter-bar { background: rgba(0,0,0,0.35); border-radius: 9999px; border: none; }
+meter::-webkit-meter-optimum-value { background: #C9A876; border-radius: 9999px; }
+meter::-moz-meter-bar { background: #C9A876; border-radius: 9999px; }
 .voice-letter { margin:1rem auto;max-width:40rem;padding:1rem;border:1px solid rgba(196,164,119,.4);border-radius:1rem;background:rgba(30,19,11,.8); }
 .voice-letter audio { width:100%;height:44px; }
 

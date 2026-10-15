@@ -9,6 +9,7 @@
   ],
   "seals": [
     { "file": "assets/stickers/seals/wax-red-floral.png", "name": "wax-red-floral", "w": 300, "h": 298 },
+    { "file": "assets/stickers/seals/wax-quill.png", "name": "wax-quill", "w": 282, "h": 300 },
     { "file": "assets/stickers/seals/wax-gold-wheat.png", "name": "wax-gold-wheat", "w": 300, "h": 286 },
     { "file": "assets/stickers/seals/wax-green-moon.png", "name": "wax-green-moon", "w": 300, "h": 297 }
   ],

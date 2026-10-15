@@ -496,7 +496,7 @@ const SEND_ERRORS = {
   offline: "You seem to be offline. Your letter is safe on this device. Connect to the internet and try again.",
   timeout: "Sending is taking too long. Your letter is safe on this device. Check your connection and try again.",
   invalid: "Your letter is empty. Unseal it and write a few words first.",
-  "media-pending": "Your photos and voice are safe in the local draft, but media sending is not connected yet. Return to the desk. No letter was sent.",
+  "media-pending": "Media sending is currently unavailable. Return to the desk and try again later.",
   refused: "Saving was refused. Your draft is unchanged. Check the published rules before trying again.",
   failed: "We couldn't send your letter just now. Your letter is safe on this device. Please try again.",
 };

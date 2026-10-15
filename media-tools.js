@@ -12,19 +12,44 @@
   let lastVoiceBlob=null;
   const status = text => { $('media-status').textContent=text; };
   const report = e => status(e?.message || 'We could not save this media. Your earlier draft is unchanged.');
+  function isSecure() {
+    if (typeof window.isSecureContext === 'boolean') return window.isSecureContext;
+    return location.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  }
+  function updateVoiceAvailability() {
+    const el = $('voice-unavailable');
+    const btn = $('voice-record');
+    if (!el) return;
+    if (!isSecure()) {
+      el.textContent = "Voice recording needs HTTPS. It isn’t available on this local HTTP connection.";
+      el.classList.remove('hidden');
+      btn?.setAttribute('aria-describedby', 'voice-unavailable');
+    } else if (!supportedMime()) {
+      el.textContent = "Voice recording is not supported by this browser.";
+      el.classList.remove('hidden');
+      btn?.setAttribute('aria-describedby', 'voice-unavailable');
+    } else {
+      el.textContent = "";
+      el.classList.add('hidden');
+      btn?.removeAttribute('aria-describedby');
+    }
+  }
   function buttonStates() {
     $('photo-gallery').disabled = busy || recording;
-    $('photo-camera').disabled = busy || recording;
-    $('voice-record').disabled = busy || recording || !!M.snapshot().voice || !supportedMime();
+    const voiceRecorded = !!M.snapshot().voice;
+    const canRecord = isSecure() && !!supportedMime();
+    $('voice-record').disabled = busy || recording || voiceRecorded || !canRecord;
     $('voice-delete').disabled = busy || recording;
     $('voice-play-btn').disabled = busy || recording;
     $('voice-stop').classList.toggle('hidden',!recording);
+    updateVoiceAvailability();
   }
   function supportedMime() {
     if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return null;
     return ['audio/webm;codecs=opus','audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/ogg;codecs=opus']
       .find(t=>MediaRecorder.isTypeSupported(t)) || null;
   }
+  buttonStates();
   function fmtTime(s) { s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
   function setPlayIcon(playing) {
     $('voice-play-icon').src = playing ? 'assets/ui/icons/icon-pause.png' : 'assets/ui/icons/icon-play.png';
@@ -269,8 +294,7 @@
     finally {busy=false;restorePhotos();refresh();}
   }
   $('photo-gallery').onclick=()=>$('photo-input').click();
-  $('photo-camera').onclick=()=>$('camera-input').click();
-  ['photo-input','camera-input'].forEach(id=>$(id).onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files);});
+  $('photo-input').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files);};
   function release() {clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;}
   function stop(reason='') {
     if(!recording||!recorder || recorder.state==='inactive')return;
@@ -279,9 +303,9 @@
   }
   $('voice-stop').onclick=()=>stop();
   $('voice-record').onclick=async()=>{
-    if(busy||recording||M.snapshot().voice)return;
+    if(busy||recording||M.snapshot().voice||!isSecure())return;
     const mime=supportedMime();
-    if(!mime) {status('Voice recording needs a supported browser and HTTPS (or localhost). Plain Wi-Fi HTTP cannot request the microphone.');return;}
+    if(!mime) return;
     busy=true;buttonStates();
     try {
       await M.ready;
@@ -655,6 +679,6 @@
       report(err);
     }
   }));
-  M.ready.then(()=>{restorePhotos();refresh();if(!supportedMime())status('Voice recording is unavailable here. Use HTTPS (or localhost) and a browser that supports MediaRecorder.');})
+  M.ready.then(()=>{restorePhotos();refresh();})
     .catch(()=>{busy=true;buttonStates();status('Media draft storage is unavailable. No media has been saved. Enable site storage or try another browser.');});
 })();
