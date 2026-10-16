@@ -30,16 +30,49 @@ function injectStyles() {
   style.textContent = `
     .dl-sticker-wrap { touch-action: none; cursor: grab; }
     .dl-sticker-wrap:active { cursor: grabbing; }
-    .dl-sticker-wrap.dl-selected {
+
+    /* Screen-space minimum touch/drag target for small unselected stickers */
+    .dl-sticker-wrap::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: max(100%, calc(44px * var(--inv, 1)));
+      height: max(100%, calc(44px * var(--inv, 1)));
+      pointer-events: auto;
+    }
+    .dl-sticker-wrap.dl-selected::before {
+      display: none;
+    }
+
+    /* Editor-only selection & control frame */
+    .dl-control-frame {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: max(100%, calc(44px * var(--inv, 1)));
+      height: max(100%, calc(44px * var(--inv, 1)));
       outline: calc(2px * var(--inv, 1)) dashed #7A1F2B;
       outline-offset: calc(3px * var(--inv, 1));
+      border-radius: calc(3px * var(--inv, 1));
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      display: none;
+      box-sizing: border-box;
+      z-index: 10;
     }
+    .dl-sticker-wrap.dl-selected .dl-control-frame { display: block; }
+
+    /* Handles with ~44 CSS px touch areas and ~24 CSS px visible badges */
     .dl-handle {
       position: absolute;
-      width: calc(22px * var(--inv, 1));
-      height: calc(22px * var(--inv, 1));
+      width: calc(24px * var(--inv, 1));
+      height: calc(24px * var(--inv, 1));
       border-radius: 50%;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 1px 3px rgba(0,0,0,.4);
@@ -48,27 +81,52 @@ function injectStyles() {
       font-size: calc(14px * var(--inv, 1));
       line-height: 1;
       user-select: none;
+      box-sizing: border-box;
+      z-index: 15;
     }
-    .dl-sticker-wrap.dl-selected .dl-handle { display: flex; }
+    .dl-handle::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: calc(44px * var(--inv, 1));
+      height: calc(44px * var(--inv, 1));
+      border-radius: 50%;
+      pointer-events: auto;
+      box-sizing: border-box;
+    }
     .dl-resize-handle {
-      right: calc(-11px * var(--inv, 1));
-      bottom: calc(-11px * var(--inv, 1));
+      right: 0;
+      bottom: 0;
+      transform: translate(50%, 50%);
       background: #6B4423;
       border: calc(2px * var(--inv, 1)) solid #FDF6E8;
       cursor: nwse-resize;
     }
     .dl-rotate-handle {
-      top: calc(-34px * var(--inv, 1));
+      top: calc(-46px * var(--inv, 1));
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate(-50%, -50%);
       background: #FDF6E8;
       border: calc(2px * var(--inv, 1)) solid #6B4423;
       color: #6B4423;
       cursor: grab;
     }
+    .dl-rotate-stem {
+      position: absolute;
+      left: 50%;
+      top: calc(-46px * var(--inv, 1));
+      height: calc(46px * var(--inv, 1));
+      width: calc(1.5px * var(--inv, 1));
+      background: #7A1F2B;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
     .dl-delete-btn {
-      top: calc(-11px * var(--inv, 1));
-      right: calc(-11px * var(--inv, 1));
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
       background: #7A1F2B;
       color: #FDF6E8;
       border: calc(2px * var(--inv, 1)) solid #FDF6E8;
@@ -244,22 +302,64 @@ function enableStickerInteract(canvas, wrapperEl) {
       },
     })
     .resizable({
-      edges: { right: true, bottom: true },
+      edges: {
+        right: ".dl-resize-handle",
+        bottom: ".dl-resize-handle",
+      },
       allowFrom: ".dl-resize-handle",
       listeners: {
         move(event) {
-          // Resize keeps the sticker's shape: width follows the pointer,
-          // height follows the width.
           const scale = getScale(canvas);
-          const w = parseFloat(wrapperEl.style.width) || 1;
-          const h = parseFloat(wrapperEl.style.height) || 1;
-          const ratio = h / w;
-          const grow = Math.abs(event.deltaRect.width) >= Math.abs(event.deltaRect.height)
-            ? event.deltaRect.width / scale
-            : event.deltaRect.height / scale / ratio;
+          const w = parseFloat(wrapperEl.style.width) || parseFloat(wrapperEl.offsetWidth) || 24;
+          const h = parseFloat(wrapperEl.style.height) || parseFloat(wrapperEl.offsetHeight) || w;
+          const ratio = w > 0 ? h / w : 1;
+
+          const curRot = parseRotation(wrapperEl);
+          const rad = curRot * (Math.PI / 180);
+          const cos = Math.cos(rad);
+          const sin = Math.sin(rad);
+
+          // Pointer movement projected into the sticker's local rotated space:
+          const pointerDx = typeof event.dx === "number" ? event.dx : (event.delta?.x || 0);
+          const pointerDy = typeof event.dy === "number" ? event.dy : (event.delta?.y || 0);
+
+          const deltaX_letter = pointerDx / scale;
+          const deltaY_letter = pointerDy / scale;
+
+          const localDx = deltaX_letter * cos + deltaY_letter * sin;
+          const localDy = -deltaX_letter * sin + deltaY_letter * cos;
+
+          // Outward movement grows, inward movement shrinks:
+          const grow = Math.abs(localDx) >= Math.abs(localDy / ratio)
+            ? localDx
+            : localDy / ratio;
+
+          // Reversing direction after hitting a size limit responds immediately:
           const newW = Math.min(Math.max(w + grow, 24), LETTER_W * 1.2);
+          const newH = newW * ratio;
+
+          // Visual top-left anchor point before resize:
+          const curX = parseFloat(wrapperEl.dataset.x) || parseFloat(wrapperEl.style.left) || 0;
+          const curY = parseFloat(wrapperEl.dataset.y) || parseFloat(wrapperEl.style.top) || 0;
+
+          const curCx = curX + w / 2;
+          const curCy = curY + h / 2;
+
+          const anchorX = curCx - (w / 2) * cos + (h / 2) * sin;
+          const anchorY = curCy - (w / 2) * sin - (h / 2) * cos;
+
+          // Compute new center and position anchored to the same visual top-left:
+          const newCx = anchorX + (newW / 2) * cos - (newH / 2) * sin;
+          const newCy = anchorY + (newW / 2) * sin + (newH / 2) * cos;
+
+          const nextX = newCx - newW / 2;
+          const nextY = newCy - newH / 2;
+
+          const p = clampPosition(nextX, nextY, newW, newH);
+
+          setPosition(wrapperEl, p.x, p.y);
           wrapperEl.style.width = `${newW}px`;
-          wrapperEl.style.height = `${newW * ratio}px`;
+          wrapperEl.style.height = `${newH}px`;
         },
         end() {
           saveStickers(canvas);
@@ -278,11 +378,14 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
   handleEl.addEventListener("pointerdown", (e) => {
     e.stopPropagation();
     e.preventDefault();
+    selectSticker(canvas, wrapperEl);
     const rect = wrapperEl.getBoundingClientRect();
     centerX = rect.left + rect.width / 2;
     centerY = rect.top + rect.height / 2;
     rotating = true;
-    handleEl.setPointerCapture(e.pointerId);
+    try {
+      handleEl.setPointerCapture(e.pointerId);
+    } catch (_) {}
   });
 
   handleEl.addEventListener("pointermove", (e) => {
@@ -297,13 +400,18 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
   function stop(e) {
     if (!rotating) return;
     rotating = false;
-    if (handleEl.hasPointerCapture(e.pointerId)) {
-      handleEl.releasePointerCapture(e.pointerId);
+    if (e && e.pointerId != null) {
+      try {
+        if (handleEl.hasPointerCapture(e.pointerId)) {
+          handleEl.releasePointerCapture(e.pointerId);
+        }
+      } catch (_) {}
     }
     saveStickers(canvas);
   }
   handleEl.addEventListener("pointerup", stop);
   handleEl.addEventListener("pointercancel", stop);
+  handleEl.addEventListener("lostpointercapture", stop);
 }
 
 /* ---------- placing ---------- */
@@ -358,20 +466,25 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
     frame.draggable = false; wrap.appendChild(frame);
   }
 
+  const controlFrame = document.createElement("div");
+  controlFrame.className = "dl-control-frame";
+
+  const rotateStem = document.createElement("div");
+  rotateStem.className = "dl-rotate-stem";
+  controlFrame.appendChild(rotateStem);
+
   const resizeHandle = document.createElement("div");
   resizeHandle.className = "dl-handle dl-resize-handle";
   resizeHandle.title = "Resize";
   if (sticker.photoId) { resizeHandle.setAttribute('role','slider'); resizeHandle.tabIndex=0; resizeHandle.setAttribute('aria-label','Resize photo'); }
-
-  wrap.appendChild(resizeHandle);
+  controlFrame.appendChild(resizeHandle);
 
   const rotateHandle = document.createElement("div");
   rotateHandle.className = "dl-handle dl-rotate-handle";
   rotateHandle.title = "Rotate";
   if (sticker.photoId) { rotateHandle.setAttribute('role','slider'); rotateHandle.tabIndex=0; rotateHandle.setAttribute('aria-label','Rotate photo'); }
-
   rotateHandle.textContent = "↻";
-  wrap.appendChild(rotateHandle);
+  controlFrame.appendChild(rotateHandle);
 
   const deleteBtn = document.createElement("div");
   deleteBtn.className = "dl-handle dl-delete-btn";
@@ -379,8 +492,9 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   deleteBtn.setAttribute("role", "button");
   deleteBtn.textContent = "×";
   if (sticker.photoId) { deleteBtn.tabIndex=0; deleteBtn.setAttribute('aria-label','Delete photo'); }
+  controlFrame.appendChild(deleteBtn);
 
-  wrap.appendChild(deleteBtn);
+  wrap.appendChild(controlFrame);
 
   wrap.addEventListener("click", (e) => {
     e.stopPropagation();
