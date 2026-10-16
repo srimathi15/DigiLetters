@@ -38,46 +38,47 @@
 
       <!-- left: toolbar + letter -->
       <section aria-label="Your letter">
-        <div class="mx-auto flex max-w-[500px] flex-wrap items-center gap-2">
-          <button type="button" class="tool-btn" id="font-btn" aria-expanded="false" aria-controls="font-tray">
-            <span class="flex h-6 w-6 items-center justify-center font-display text-lg font-semibold leading-none">Aa</span>
-            <span class="sm:hidden">Font</span><span class="hidden sm:inline">Handwriting</span>
-          </button>
-          <button type="button" class="tool-btn" id="inspire-btn">
-            <img src="assets/ui/icons/icon-tip.png" alt="">
-            <span class="sm:hidden">Ideas</span><span class="hidden sm:inline">Inspire me</span>
-          </button>
-          <button type="button" class="tool-btn lg:hidden" id="stickers-btn" aria-expanded="false" aria-controls="sticker-drawer">
-            <img src="assets/ui/icons/icon-sticker.png" alt="">
-            Stickers
-          </button>
-          <a href="seal.html" class="btn btn-primary ml-auto hidden text-sm sm:inline-flex">Seal &amp; send</a>
-        </div>
+        <div class="mx-auto max-w-[500px]">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="tool-btn" id="font-btn" aria-expanded="false" aria-controls="font-tray">
+              <span class="flex h-6 w-6 items-center justify-center font-display text-lg font-semibold leading-none">Aa</span>
+              <span class="lg:hidden">Font</span><span class="hidden lg:inline">Handwriting</span>
+            </button>
+            <button type="button" class="tool-btn" id="inspire-btn">
+              <img src="assets/ui/icons/icon-tip.png" alt="">
+              <span class="lg:hidden">Ideas</span><span class="hidden lg:inline">Inspire me</span>
+            </button>
+            <button type="button" class="tool-btn lg:hidden" id="stickers-btn" aria-expanded="false" aria-controls="sticker-drawer">
+              <img src="assets/ui/icons/icon-sticker.png" alt="">
+              Stickers
+            </button>
+            <a href="seal.html" class="btn btn-primary ml-auto hidden text-sm sm:inline-flex">Seal &amp; send</a>
+          </div>
 
-        <section class="media-tools mx-auto mt-3 max-w-[500px]" aria-label="Photos and voice note">
-          <div class="flex flex-wrap gap-2">
+          <div class="media-tools mt-2 flex flex-wrap items-center gap-2">
             <button type="button" class="tool-btn" id="photo-gallery"><img src="assets/ui/icons/icon-photo.png" alt="">Photos</button>
             <button type="button" class="tool-btn" id="voice-record"><img src="assets/ui/icons/icon-mic.png" alt="">Record voice</button>
             <button type="button" class="tool-btn hidden" id="voice-stop"><img src="assets/ui/icons/icon-stop.png" alt="">Stop</button>
+            <input id="photo-input" type="file" accept="image/*" multiple hidden>
+            <details class="ml-auto text-xs text-tan self-center">
+              <summary class="cursor-pointer text-xs text-cream/70 hover:text-parch select-none">Media limits</summary>
+              <ul class="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-cream/75">
+                <li>Photos are compressed on your device before sending.</li>
+                <li>One voice note per letter, up to 3 minutes (900 KB limit).</li>
+                <li>Total media budget: 7 MB per letter.</li>
+              </ul>
+            </details>
           </div>
-          <input id="photo-input" type="file" accept="image/*" multiple hidden>
-          <p id="record-time" class="mt-2 text-sm text-cream" role="status"></p>
+
+          <p id="record-time" class="mt-1.5 text-sm text-cream" role="status"></p>
+          <p id="record-guidance" class="mt-0.5 text-xs text-tan hidden" role="note">Keep this page open while recording.</p>
           <p id="voice-unavailable" class="mt-1 text-xs text-tan hidden" role="note"></p>
           <p id="media-status" role="status" class="mt-1 text-sm text-cream"></p>
-          <div class="mt-2 flex items-center justify-between gap-3 text-xs text-cream/80">
+          <div id="media-usage" class="mt-1.5 hidden items-center justify-between gap-3 text-xs text-cream/80">
             <label for="media-meter" id="media-size">Loading media draft…</label>
             <meter id="media-meter" min="0" max="7000000" value="0" class="h-1.5 w-24 shrink-0 opacity-70 accent-tan sm:w-28" aria-label="Media storage used">0 / 7 MB</meter>
           </div>
-          <p class="mt-1.5 text-xs text-tan">One voice note, up to 3 minutes. Keep this page open while recording.</p>
-          <details class="mt-2 text-xs text-tan">
-            <summary class="cursor-pointer text-xs text-cream/70 hover:text-parch select-none">Media limits</summary>
-            <ul class="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-cream/75">
-              <li>Photos are compressed on your device before sending.</li>
-              <li>One voice note per letter, up to 3 minutes (900 KB limit).</li>
-              <li>Total media budget: 7 MB per letter.</li>
-            </ul>
-          </details>
-        </section>
+        </div>
 
         <!-- font tray: each button is shown in its own handwriting -->
         <div id="font-tray" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-parch/95 p-3">

@@ -214,6 +214,12 @@
     } else if (!isOver && $('media-status').textContent.includes('exceeds the')) {
       status('');
     }
+    const hasMedia = (s.photos && s.photos.length > 0) || !!s.voice;
+    const usage = $('media-usage') || $('media-size')?.parentElement;
+    if (usage) {
+      usage.classList.toggle('hidden', !hasMedia && !isOver);
+      usage.classList.toggle('flex', hasMedia || isOver);
+    }
     $('voice-preview').classList.toggle('hidden',!s.voice);
     if(s.voice) {
       if(s.voice.blob!==lastVoiceBlob) {
@@ -292,7 +298,7 @@
   }
   $('photo-gallery').onclick=()=>$('photo-input').click();
   $('photo-input').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files);};
-  function release() {clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;}
+  function release() {clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;$('record-guidance')?.classList.add('hidden');}
   function stop(reason='') {
     if(!recording||!recorder || recorder.state==='inactive')return;
     if(reason)status(reason);
@@ -346,9 +352,9 @@
           });
           status('Voice note saved on your letter. Drag or resize it, or delete it to record again.');
         } catch(e) {report(e);}
-        finally {busy=false;$('record-time').textContent='';refresh();}
+        finally {busy=false;$('record-time').textContent='';$('record-guidance')?.classList.add('hidden');refresh();}
       };
-      recorder.start(250);busy=false;buttonStates();
+      recorder.start(250);busy=false;buttonStates();$('record-guidance')?.classList.remove('hidden');
       timer=setInterval(()=>{
         const seconds=(performance.now()-started)/1000;
         $('record-time').textContent=`Recording ${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')} / 3:00 · ${(bytes/1000).toFixed(0)} / 900 KB`;
