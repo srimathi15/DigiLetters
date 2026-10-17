@@ -55,19 +55,31 @@
             <a href="seal.html" class="btn btn-primary ml-auto hidden text-sm sm:inline-flex">Seal &amp; send</a>
           </div>
 
-          <div class="media-tools mt-2 flex flex-wrap items-center gap-2">
-            <button type="button" class="tool-btn" id="photo-gallery"><img src="assets/ui/icons/icon-photo.png" alt="">Photos</button>
-            <button type="button" class="tool-btn" id="voice-record"><img src="assets/ui/icons/icon-mic.png" alt="">Record voice</button>
-            <button type="button" class="tool-btn hidden" id="voice-stop"><img src="assets/ui/icons/icon-stop.png" alt="">Stop</button>
-            <input id="photo-input" type="file" accept="image/*" multiple hidden>
-            <details class="ml-auto text-xs text-tan self-center">
-              <summary class="cursor-pointer text-xs text-cream/70 hover:text-parch select-none">Media limits</summary>
-              <ul class="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-cream/75">
-                <li>Photos are compressed on your device before sending.</li>
-                <li>One voice note per letter, up to 3 minutes (900 KB limit).</li>
-                <li>Total media budget: 7 MB per letter.</li>
-              </ul>
-            </details>
+          <div class="relative mt-2 min-h-[38px]">
+            <div id="media-tools-row" class="media-tools flex flex-wrap items-center gap-2">
+              <button type="button" class="tool-btn" id="photo-gallery"><img src="assets/ui/icons/icon-photo.png" alt="">Photos</button>
+              <button type="button" class="tool-btn" id="voice-record"><img src="assets/ui/icons/icon-mic.png" alt="">Record voice</button>
+              <button type="button" class="tool-btn hidden" id="voice-stop"><img src="assets/ui/icons/icon-stop.png" alt="">Stop</button>
+              <input id="photo-input" type="file" accept="image/*" multiple hidden>
+              <details class="ml-auto text-xs text-tan self-center">
+                <summary class="cursor-pointer text-xs text-cream/70 hover:text-parch select-none">Media limits</summary>
+                <ul class="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-cream/75">
+                  <li>Photos are compressed on your device before sending.</li>
+                  <li>One voice note per letter, up to 3 minutes (900 KB limit).</li>
+                  <li>Total media budget: 7 MB per letter.</li>
+                </ul>
+              </details>
+            </div>
+
+            <!-- sticker opacity panel: shown over media tools when an ordinary sticker/washi is selected -->
+            <div id="sticker-opacity-panel" class="absolute inset-x-0 top-0 z-10 hidden items-center justify-between gap-3 rounded-xl border border-tan/30 bg-[rgba(30,19,11,0.92)] px-3 py-1.5 text-xs text-cream shadow-sm" aria-label="Sticker opacity">
+              <div class="flex items-center gap-2.5">
+                <label for="sticker-opacity-slider" class="text-xs uppercase tracking-wider text-tan/90 font-type select-none">Opacity</label>
+                <input type="range" id="sticker-opacity-slider" min="20" max="100" step="1" value="100" class="h-1.5 w-24 sm:w-32 accent-tan cursor-pointer" aria-label="Sticker opacity percentage">
+                <span id="sticker-opacity-val" class="font-type text-xs text-parch w-10 text-right tabular-nums select-none">100%</span>
+              </div>
+              <button type="button" id="sticker-opacity-reset" class="text-xs text-tan hover:text-parch underline-offset-4 hover:underline select-none">Reset</button>
+            </div>
           </div>
 
           <p id="record-time" class="mt-1.5 text-sm text-cream" role="status"></p>

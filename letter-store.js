@@ -106,6 +106,8 @@ export function isLetterId(id) {
 
 function cleanSticker(s) {
   if (!s || typeof s.file !== "string" || !STICKER_FILE.test(s.file)) return null;
+  const hasValidOp = typeof s.opacity === "number" && Number.isFinite(s.opacity) && s.opacity >= 0.20 && s.opacity <= 1.00;
+  const op = hasValidOp ? Math.round(s.opacity * 100) / 100 : 1;
   return {
     file: s.file,
     name: typeof s.name === "string" ? s.name.slice(0, 60) : "",
@@ -115,6 +117,7 @@ function cleanSticker(s) {
     height: num(s.height, 10, 600, 80),
     rotation: num(s.rotation, -360, 360, 0),
     zIndex: num(s.zIndex, 20, 1000, 20),
+    ...(op < 1 ? { opacity: op } : {}),
   };
 }
 

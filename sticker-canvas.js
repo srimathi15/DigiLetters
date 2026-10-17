@@ -181,8 +181,21 @@ function parseZIndex(wrap, fallback = 20) {
   return (Number.isFinite(z) && z >= 20) ? z : fallback;
 }
 
+function isValidOpacity(val) {
+  return typeof val === "number" && Number.isFinite(val) && val >= 0.20 && val <= 1.00;
+}
+
+function parseOpacity(wrap) {
+  if (!wrap || !wrap.dataset) return 1;
+  const raw = wrap.dataset.opacity;
+  if (typeof raw !== "string" || !raw.trim()) return 1;
+  const num = parseFloat(raw);
+  return isValidOpacity(num) ? Math.round(num * 100) / 100 : 1;
+}
+
 function stickerStateFromWrap(wrap) {
   const img = wrap.querySelector("img.dl-placed-sticker");
+  const opacity = parseOpacity(wrap);
   return {
     file: img?.dataset.stickerFile || img?.getAttribute("src") || "",
     name: img?.dataset.stickerName || "",
@@ -193,6 +206,7 @@ function stickerStateFromWrap(wrap) {
     height: parseFloat(wrap.style.height) || wrap.offsetHeight,
     rotation: parseRotation(wrap),
     zIndex: parseZIndex(wrap, 20),
+    ...(opacity < 1 ? { opacity } : {}),
   };
 }
 
@@ -227,6 +241,9 @@ function restoreStickers(canvas) {
   entries.forEach((entry, i) => {
     if (!entry?.file) return;
     const z = (Number.isFinite(entry.zIndex) && entry.zIndex >= 20) ? Math.round(entry.zIndex) : (20 + i);
+    const opacity = isValidOpacity(entry.opacity)
+      ? Math.round(entry.opacity * 100) / 100
+      : 1;
     createPlacedSticker(
       canvas,
       { file: entry.file, name: entry.name, category: entry.category },
@@ -237,19 +254,70 @@ function restoreStickers(canvas) {
         height: entry.height,
         rotation: entry.rotation || 0,
         zIndex: z,
+        opacity: opacity,
       },
       false
     );
   });
 }
 
+let currentSelectedSticker = null;
+let pendingOpacityWrap = null;
+
+function flushPendingOpacity(canvas) {
+  if (pendingOpacityWrap) {
+    pendingOpacityWrap = null;
+    saveStickers(canvas);
+  }
+}
+
+function setStickerOpacity(wrap, opacity) {
+  if (!wrap) return;
+  const clamped = isValidOpacity(opacity) ? Math.round(opacity * 100) / 100 : 1;
+  wrap.dataset.opacity = String(clamped);
+  const img = wrap.querySelector("img.dl-placed-sticker");
+  if (img) {
+    img.style.opacity = clamped < 1 ? String(clamped) : "";
+  }
+}
+
+function updateOpacityPanel(wrap) {
+  const panel = document.getElementById("sticker-opacity-panel");
+  const mediaRow = document.getElementById("media-tools-row");
+  if (!panel) return;
+  const isRecording = !document.getElementById("voice-stop")?.classList.contains("hidden");
+  // Ordinary stickers and washi only; exclude photos (dataset.photoId), active voice recording, and null/unselected
+  if (!wrap || wrap.dataset.photoId || isRecording) {
+    currentSelectedSticker = null;
+    panel.classList.add("hidden");
+    panel.classList.remove("flex");
+    mediaRow?.classList.remove("invisible", "pointer-events-none");
+    return;
+  }
+  currentSelectedSticker = wrap;
+  panel.classList.remove("hidden");
+  panel.classList.add("flex");
+  mediaRow?.classList.add("invisible", "pointer-events-none");
+  const opacity = parseOpacity(wrap);
+  const percent = Math.round(opacity * 100);
+  const slider = document.getElementById("sticker-opacity-slider");
+  const val = document.getElementById("sticker-opacity-val");
+  if (slider) slider.value = String(percent);
+  if (val) val.textContent = `${percent}%`;
+}
+
 function clearStickerSelection(canvas) {
+  flushPendingOpacity(canvas);
   canvas.querySelectorAll(".dl-sticker-wrap.dl-selected").forEach((el) => {
     el.classList.remove("dl-selected");
   });
+  updateOpacityPanel(null);
 }
 
 function selectSticker(canvas, wrap) {
+  if (wrap !== currentSelectedSticker) {
+    flushPendingOpacity(canvas);
+  }
   clearStickerSelection(canvas);
   wrap.classList.add("dl-selected");
   const voiceTag = document.getElementById("voice-preview");
@@ -265,6 +333,7 @@ function selectSticker(canvas, wrap) {
     wrap.style.zIndex = String(newZ);
     saveStickers(canvas);
   }
+  updateOpacityPanel(wrap);
 }
 
 function setPosition(wrap, x, y) {
@@ -446,6 +515,10 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   if (layout.rotation) {
     wrap.style.transform = `rotate(${layout.rotation}deg)`;
   }
+  const opacity = isValidOpacity(layout.opacity)
+    ? Math.round(layout.opacity * 100) / 100
+    : 1;
+  wrap.dataset.opacity = String(opacity);
 
   const img = document.createElement("img");
   img.src = sticker.file;
@@ -458,6 +531,9 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   img.style.width = "100%";
   img.style.height = "100%";
   img.style.pointerEvents = "none";
+  if (opacity < 1) {
+    img.style.opacity = String(opacity);
+  }
   wrap.appendChild(img);
   if (sticker.photoId) {
     img.classList.add('dl-photo-image');
@@ -504,8 +580,11 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   deleteBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
   deleteBtn.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (wrap === pendingOpacityWrap) pendingOpacityWrap = null;
+    const wasSelected = wrap === currentSelectedSticker || wrap.classList.contains("dl-selected");
     wrap.remove();
     saveStickers(canvas);
+    if (wasSelected) updateOpacityPanel(null);
   });
 
   if (sticker.photoId) {
@@ -594,6 +673,56 @@ document.addEventListener("DOMContentLoaded", () => {
   canvas.addEventListener("click", (e) => {
     if (e.target.closest(".dl-sticker-wrap")) return;
     clearStickerSelection(canvas);
+  });
+
+  const panel = document.getElementById("sticker-opacity-panel");
+  const slider = document.getElementById("sticker-opacity-slider");
+  const val = document.getElementById("sticker-opacity-val");
+  const resetBtn = document.getElementById("sticker-opacity-reset");
+
+  if (panel) {
+    ["pointerdown", "mousedown", "touchstart", "click"].forEach((evt) => {
+      panel.addEventListener(evt, (e) => e.stopPropagation());
+    });
+  }
+
+  if (slider) {
+    slider.addEventListener("input", (e) => {
+      if (!currentSelectedSticker) return;
+      const percent = parseInt(e.target.value, 10);
+      const opacity = Math.max(0.20, Math.min(1, percent / 100));
+      if (val) val.textContent = `${percent}%`;
+      setStickerOpacity(currentSelectedSticker, opacity);
+      pendingOpacityWrap = currentSelectedSticker;
+    });
+
+    slider.addEventListener("change", () => {
+      flushPendingOpacity(canvas);
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!currentSelectedSticker) return;
+      pendingOpacityWrap = null;
+      if (slider) slider.value = "100";
+      if (val) val.textContent = "100%";
+      setStickerOpacity(currentSelectedSticker, 1);
+      saveStickers(canvas);
+    });
+  }
+
+  const voiceTag = document.getElementById("voice-preview");
+  if (voiceTag) {
+    voiceTag.addEventListener("click", () => updateOpacityPanel(null));
+    voiceTag.addEventListener("pointerdown", () => updateOpacityPanel(null));
+  }
+
+  window.addEventListener("beforeunload", () => flushPendingOpacity(canvas));
+  window.addEventListener("pagehide", () => flushPendingOpacity(canvas));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushPendingOpacity(canvas);
   });
 
   restoreStickers(canvas);

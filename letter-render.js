@@ -115,6 +115,9 @@
       img.style.pointerEvents = "none";
       const rot = Number.isFinite(s.rotation) ? s.rotation : 0;
       if (rot) img.style.transform = `rotate(${rot}deg)`;
+      const hasValidOp = typeof s.opacity === "number" && Number.isFinite(s.opacity) && s.opacity >= 0.20 && s.opacity <= 1.00;
+      const opacity = hasValidOp ? Math.round(s.opacity * 100) / 100 : 1;
+      if (opacity < 1) img.style.opacity = String(opacity);
       container.appendChild(img);
     });
 
