@@ -148,6 +148,38 @@
   .letter-ink.font-dancing    { font-size: 22px; line-height: 1.5;  }
   .letter-ink.font-cedarville { font-size: 20px; line-height: 1.65; }
   .letter-ink.font-aurore     { font-size: 20px; line-height: 1.7;  }
+
+  /* Text alignment (whole letter) */
+  .letter-ink.text-align-left   { text-align: left; }
+  .letter-ink.text-align-center { text-align: center; }
+  .letter-ink.text-align-right  { text-align: right; }
+
+  /* Standard font size: explicit alias matching baseline values */
+  .letter-ink.font-caveat.text-size-standard     { font-size: 24px; line-height: 1.5;  }
+  .letter-ink.font-apple.text-size-standard      { font-size: 17px; line-height: 1.9;  }
+  .letter-ink.font-shadows.text-size-standard    { font-size: 22px; line-height: 1.55; }
+  .letter-ink.font-kalam.text-size-standard      { font-size: 19px; line-height: 1.6;  }
+  .letter-ink.font-dancing.text-size-standard    { font-size: 22px; line-height: 1.5;  }
+  .letter-ink.font-cedarville.text-size-standard { font-size: 20px; line-height: 1.65; }
+  .letter-ink.font-aurore.text-size-standard     { font-size: 20px; line-height: 1.7;  }
+
+  /* Small font size: ~80-82% scale, preserving each font's unitless line-height */
+  .letter-ink.font-caveat.text-size-small     { font-size: 20px; line-height: 1.5;  }
+  .letter-ink.font-apple.text-size-small      { font-size: 14px; line-height: 1.9;  }
+  .letter-ink.font-shadows.text-size-small    { font-size: 18px; line-height: 1.55; }
+  .letter-ink.font-kalam.text-size-small      { font-size: 16px; line-height: 1.6;  }
+  .letter-ink.font-dancing.text-size-small    { font-size: 18px; line-height: 1.5;  }
+  .letter-ink.font-cedarville.text-size-small { font-size: 17px; line-height: 1.65; }
+  .letter-ink.font-aurore.text-size-small     { font-size: 17px; line-height: 1.7;  }
+
+  /* Large font size: ~120% scale, preserving each font's unitless line-height */
+  .letter-ink.font-caveat.text-size-large     { font-size: 29px; line-height: 1.5;  }
+  .letter-ink.font-apple.text-size-large      { font-size: 21px; line-height: 1.9;  }
+  .letter-ink.font-shadows.text-size-large    { font-size: 26px; line-height: 1.55; }
+  .letter-ink.font-kalam.text-size-large      { font-size: 23px; line-height: 1.6;  }
+  .letter-ink.font-dancing.text-size-large    { font-size: 26px; line-height: 1.5;  }
+  .letter-ink.font-cedarville.text-size-large { font-size: 24px; line-height: 1.65; }
+  .letter-ink.font-aurore.text-size-large     { font-size: 24px; line-height: 1.7;  }
   /* font picker buttons, each written in its own font */
   .font-choice {
     @apply min-h-[44px] truncate rounded-xl border border-tan/50 bg-white/50 px-2 text-xl leading-tight text-ink transition hover:bg-cream aria-pressed:border-2 aria-pressed:border-oxblood aria-pressed:bg-cream;

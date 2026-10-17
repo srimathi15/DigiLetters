@@ -1,7 +1,11 @@
 rules_version = '2';
 
-// DigiLetters Firestore Security Rules (v2).
-// Manually published to Firebase project digiletters-ed886 on 14 Oct 2026.
+// DigiLetters Firestore Security Rules (v2 draft).
+//
+// STATUS: LOCAL DRAFT with optional whole-letter text formatting (textSize, textAlign).
+// Note: Base v2 rules were published to Firebase project digiletters-ed886 on 14 Oct 2026.
+// The whole-letter formatting fields below are local additions and NOT yet published
+// to the live database. Repository rules files do NOT prove the currently deployed live rules.
 //
 // Key protections:
 //   - Keeps all v1 letter protections and adds v2 letters with media chunks.
@@ -22,15 +26,17 @@ service cloud.firestore {
         && d.stickers is list && d.stickers.size() <= 30
         && d.envelope in ['kraft','ivory','sage']
         && d.seal in ['red-floral','quill','gold-wheat','green-moon']
+        && (!('textSize' in d.keys()) || d.textSize in ['small','standard','large'])
+        && (!('textAlign' in d.keys()) || d.textAlign in ['left','center','right'])
         && d.createdAt == request.time;
     }
     function validV1(d) {
-      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt'])
+      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','textSize','textAlign'])
         && d.keys().hasAll(['v','text','font','paper','stickers','envelope','seal','createdAt'])
         && d.v == 1 && baseOk(d) && (d.text.size() > 0 || d.stickers.size() > 0);
     }
     function validV2(d) {
-      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','voice','mediaDocs','mediaBytes'])
+      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','voice','mediaDocs','mediaBytes','textSize','textAlign'])
         && d.keys().hasAll(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','mediaDocs','mediaBytes'])
         && d.v == 2 && baseOk(d)
         && d.photos is list && d.photos.size() <= 60

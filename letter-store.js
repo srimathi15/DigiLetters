@@ -57,6 +57,8 @@ export const PAPERS = [
 ];
 export const ENVELOPES = ["kraft", "ivory", "sage"];
 export const SEALS = ["red-floral", "quill", "gold-wheat", "green-moon"];
+export const TEXT_SIZES = ["small", "standard", "large"];
+export const TEXT_ALIGNS = ["left", "center", "right"];
 const ALLOWED_VOICE_MIMES = ["audio/webm", "audio/mp4", "audio/ogg"];
 
 const DEFAULTS = {
@@ -168,6 +170,8 @@ export function cleanLetter(raw) {
     .map(cleanSticker)
     .filter(Boolean)
     .slice(0, MAX_STICKERS);
+  const textSize = pick(raw.textSize, TEXT_SIZES, null);
+  const textAlign = pick(raw.textAlign, TEXT_ALIGNS, null);
   const base = {
     text: typeof raw.text === "string" ? raw.text.slice(0, MAX_TEXT) : "",
     font: pick(raw.font, FONTS, DEFAULTS.font),
@@ -175,6 +179,8 @@ export function cleanLetter(raw) {
     stickers,
     envelope: pick(raw.envelope, ENVELOPES, DEFAULTS.envelope),
     seal: pick(raw.seal, SEALS, DEFAULTS.seal),
+    ...(textSize && textSize !== "standard" ? { textSize } : {}),
+    ...(textAlign && textAlign !== "left" ? { textAlign } : {}),
   };
   const isV2 = raw.v === 2 || raw.media || (Array.isArray(raw.photos) && raw.photos.length > 0) || raw.voice;
   if (isV2) {
@@ -291,6 +297,8 @@ export async function saveLetter(record, options = {}) {
           font: letter.font,
           paper: letter.paper,
           stickers: letter.stickers,
+          ...(letter.textSize ? { textSize: letter.textSize } : {}),
+          ...(letter.textAlign ? { textAlign: letter.textAlign } : {}),
           envelope: letter.envelope,
           seal: letter.seal,
           createdAt: serverTimestamp(),
@@ -369,6 +377,8 @@ export async function saveLetter(record, options = {}) {
     font: letter.font,
     paper: letter.paper,
     stickers: letter.stickers,
+    ...(letter.textSize ? { textSize: letter.textSize } : {}),
+    ...(letter.textAlign ? { textAlign: letter.textAlign } : {}),
     envelope: letter.envelope,
     seal: letter.seal,
     createdAt: serverTimestamp(),
@@ -494,5 +504,7 @@ window.DigiLetterStore = {
   MAX_MEDIA_BYTES,
   MAX_CHUNK_BYTES,
   MEDIA_SEND_BLOCKED,
+  TEXT_SIZES,
+  TEXT_ALIGNS,
 };
 document.dispatchEvent(new CustomEvent("letter-store-ready"));

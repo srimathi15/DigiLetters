@@ -527,6 +527,8 @@ function currentFingerprint() {
   const l = DigiLetter.readLetter();
   return JSON.stringify({
     text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
+    ...(l.textSize && l.textSize !== "standard" ? { textSize: l.textSize } : {}),
+    ...(l.textAlign && l.textAlign !== "left" ? { textAlign: l.textAlign } : {}),
     envelope: currentEnvelope, seal: currentSeal,
     ...(localStorage.getItem("mediaRevision") ? { mediaRevision: localStorage.getItem("mediaRevision") } : {}),
   });

@@ -333,6 +333,30 @@ await t('expiry', '29-day-old v1 letter is readable', true, () => getDoc(doc(db,
 await t('expiry', 'v2 letter older than 30 days cannot be read', false, () => getDoc(doc(db, 'letters', oldV2Id)));
 await t('expiry', 'media chunk of letter older than 30 days cannot be read', false, () => getDoc(doc(db, 'letters', oldV2Id, 'media', '0')));
 
+// ==========================================
+// 9. ALLOWED & DENIED: Text Size & Alignment Validation
+// ==========================================
+// Valid optional settings in v1
+await t('formatting', 'v1 with valid textSize and textAlign', true, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 'large', textAlign: 'center' })));
+await t('formatting', 'v1 with textSize small only', true, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 'small' })));
+await t('formatting', 'v1 with textAlign right only', true, () => setDoc(doc(db, 'letters', ID()), v1({ textAlign: 'right' })));
+await t('formatting', 'v1 with standard and left explicitly', true, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 'standard', textAlign: 'left' })));
+
+// Valid optional settings in v2
+await t('formatting', 'v2 with valid textSize and textAlign', true, () => batchLetter(ID(), v2({ textSize: 'small', textAlign: 'center', mediaDocs: 0 }), []));
+
+// Denied invalid textSize
+await t('formatting', 'v1 with invalid textSize "huge" denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 'huge' })));
+await t('formatting', 'v1 with numeric textSize 14 denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 14 })));
+await t('formatting', 'v1 with boolean textSize true denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: true })));
+await t('formatting', 'v1 with null textSize denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: null })));
+
+// Denied invalid textAlign
+await t('formatting', 'v1 with invalid textAlign "justify" denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textAlign: 'justify' })));
+await t('formatting', 'v1 with numeric textAlign 0 denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textAlign: 0 })));
+await t('formatting', 'v1 with boolean textAlign false denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textAlign: false })));
+await t('formatting', 'v1 with null textAlign denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textAlign: null })));
+
 await env.cleanup();
 
 console.log(res.map((r) => r.join(' | ')).join('\n'));

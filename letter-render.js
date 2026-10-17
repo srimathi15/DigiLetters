@@ -20,6 +20,10 @@
     "font-dancing", "font-cedarville", "font-aurore",
   ];
   const DEFAULT_FONT = "font-caveat";
+  const TEXT_SIZES = ["small", "standard", "large"];
+  const DEFAULT_SIZE = "standard";
+  const TEXT_ALIGNS = ["left", "center", "right"];
+  const DEFAULT_ALIGN = "left";
 
   function readLetter() {
     let stickers = [];
@@ -29,11 +33,15 @@
       stickers = [];
     }
     const font = localStorage.getItem("selectedFont");
+    const rawSize = localStorage.getItem("selectedTextSize");
+    const rawAlign = localStorage.getItem("selectedTextAlign");
     return {
       text: localStorage.getItem("letterDraft") || "",
       font: LETTER_FONTS.includes(font) ? font : DEFAULT_FONT,
       paper: localStorage.getItem("selectedTemplate") || DEFAULT_PAPER,
       stickers: Array.isArray(stickers) ? stickers : [],
+      textSize: TEXT_SIZES.includes(rawSize) ? rawSize : DEFAULT_SIZE,
+      textAlign: TEXT_ALIGNS.includes(rawAlign) ? rawAlign : DEFAULT_ALIGN,
     };
   }
 
@@ -82,8 +90,16 @@
     container.style.backgroundPosition = "center";
 
     // Same classes as the write page textarea, so line breaks match.
+    const fontClass = LETTER_FONTS.includes(letter.font) ? letter.font : DEFAULT_FONT;
+    const sizeClass = (letter.textSize && letter.textSize !== "standard" && TEXT_SIZES.includes(letter.textSize))
+      ? `text-size-${letter.textSize}`
+      : "";
+    const alignClass = (letter.textAlign && letter.textAlign !== "left" && TEXT_ALIGNS.includes(letter.textAlign))
+      ? `text-align-${letter.textAlign}`
+      : "";
+
     const text = document.createElement("div");
-    text.className = `letter-ink ${letter.font}`;
+    text.className = `letter-ink ${fontClass} ${sizeClass} ${alignClass}`.trim().replace(/\s+/g, " ");
     text.style.position = "absolute";
     text.style.inset = "0";
     text.style.boxSizing = "border-box";

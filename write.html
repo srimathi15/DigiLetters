@@ -92,17 +92,69 @@
           </div>
         </div>
 
-        <!-- font tray: each button is shown in its own handwriting -->
-        <div id="font-tray" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-parch/95 p-3">
-          <p class="mb-2 text-xs uppercase tracking-[0.14em] text-walnut">Choose your handwriting</p>
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <button type="button" class="font-choice font-caveat" data-font="font-caveat">Caveat</button>
-            <button type="button" class="font-choice font-apple" data-font="font-apple">Apple</button>
-            <button type="button" class="font-choice font-shadows" data-font="font-shadows">Shadows</button>
-            <button type="button" class="font-choice font-kalam" data-font="font-kalam">Kalam</button>
-            <button type="button" class="font-choice font-dancing" data-font="font-dancing">Dancing</button>
-            <button type="button" class="font-choice font-cedarville" data-font="font-cedarville">Cedarville</button>
-            <button type="button" class="font-choice font-aurore" data-font="font-aurore">Aurore</button>
+        <!-- font tray: each button is shown in its own handwriting, plus text size and alignment -->
+        <div id="font-tray" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-parch/95 p-3 shadow-lg" role="region" aria-label="Handwriting and formatting">
+          <!-- section toggle: Font vs Layout -->
+          <div class="mb-2.5 flex items-center justify-between border-b border-tan/30 pb-2">
+            <div class="flex rounded-xl border border-tan/40 bg-white/40 p-0.5 shadow-inner" role="tablist" aria-label="Tray sections">
+              <button type="button" id="tray-tab-font" role="tab" aria-selected="true" aria-controls="tray-section-font" class="rounded-lg px-3 py-1 font-type text-xs text-ink transition hover:bg-cream/70 aria-selected:bg-cream aria-selected:font-bold aria-selected:text-oxblood aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-oxblood outline-none">Font</button>
+              <button type="button" id="tray-tab-layout" role="tab" aria-selected="false" aria-controls="tray-section-layout" class="rounded-lg px-3 py-1 font-type text-xs text-ink transition hover:bg-cream/70 aria-selected:bg-cream aria-selected:font-bold aria-selected:text-oxblood aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-oxblood outline-none">Layout</button>
+            </div>
+            <p id="tray-section-label" class="text-[11px] uppercase tracking-[0.12em] text-walnut font-type">Choose handwriting</p>
+          </div>
+
+          <!-- Section 1: Font Choices -->
+          <div id="tray-section-font" role="tabpanel" aria-labelledby="tray-tab-font">
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <button type="button" class="font-choice font-caveat" data-font="font-caveat">Caveat</button>
+              <button type="button" class="font-choice font-apple" data-font="font-apple">Apple</button>
+              <button type="button" class="font-choice font-shadows" data-font="font-shadows">Shadows</button>
+              <button type="button" class="font-choice font-kalam" data-font="font-kalam">Kalam</button>
+              <button type="button" class="font-choice font-dancing" data-font="font-dancing">Dancing</button>
+              <button type="button" class="font-choice font-cedarville" data-font="font-cedarville">Cedarville</button>
+              <button type="button" class="font-choice font-aurore" data-font="font-aurore">Aurore</button>
+            </div>
+          </div>
+
+          <!-- Section 2: Layout Formatting -->
+          <div id="tray-section-layout" role="tabpanel" aria-labelledby="tray-tab-layout" class="hidden space-y-2.5">
+            <!-- Text Size native radio segmented control -->
+            <fieldset class="border-0 p-0 m-0">
+              <legend class="mb-1 text-[11px] uppercase tracking-[0.14em] text-walnut font-type">Text Size</legend>
+              <div class="flex rounded-xl border border-tan/50 bg-white/40 p-0.5 shadow-inner">
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="text-size" value="small" class="peer sr-only">
+                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Small</span>
+                </label>
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="text-size" value="standard" checked class="peer sr-only">
+                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Standard</span>
+                </label>
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="text-size" value="large" class="peer sr-only">
+                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Large</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Text Alignment native radio segmented control -->
+            <fieldset class="border-0 p-0 m-0">
+              <legend class="mb-1 text-[11px] uppercase tracking-[0.14em] text-walnut font-type">Alignment</legend>
+              <div class="flex rounded-xl border border-tan/50 bg-white/40 p-0.5 shadow-inner">
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="text-align" value="left" checked class="peer sr-only">
+                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Left</span>
+                </label>
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="text-align" value="center" class="peer sr-only">
+                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Center</span>
+                </label>
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="text-align" value="right" class="peer sr-only">
+                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Right</span>
+                </label>
+              </div>
+            </fieldset>
           </div>
         </div>
 

@@ -486,6 +486,8 @@ function hasUnsentDraft() {
   const seal = localStorage.getItem("sealDesign");
   const fingerprint = JSON.stringify({
     text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
+    ...(l.textSize && l.textSize !== "standard" ? { textSize: l.textSize } : {}),
+    ...(l.textAlign && l.textAlign !== "left" ? { textAlign: l.textAlign } : {}),
     envelope: S.ENVELOPES[env] ? env : S.DEFAULT_ENVELOPE,
     seal: S.SEALS[seal] ? seal : S.DEFAULT_SEAL,
     ...(hasMedia ? { mediaRevision: localStorage.getItem("mediaRevision") } : {}),
