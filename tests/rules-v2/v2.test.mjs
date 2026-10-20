@@ -357,6 +357,19 @@ await t('formatting', 'v1 with numeric textAlign 0 denied', false, () => setDoc(
 await t('formatting', 'v1 with boolean textAlign false denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textAlign: false })));
 await t('formatting', 'v1 with null textAlign denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textAlign: null })));
 
+// ==========================================
+// 10. ALLOWED & DENIED: Layout Validation (Shared-Scroll)
+// ==========================================
+// Valid layout in v1 and v2
+await t('layout', 'v1 with valid layout "shared-scroll"', true, () => setDoc(doc(db, 'letters', ID()), v1({ layout: 'shared-scroll' })));
+await t('layout', 'v2 with valid layout "shared-scroll"', true, () => batchLetter(ID(), v2({ layout: 'shared-scroll', mediaDocs: 0 }), []));
+
+// Denied invalid layout
+await t('layout', 'v1 with invalid layout "multi-page" denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ layout: 'multi-page' })));
+await t('layout', 'v1 with numeric layout 1 denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ layout: 1 })));
+await t('layout', 'v1 with boolean layout true denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ layout: true })));
+await t('layout', 'v1 with null layout denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ layout: null })));
+
 await env.cleanup();
 
 console.log(res.map((r) => r.join(' | ')).join('\n'));

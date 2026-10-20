@@ -1,9 +1,54 @@
 const editor = document.getElementById('letter-editor');
 
 // Any change to the letter breaks the seal: it has to be sealed again.
+// Changes to an existing draft also adopt shared-scroll layout.
 function markEdited() {
   localStorage.removeItem('letterSealed');
+  if (localStorage.getItem('letterLayout') !== 'shared-scroll') {
+    localStorage.setItem('letterLayout', 'shared-scroll');
+  }
 }
+window.markEdited = markEdited;
+
+/* ---------- draft layout migration and recoverable snapshot ---------- */
+(function checkDraftSnapshot() {
+  const SNAPSHOT_KEY = "letterDraftSnapshot_preSharedScroll";
+  const draft = localStorage.getItem("letterDraft");
+  const stickers = localStorage.getItem("letterStickers");
+  let hasStickers = false;
+  if (stickers && stickers !== "[]") {
+    try {
+      const parsed = JSON.parse(stickers);
+      hasStickers = Array.isArray(parsed) && parsed.length > 0;
+    } catch {}
+  }
+  const hasMedia = Boolean(localStorage.getItem("mediaRevision"));
+  const isNonEmptyDraft = Boolean((draft && draft.trim()) || hasStickers || hasMedia);
+
+  if (!localStorage.getItem(SNAPSHOT_KEY)) {
+    const template = localStorage.getItem("selectedTemplate");
+    const font = localStorage.getItem("selectedFont");
+    const size = localStorage.getItem("selectedTextSize");
+    const align = localStorage.getItem("selectedTextAlign");
+    if (isNonEmptyDraft) {
+      const snap = {
+        timestamp: new Date().toISOString(),
+        letterDraft: draft || "",
+        letterStickers: stickers || "[]",
+        selectedTemplate: template || "",
+        selectedFont: font || "",
+        selectedTextSize: size || "",
+        selectedTextAlign: align || "",
+      };
+      localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
+    }
+  }
+  // Brand-new or empty drafts may adopt shared-scroll layout immediately.
+  // Existing non-empty drafts keep their layout until an actual edit occurs.
+  if (!isNonEmptyDraft && !localStorage.getItem("letterLayout")) {
+    localStorage.setItem("letterLayout", "shared-scroll");
+  }
+})();
 
 /* ---------- handwriting (font), size, and alignment ---------- */
 
@@ -30,6 +75,7 @@ function applyFont(fontClass) {
   fontButtons.forEach(button => {
     button.setAttribute('aria-pressed', button.dataset.font === fontClass ? 'true' : 'false');
   });
+  window.DigiCanvas?.updateDocHeight?.();
 }
 
 function applyTextSize(size) {
@@ -43,6 +89,7 @@ function applyTextSize(size) {
   sizeRadios.forEach(radio => {
     radio.checked = radio.value === size;
   });
+  window.DigiCanvas?.updateDocHeight?.();
 }
 
 function applyTextAlign(align) {
@@ -56,6 +103,7 @@ function applyTextAlign(align) {
   alignRadios.forEach(radio => {
     radio.checked = radio.value === align;
   });
+  window.DigiCanvas?.updateDocHeight?.();
 }
 
 fontButtons.forEach(button => {
@@ -95,6 +143,12 @@ if (editor) {
   applyTextAlign(localStorage.getItem('selectedTextAlign') || DEFAULT_ALIGN);
 }
 
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    window.DigiCanvas?.updateDocHeight?.();
+  });
+}
+
 /* ---------- paper (template) ---------- */
 
 const templateCards = document.querySelectorAll('[data-template]');
@@ -115,9 +169,23 @@ templateCards.forEach(card => {
   card.setAttribute('aria-pressed', isChosen ? 'true' : 'false');
 });
 
+function applyTemplate(paperUrl) {
+  const template = paperUrl || savedTemplate || 'assets/templates/Paper-plain.jpg';
+  const surface = document.getElementById('letter-surface');
+  if (surface) {
+    surface.style.backgroundImage = `url('${template}')`;
+    surface.style.backgroundRepeat = 'repeat-y';
+    surface.style.backgroundSize = '500px auto';
+    surface.style.backgroundPosition = 'top center';
+  }
+  if (editor) {
+    editor.style.backgroundImage = 'none';
+    editor.style.backgroundColor = 'transparent';
+  }
+}
+
 if (editor) {
-  editor.style.backgroundImage = `url('${savedTemplate || 'assets/templates/Paper-plain.jpg'}')`;
-  editor.style.backgroundSize = 'cover';
+  applyTemplate(savedTemplate);
 }
 
 /* ---------- inspiration ---------- */
@@ -269,6 +337,7 @@ if (editor) {
   editor.addEventListener('input', () => {
     localStorage.setItem('letterDraft', editor.value);
     markEdited();
+    window.DigiCanvas?.updateDocHeight?.();
     clearTimeout(typingTimer);
     typingTimer = setTimeout(showSaved, 600);
   });
@@ -277,6 +346,7 @@ if (editor) {
   if (savedDraft) {
     editor.value = savedDraft;
   }
+  window.DigiCanvas?.updateDocHeight?.();
 }
 
 /* ---------- arriving from "Unseal and edit" ---------- */

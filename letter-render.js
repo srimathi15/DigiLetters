@@ -25,6 +25,16 @@
   const TEXT_ALIGNS = ["left", "center", "right"];
   const DEFAULT_ALIGN = "left";
 
+  function calculateRotatedBottom(x, y, w, h, rot) {
+    if (!rot) return y + h;
+    const rad = (rot * Math.PI) / 180;
+    const cos = Math.abs(Math.cos(rad));
+    const sin = Math.abs(Math.sin(rad));
+    const cy = y + h / 2;
+    const halfH = (w * sin + h * cos) / 2;
+    return cy + halfH;
+  }
+
   function readLetter() {
     let stickers = [];
     try {
@@ -35,6 +45,7 @@
     const font = localStorage.getItem("selectedFont");
     const rawSize = localStorage.getItem("selectedTextSize");
     const rawAlign = localStorage.getItem("selectedTextAlign");
+    const rawLayout = localStorage.getItem("letterLayout");
     return {
       text: localStorage.getItem("letterDraft") || "",
       font: LETTER_FONTS.includes(font) ? font : DEFAULT_FONT,
@@ -42,6 +53,7 @@
       stickers: Array.isArray(stickers) ? stickers : [],
       textSize: TEXT_SIZES.includes(rawSize) ? rawSize : DEFAULT_SIZE,
       textAlign: TEXT_ALIGNS.includes(rawAlign) ? rawAlign : DEFAULT_ALIGN,
+      ...(rawLayout === "shared-scroll" ? { layout: "shared-scroll" } : {}),
     };
   }
 
@@ -84,10 +96,34 @@
     if (!container.style.position) container.style.position = "relative";
     container.style.width = `${LETTER_W}px`;
     container.style.height = `${LETTER_H}px`;
-    container.style.overflow = "hidden";
-    container.style.backgroundImage = `url('${letter.paper}')`;
-    container.style.backgroundSize = "cover";
-    container.style.backgroundPosition = "center";
+
+    const isSharedScroll = Boolean(letter && letter.layout === "shared-scroll" && !options.foldPreview);
+    let parentEl = container;
+
+    if (isSharedScroll) {
+      container.classList.add("dl-scroll-paper");
+      container.style.overflowY = "auto";
+      container.style.overflowX = "hidden";
+      container.style.backgroundImage = "none";
+
+      const surface = document.createElement("div");
+      surface.className = "dl-letter-surface";
+      surface.style.position = "relative";
+      surface.style.width = `${LETTER_W}px`;
+      surface.style.minHeight = `${LETTER_H}px`;
+      surface.style.backgroundImage = `url('${letter.paper}')`;
+      surface.style.backgroundRepeat = "repeat-y";
+      surface.style.backgroundSize = "500px auto";
+      surface.style.backgroundPosition = "top center";
+      container.appendChild(surface);
+      parentEl = surface;
+    } else {
+      container.classList.remove("dl-scroll-paper");
+      container.style.overflow = "hidden";
+      container.style.backgroundImage = `url('${letter.paper}')`;
+      container.style.backgroundSize = "cover";
+      container.style.backgroundPosition = "center";
+    }
 
     // Same classes as the write page textarea, so line breaks match.
     const fontClass = LETTER_FONTS.includes(letter.font) ? letter.font : DEFAULT_FONT;
@@ -100,15 +136,26 @@
 
     const text = document.createElement("div");
     text.className = `letter-ink ${fontClass} ${sizeClass} ${alignClass}`.trim().replace(/\s+/g, " ");
-    text.style.position = "absolute";
-    text.style.inset = "0";
-    text.style.boxSizing = "border-box";
-    text.style.whiteSpace = "pre-wrap";
-    text.style.overflowWrap = "break-word";
-    text.style.overflow = "hidden";
-    text.style.zIndex = "10";
+    if (isSharedScroll) {
+      text.style.position = "relative";
+      text.style.width = "100%";
+      text.style.minHeight = "520px";
+      text.style.boxSizing = "border-box";
+      text.style.whiteSpace = "pre-wrap";
+      text.style.overflowWrap = "break-word";
+      text.style.background = "transparent";
+      text.style.zIndex = "10";
+    } else {
+      text.style.position = "absolute";
+      text.style.inset = "0";
+      text.style.boxSizing = "border-box";
+      text.style.whiteSpace = "pre-wrap";
+      text.style.overflowWrap = "break-word";
+      text.style.overflow = "hidden";
+      text.style.zIndex = "10";
+    }
     text.textContent = letter.text;
-    container.appendChild(text);
+    parentEl.appendChild(text);
 
     letter.stickers.forEach((s, i) => {
       if (!s || !s.file) return;
@@ -134,7 +181,7 @@
       const hasValidOp = typeof s.opacity === "number" && Number.isFinite(s.opacity) && s.opacity >= 0.20 && s.opacity <= 1.00;
       const opacity = hasValidOp ? Math.round(s.opacity * 100) / 100 : 1;
       if (opacity < 1) img.style.opacity = String(opacity);
-      container.appendChild(img);
+      parentEl.appendChild(img);
     });
 
     if (media && Array.isArray(media.photos)) {
@@ -184,7 +231,7 @@
         frame.style.pointerEvents = "none";
         wrap.appendChild(frame);
 
-        container.appendChild(wrap);
+        parentEl.appendChild(wrap);
       });
     }
 
@@ -302,7 +349,54 @@
         wrap.style.pointerEvents = "none";
       }
 
-      container.appendChild(wrap);
+      parentEl.appendChild(wrap);
+    }
+
+    if (isSharedScroll) {
+      let maxDecoBottom = 0;
+      letter.stickers.forEach((s) => {
+        if (!s || !s.file) return;
+        const x = Number.isFinite(s.x) ? s.x : 0;
+        const y = Number.isFinite(s.y) ? s.y : 0;
+        const w = Number.isFinite(s.width) ? s.width : (s.w || 90);
+        const h = Number.isFinite(s.height) ? s.height : (s.h || w);
+        const rot = Number.isFinite(s.rotation) ? s.rotation : 0;
+        const bottom = calculateRotatedBottom(x, y, w, h, rot) + 50;
+        if (bottom > maxDecoBottom) maxDecoBottom = bottom;
+      });
+
+      if (media && Array.isArray(media.photos)) {
+        media.photos.forEach((p) => {
+          if (!p || (!p.file && !p.url)) return;
+          const w = (Number.isFinite(p.width) && p.width > 0) ? p.width : 160;
+          const h = (Number.isFinite(p.height) && p.height > 0) ? p.height : Math.round(w * 845 / 648);
+          const x = Number.isFinite(p.x) ? p.x : 80;
+          const y = Number.isFinite(p.y) ? p.y : 90;
+          const rot = Number.isFinite(p.rotation) ? p.rotation : 0;
+          const bottom = calculateRotatedBottom(x, y, w, h, rot) + 50;
+          if (bottom > maxDecoBottom) maxDecoBottom = bottom;
+        });
+      }
+
+      if (media && media.voice) {
+        const v = media.voice;
+        const w = (Number.isFinite(v.width) && v.width >= 150) ? Math.round(v.width) : 220;
+        const h = (Number.isFinite(v.height) && v.height > 0) ? Math.round(v.height) : Math.round(w * (210 / 470));
+        const x = Number.isFinite(v.x) ? Math.round(v.x) : (LETTER_W - w - 24);
+        const y = Number.isFinite(v.y) ? Math.round(v.y) : 30;
+        const rot = Number.isFinite(v.rotation) ? v.rotation : 0;
+        const bottom = calculateRotatedBottom(x, y, w, h, rot) + 50;
+        if (bottom > maxDecoBottom) maxDecoBottom = bottom;
+      }
+
+      // Do NOT measure the text here: the reading page is still hidden (display:none)
+      // when this runs, so scrollHeight is 0, and web fonts may not have loaded yet.
+      // The text is in normal flow, so the surface grows with it by itself; we only
+      // set the minimum needed to hold the stickers/photos/voice tag, plus the same
+      // 40px of breathing room under the text that the desk uses.
+      parentEl.style.boxSizing = "border-box";
+      parentEl.style.paddingBottom = "40px";
+      parentEl.style.minHeight = `${Math.max(LETTER_H, maxDecoBottom)}px`;
     }
 
     return container;
@@ -316,6 +410,7 @@
     readLetter,
     isEmpty,
     renderLetter,
+    calculateRotatedBottom,
     formatVoiceSeconds,
     resolveVoiceTotal,
     formatVoiceTime,

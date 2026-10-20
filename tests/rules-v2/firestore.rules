@@ -28,15 +28,16 @@ service cloud.firestore {
         && d.seal in ['red-floral','quill','gold-wheat','green-moon']
         && (!('textSize' in d.keys()) || d.textSize in ['small','standard','large'])
         && (!('textAlign' in d.keys()) || d.textAlign in ['left','center','right'])
+        && (!('layout' in d.keys()) || d.layout in ['shared-scroll'])
         && d.createdAt == request.time;
     }
     function validV1(d) {
-      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','textSize','textAlign'])
+      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','textSize','textAlign','layout'])
         && d.keys().hasAll(['v','text','font','paper','stickers','envelope','seal','createdAt'])
         && d.v == 1 && baseOk(d) && (d.text.size() > 0 || d.stickers.size() > 0);
     }
     function validV2(d) {
-      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','voice','mediaDocs','mediaBytes','textSize','textAlign'])
+      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','voice','mediaDocs','mediaBytes','textSize','textAlign','layout'])
         && d.keys().hasAll(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','mediaDocs','mediaBytes'])
         && d.v == 2 && baseOk(d)
         && d.photos is list && d.photos.size() <= 60

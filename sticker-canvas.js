@@ -21,6 +21,11 @@ const STICKERS_KEY = "letterStickers";
 const LETTER_W = 500;
 const LETTER_H = 600;
 
+// Maximum decoration Y coordinate allowed for shared-scroll layout.
+// Keep in sync with MAX_DECORATION_Y_SHARED_SCROLL in letter-store.js.
+const MAX_DECORATION_Y_SHARED_SCROLL = (typeof window !== "undefined" && window.DigiLetterStore?.MAX_DECORATION_Y_SHARED_SCROLL) || 10000;
+const MAX_DECORATION_Y_LEGACY = 900;
+
 function injectStyles() {
   if (document.getElementById(CANVAS_STYLE_ID)) return;
   const style = document.createElement("style");
@@ -151,18 +156,45 @@ function fitCanvas(canvas) {
   canvas.style.setProperty("--inv", String(1 / scale));
 }
 
-/* screen point -> letter point */
+/* screen point -> letter point (incorporating document scroll offset) */
 function toLetterPoint(canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   const scale = getScale(canvas);
-  return { x: (clientX - rect.left) / scale, y: (clientY - rect.top) / scale };
+  return {
+    x: (clientX - rect.left) / scale,
+    y: (clientY - rect.top) / scale + (canvas.scrollTop || 0),
+  };
+}
+
+function getDocHeight(canvas) {
+  const target = canvas || document.getElementById("letter-canvas");
+  const surface = target ? (target.querySelector("#letter-surface") || target) : null;
+  const editor = document.getElementById("letter-editor");
+  let h = 0;
+  if (surface) {
+    h = Math.max(h, parseFloat(surface.style.minHeight) || surface.offsetHeight || 0);
+  }
+  if (editor) {
+    h = Math.max(h, (editor.scrollHeight || 0) + 40);
+  }
+  if (h && h > LETTER_H) return h;
+  return LETTER_H;
 }
 
 /* keep at least a quarter of the sticker on the paper */
-function clampPosition(x, y, w, h) {
+function clampPosition(x, y, w, h, canvas, options = {}) {
+  const width = Number.isFinite(w) ? w : 90;
+  const height = Number.isFinite(h) ? h : 90;
+  const docH = getDocHeight(canvas);
+  const maxDecoY = (typeof window !== "undefined" && window.DigiLetterStore?.MAX_DECORATION_Y_SHARED_SCROLL) || MAX_DECORATION_Y_SHARED_SCROLL;
+  const isShared = typeof localStorage !== "undefined"
+    ? (localStorage.getItem("letterLayout") === "shared-scroll" || !!(canvas || document.getElementById("letter-canvas"))?.querySelector("#letter-surface"))
+    : true;
+  const capY = isShared ? maxDecoY : MAX_DECORATION_Y_LEGACY;
+  const maxY = options.isRestore ? capY : (isShared ? Math.min(docH - height * 0.25, maxDecoY) : Math.min(docH - height * 0.25, capY));
   return {
-    x: Math.min(Math.max(x, -w * 0.75), LETTER_W - w * 0.25),
-    y: Math.min(Math.max(y, -h * 0.75), LETTER_H - h * 0.25),
+    x: Math.min(Math.max(x, -width * 0.75), LETTER_W - width * 0.25),
+    y: Math.min(Math.max(y, -height * 0.75), maxY),
   };
 }
 
@@ -211,6 +243,7 @@ function stickerStateFromWrap(wrap) {
 }
 
 function saveStickers(canvas) {
+  window.markEdited?.();
   const stickers = [...canvas.querySelectorAll(".dl-sticker-wrap:not([data-photo-id])")].map(stickerStateFromWrap);
   const photos = [...canvas.querySelectorAll(".dl-sticker-wrap[data-photo-id]")];
   if (window.DigiMedia && (photos.length || canvas.dataset.photosRestored === "true")) {
@@ -238,20 +271,29 @@ function restoreStickers(canvas) {
   }
   if (!Array.isArray(entries)) return;
 
+  let anyClamped = false;
   entries.forEach((entry, i) => {
     if (!entry?.file) return;
     const z = (Number.isFinite(entry.zIndex) && entry.zIndex >= 20) ? Math.round(entry.zIndex) : (20 + i);
     const opacity = isValidOpacity(entry.opacity)
       ? Math.round(entry.opacity * 100) / 100
       : 1;
+    const w = entry.width || 80;
+    const h = entry.height || 80;
+    const pos = clampPosition(entry.x, entry.y, w, h, canvas, { isRestore: true });
+    if (pos.x !== entry.x || pos.y !== entry.y) {
+      entry.x = pos.x;
+      entry.y = pos.y;
+      anyClamped = true;
+    }
     createPlacedSticker(
       canvas,
       { file: entry.file, name: entry.name, category: entry.category },
       {
-        x: entry.x,
-        y: entry.y,
-        width: entry.width,
-        height: entry.height,
+        x: pos.x,
+        y: pos.y,
+        width: w,
+        height: h,
         rotation: entry.rotation || 0,
         zIndex: z,
         opacity: opacity,
@@ -259,6 +301,9 @@ function restoreStickers(canvas) {
       false
     );
   });
+  if (anyClamped) {
+    localStorage.setItem(STICKERS_KEY, JSON.stringify(entries));
+  }
 }
 
 let currentSelectedSticker = null;
@@ -306,10 +351,125 @@ function updateOpacityPanel(wrap) {
   if (val) val.textContent = `${percent}%`;
 }
 
+function resetHandlePositions(wrap) {
+  if (!wrap) return;
+  const rotHandle = wrap.querySelector(".dl-rotate-handle");
+  const rotStem = wrap.querySelector(".dl-rotate-stem");
+  const delBtn = wrap.querySelector(".dl-delete-btn");
+  const resHandle = wrap.querySelector(".dl-resize-handle");
+
+  if (rotHandle) {
+    rotHandle.style.top = "";
+    rotHandle.style.transform = "";
+    delete rotHandle.dataset.pos;
+  }
+  if (rotStem) {
+    rotStem.style.top = "";
+    rotStem.style.height = "";
+    rotStem.style.transform = "";
+  }
+  if (delBtn) {
+    delBtn.style.top = "";
+    delBtn.style.left = "";
+    delBtn.style.right = "";
+    delBtn.style.transform = "";
+  }
+  if (resHandle) {
+    resHandle.style.top = "";
+    resHandle.style.left = "";
+    resHandle.style.right = "";
+    resHandle.style.bottom = "";
+    resHandle.style.transform = "";
+  }
+}
+
+function updateHandlePositions(wrap, canvas) {
+  if (!wrap || !wrap.classList.contains("dl-selected")) return;
+  const c = canvas || document.getElementById("letter-canvas");
+  if (!c) return;
+
+  resetHandlePositions(wrap);
+
+  const rotHandle = wrap.querySelector(".dl-rotate-handle");
+  const rotStem = wrap.querySelector(".dl-rotate-stem");
+  const delBtn = wrap.querySelector(".dl-delete-btn");
+  const resHandle = wrap.querySelector(".dl-resize-handle");
+
+  const cRect = c.getBoundingClientRect();
+  const scale = getScale(c);
+  const minX = cRect.left + 12;
+  const maxX = cRect.right - 12;
+  const minY = cRect.top + 12;
+  const maxY = cRect.bottom - 12;
+
+  // 1. Delete button: default is top-left corner
+  if (delBtn) {
+    let r = delBtn.getBoundingClientRect();
+    const fitsDefault = (r.left >= minX && r.right <= maxX && r.top >= minY && r.bottom <= maxY);
+    if (!fitsDefault) {
+      if (r.left < minX) {
+        delBtn.style.left = "auto";
+        delBtn.style.right = "calc(4px * var(--inv, 1))";
+        delBtn.style.top = "calc(4px * var(--inv, 1))";
+        delBtn.style.transform = "none";
+      } else {
+        delBtn.style.left = "calc(4px * var(--inv, 1))";
+        delBtn.style.right = "auto";
+        delBtn.style.top = "calc(4px * var(--inv, 1))";
+        delBtn.style.transform = "none";
+      }
+      r = delBtn.getBoundingClientRect();
+      if (r.right > maxX) {
+        const shift = (r.right - maxX) / scale;
+        delBtn.style.transform = `translateX(${-shift}px)`;
+      } else if (r.left < minX) {
+        const shift = (minX - r.left) / scale;
+        delBtn.style.transform = `translateX(${shift}px)`;
+      }
+    }
+  }
+
+  // 2. Rotate handle & stem: default is 46px above top
+  if (rotHandle && rotStem) {
+    let r = rotHandle.getBoundingClientRect();
+    if (r.top < minY) {
+      // Flip below sticker
+      rotHandle.dataset.pos = "bottom";
+      rotHandle.style.top = "calc(100% + 46px * var(--inv, 1))";
+      rotStem.style.top = "100%";
+      rotStem.style.height = "calc(46px * var(--inv, 1))";
+      r = rotHandle.getBoundingClientRect();
+    }
+    // Check horizontal bounds
+    if (r.right > maxX) {
+      const shift = (r.right - maxX) / scale;
+      rotHandle.style.transform = `translate(calc(-50% - ${shift}px), -50%)`;
+      rotStem.style.transform = `translateX(calc(-50% - ${shift}px))`;
+    } else if (r.left < minX) {
+      const shift = (minX - r.left) / scale;
+      rotHandle.style.transform = `translate(calc(-50% + ${shift}px), -50%)`;
+      rotStem.style.transform = `translateX(calc(-50% + ${shift}px))`;
+    }
+  }
+
+  // 3. Resize handle: default is bottom-right corner
+  if (resHandle) {
+    const r = resHandle.getBoundingClientRect();
+    if (r.right > maxX) {
+      const shift = (r.right - maxX) / scale;
+      resHandle.style.transform = `translate(calc(50% - ${shift}px), 50%)`;
+    } else if (r.left < minX) {
+      const shift = (minX - r.left) / scale;
+      resHandle.style.transform = `translate(calc(50% + ${shift}px), 50%)`;
+    }
+  }
+}
+
 function clearStickerSelection(canvas) {
   flushPendingOpacity(canvas);
   canvas.querySelectorAll(".dl-sticker-wrap.dl-selected").forEach((el) => {
     el.classList.remove("dl-selected");
+    resetHandlePositions(el);
   });
   updateOpacityPanel(null);
 }
@@ -334,6 +494,7 @@ function selectSticker(canvas, wrap) {
     saveStickers(canvas);
   }
   updateOpacityPanel(wrap);
+  updateHandlePositions(wrap, canvas);
 }
 
 function setPosition(wrap, x, y) {
@@ -361,12 +522,15 @@ function enableStickerInteract(canvas, wrapperEl) {
             (parseFloat(wrapperEl.dataset.x) || 0) + event.dx / scale,
             (parseFloat(wrapperEl.dataset.y) || 0) + event.dy / scale,
             w,
-            h
+            h,
+            canvas
           );
           setPosition(wrapperEl, next.x, next.y);
         },
         end() {
+          updateDocHeight();
           saveStickers(canvas);
+          updateHandlePositions(wrapperEl, canvas);
         },
       },
     })
@@ -424,14 +588,16 @@ function enableStickerInteract(canvas, wrapperEl) {
           const nextX = newCx - newW / 2;
           const nextY = newCy - newH / 2;
 
-          const p = clampPosition(nextX, nextY, newW, newH);
+          const p = clampPosition(nextX, nextY, newW, newH, canvas);
 
           setPosition(wrapperEl, p.x, p.y);
           wrapperEl.style.width = `${newW}px`;
           wrapperEl.style.height = `${newH}px`;
         },
         end() {
+          updateDocHeight();
           saveStickers(canvas);
+          updateHandlePositions(wrapperEl, canvas);
         },
       },
     });
@@ -443,6 +609,8 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
   let rotating = false;
   let centerX = 0;
   let centerY = 0;
+  let startAngle = 0;
+  let startRotation = 0;
 
   handleEl.addEventListener("pointerdown", (e) => {
     e.stopPropagation();
@@ -451,6 +619,8 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
     const rect = wrapperEl.getBoundingClientRect();
     centerX = rect.left + rect.width / 2;
     centerY = rect.top + rect.height / 2;
+    startAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+    startRotation = parseRotation(wrapperEl);
     rotating = true;
     try {
       handleEl.setPointerCapture(e.pointerId);
@@ -459,7 +629,9 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
 
   handleEl.addEventListener("pointermove", (e) => {
     if (!rotating) return;
-    let angle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI) + 90;
+    const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+    let delta = currentAngle - startAngle;
+    let angle = startRotation + delta;
     // snap gently to straight when close to 0 degrees
     if (Math.abs(((angle + 540) % 360) - 180) < 4) angle = 0;
     wrapperEl.dataset.rotation = String(angle);
@@ -477,6 +649,8 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
       } catch (_) {}
     }
     saveStickers(canvas);
+    updateDocHeight();
+    updateHandlePositions(wrapperEl, canvas);
   }
   handleEl.addEventListener("pointerup", stop);
   handleEl.addEventListener("pointercancel", stop);
@@ -489,8 +663,9 @@ function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
   const displayW = Math.min(sticker.w || 90, 90);
   const ratio = (sticker.h || displayW) / (sticker.w || displayW);
   const displayH = displayW * ratio;
-  const pos = clampPosition(letterX - displayW / 2, letterY - displayH / 2, displayW, displayH);
-  const top = Math.max(20, ...[...canvas.querySelectorAll(".dl-sticker-wrap, #voice-preview:not(.hidden)")].map((el) => parseInt(el.style.zIndex, 10) || 20));
+  const pos = clampPosition(letterX - displayW / 2, letterY - displayH / 2, displayW, displayH, canvas);
+  const surface = canvas.querySelector("#letter-surface") || canvas;
+  const top = Math.max(20, ...[...surface.querySelectorAll(".dl-sticker-wrap, #voice-preview:not(.hidden)")].map((el) => parseInt(el.style.zIndex, 10) || 20));
   const wrap = createPlacedSticker(
     canvas,
     sticker,
@@ -498,6 +673,7 @@ function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
     true
   );
   selectSticker(canvas, wrap);
+  updateDocHeight();
 }
 
 function createPlacedSticker(canvas, sticker, layout, persist) {
@@ -505,12 +681,15 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   wrap.className = "dl-sticker-wrap";
   if (sticker.photoId) wrap.dataset.photoId = sticker.photoId;
   wrap.style.position = "absolute";
-  wrap.style.width = `${layout.width}px`;
-  wrap.style.height = `${layout.height}px`;
+  const targetW = layout.width;
+  const targetH = layout.height;
+  wrap.style.width = `${targetW}px`;
+  wrap.style.height = `${targetH}px`;
   const initialZ = (Number.isFinite(layout.zIndex) && layout.zIndex >= 20) ? Math.round(layout.zIndex) : 20;
   wrap.style.zIndex = String(initialZ);
   wrap.style.pointerEvents = "auto";
-  setPosition(wrap, layout.x, layout.y);
+  const pos = clampPosition(layout.x, layout.y, targetW, targetH, canvas, { isRestore: !persist });
+  setPosition(wrap, pos.x, pos.y);
   wrap.dataset.rotation = String(layout.rotation || 0);
   if (layout.rotation) {
     wrap.style.transform = `rotate(${layout.rotation}deg)`;
@@ -583,6 +762,7 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
     if (wrap === pendingOpacityWrap) pendingOpacityWrap = null;
     const wasSelected = wrap === currentSelectedSticker || wrap.classList.contains("dl-selected");
     wrap.remove();
+    updateDocHeight();
     saveStickers(canvas);
     if (wasSelected) updateOpacityPanel(null);
   });
@@ -594,26 +774,35 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
       if (e.target !== wrap || !e.key.startsWith('Arrow')) return;
       e.preventDefault();
       const step=e.shiftKey?10:2;
-      const p=clampPosition(Number(wrap.dataset.x)+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0),Number(wrap.dataset.y)+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0),parseFloat(wrap.style.width),parseFloat(wrap.style.height));
-      setPosition(wrap,p.x,p.y); saveStickers(canvas);
+      const p=clampPosition(Number(wrap.dataset.x)+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0),Number(wrap.dataset.y)+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0),parseFloat(wrap.style.width),parseFloat(wrap.style.height),canvas);
+      setPosition(wrap,p.x,p.y); updateDocHeight(); saveStickers(canvas);
+      updateHandlePositions(wrap, canvas);
     });
     deleteBtn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();deleteBtn.click();}});
     resizeHandle.addEventListener('keydown',e=>{
       if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
       e.preventDefault(); const w=parseFloat(wrap.style.width),h=parseFloat(wrap.style.height);
       const nw=Math.max(24,Math.min(600,w+(['ArrowRight','ArrowUp'].includes(e.key)?5:-5)));
-      wrap.style.width=nw+'px';wrap.style.height=nw*h/w+'px';saveStickers(canvas);
+      const nh = nw*h/w;
+      const curX = parseFloat(wrap.dataset.x) || 0;
+      const curY = parseFloat(wrap.dataset.y) || 0;
+      const p = clampPosition(curX, curY, nw, nh, canvas);
+      setPosition(wrap, p.x, p.y);
+      wrap.style.width=nw+'px';wrap.style.height=nh+'px';updateDocHeight();saveStickers(canvas);
+      updateHandlePositions(wrap, canvas);
     });
     rotateHandle.addEventListener('keydown',e=>{
       if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();
       const a=parseRotation(wrap)+(e.key==='ArrowRight'?5:-5);
-      wrap.dataset.rotation=String(a);wrap.style.transform=`rotate(${a}deg)`;saveStickers(canvas);
+      wrap.dataset.rotation=String(a);wrap.style.transform=`rotate(${a}deg)`;updateDocHeight();saveStickers(canvas);
+      updateHandlePositions(wrap, canvas);
     });
   }
   enableStickerInteract(canvas, wrap);
   enableStickerRotate(canvas, wrap, rotateHandle);
 
-  canvas.appendChild(wrap);
+  const surface = canvas.querySelector("#letter-surface") || canvas;
+  surface.appendChild(wrap);
 
   if (persist) {
     saveStickers(canvas);
@@ -630,9 +819,15 @@ document.addEventListener("DOMContentLoaded", () => {
   injectStyles();
   fitCanvas(canvas);
   if (window.ResizeObserver && canvas.parentElement) {
-    new ResizeObserver(() => fitCanvas(canvas)).observe(canvas.parentElement);
+    new ResizeObserver(() => {
+      fitCanvas(canvas);
+      if (currentSelectedSticker) updateHandlePositions(currentSelectedSticker, canvas);
+    }).observe(canvas.parentElement);
   } else {
-    window.addEventListener("resize", () => fitCanvas(canvas));
+    window.addEventListener("resize", () => {
+      fitCanvas(canvas);
+      if (currentSelectedSticker) updateHandlePositions(currentSelectedSticker, canvas);
+    });
   }
 
   // Desktop: drag a thumbnail with the mouse and drop it on the letter
@@ -663,10 +858,10 @@ document.addEventListener("DOMContentLoaded", () => {
     placeStickerOnCanvas(canvas, sticker, p.x, p.y);
   });
 
-  // Tap a thumbnail: the sticker lands in the middle of the letter
+  // Tap a thumbnail: the sticker lands in the middle of the visible letter
   document.addEventListener("sticker-selected", (e) => {
     if (!e.detail) return;
-    placeStickerOnCanvas(canvas, e.detail, LETTER_W / 2, LETTER_H / 2);
+    placeStickerOnCanvas(canvas, e.detail, LETTER_W / 2, (canvas.scrollTop || 0) + LETTER_H / 2);
   });
 
   // Tap anywhere else on the letter: deselect
@@ -725,5 +920,82 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.visibilityState === "hidden") flushPendingOpacity(canvas);
   });
 
+  canvas.addEventListener("scroll", () => {
+    updateScrollCue(canvas);
+    if (currentSelectedSticker) updateHandlePositions(currentSelectedSticker, canvas);
+  });
+
   restoreStickers(canvas);
+  updateDocHeight();
 });
+
+function updateDocHeight() {
+  const canvas = document.getElementById("letter-canvas");
+  const surface = document.getElementById("letter-surface");
+  const editor = document.getElementById("letter-editor");
+  if (!surface) return;
+
+  let textBottom = 0;
+  if (editor) {
+    editor.style.height = "auto";
+    const sh = editor.scrollHeight;
+    editor.style.height = `${Math.max(520, sh)}px`;
+    textBottom = sh + 40;
+  }
+
+  let decoBottom = 0;
+  const calcRot = (window.DigiLetter && window.DigiLetter.calculateRotatedBottom) || ((x, y, w, h, rot) => {
+    if (!rot) return y + h;
+    const rad = (rot * Math.PI) / 180;
+    return (y + h / 2) + (w * Math.abs(Math.sin(rad)) + h * Math.abs(Math.cos(rad))) / 2;
+  });
+
+  const wraps = surface.querySelectorAll(".dl-sticker-wrap");
+  wraps.forEach((wrap) => {
+    const x = parseFloat(wrap.dataset.x) || parseFloat(wrap.style.left) || 0;
+    const y = parseFloat(wrap.dataset.y) || parseFloat(wrap.style.top) || 0;
+    const w = parseFloat(wrap.style.width) || wrap.offsetWidth || 90;
+    const h = parseFloat(wrap.style.height) || wrap.offsetHeight || 90;
+    const rot = parseRotation(wrap);
+    const bottom = calcRot(x, y, w, h, rot) + 50;
+    if (bottom > decoBottom) decoBottom = bottom;
+  });
+
+  const voice = document.getElementById("voice-preview");
+  if (voice && !voice.classList.contains("hidden")) {
+    const x = parseFloat(voice.dataset.x) || parseFloat(voice.style.left) || 0;
+    const y = parseFloat(voice.dataset.y) || parseFloat(voice.style.top) || 0;
+    const w = parseFloat(voice.style.width) || voice.offsetWidth || 220;
+    const h = parseFloat(voice.style.height) || voice.offsetHeight || 98;
+    const rot = parseRotation(voice);
+    const bottom = calcRot(x, y, w, h, rot) + 50;
+    if (bottom > decoBottom) decoBottom = bottom;
+  }
+
+  const targetHeight = Math.max(LETTER_H, textBottom, decoBottom);
+  surface.style.minHeight = `${targetHeight}px`;
+  surface.style.height = `${targetHeight}px`;
+
+  updateScrollCue(canvas);
+}
+
+function updateScrollCue(canvas) {
+  const c = canvas || document.getElementById("letter-canvas");
+  const cue = document.getElementById("letter-scroll-cue");
+  if (!c || !cue) return;
+  const hasScroll = c.scrollHeight > c.clientHeight + 10;
+  const atBottom = (c.scrollTop + c.clientHeight >= c.scrollHeight - 20);
+  cue.classList.toggle("hidden", !hasScroll || atBottom);
+}
+
+window.DigiCanvas = {
+  getDocHeight,
+  updateDocHeight,
+  updateScrollCue,
+  clampPosition,
+  updateHandlePositions,
+  toLetterPoint,
+  getScale,
+  MAX_DECORATION_Y_SHARED_SCROLL,
+  MAX_DECORATION_Y_LEGACY,
+};

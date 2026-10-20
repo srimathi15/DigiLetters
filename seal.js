@@ -529,6 +529,7 @@ function currentFingerprint() {
     text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
     ...(l.textSize && l.textSize !== "standard" ? { textSize: l.textSize } : {}),
     ...(l.textAlign && l.textAlign !== "left" ? { textAlign: l.textAlign } : {}),
+    ...(l.layout ? { layout: l.layout } : {}),
     envelope: currentEnvelope, seal: currentSeal,
     ...(localStorage.getItem("mediaRevision") ? { mediaRevision: localStorage.getItem("mediaRevision") } : {}),
   });

@@ -258,6 +258,49 @@
   .fold-half {
     @apply absolute left-0 h-[300px] w-[500px] overflow-hidden;
   }
+  /* shared-scroll paper viewport and custom scrollbar */
+  .dl-scroll-paper {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(122, 31, 43, 0.4) transparent;
+  }
+  .dl-scroll-paper::-webkit-scrollbar {
+    width: 6px;
+  }
+  .dl-scroll-paper::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .dl-scroll-paper::-webkit-scrollbar-thumb {
+    background-color: rgba(122, 31, 43, 0.4);
+    border-radius: 9999px;
+  }
+  .dl-scroll-paper::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(122, 31, 43, 0.7);
+  }
+  /* unified inner surface with top-aligned tiling background */
+  .dl-letter-surface {
+    position: relative;
+    width: 500px;
+    min-height: 600px;
+    box-sizing: border-box;
+    background-repeat: repeat-y;
+    background-size: 500px auto;
+    background-position: top center;
+  }
+  /* subtle remaining content cue */
+  .scroll-cue {
+    pointer-events: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    height: 3rem;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 0.5rem;
+    transition: opacity 0.2s ease;
+    z-index: 25;
+  }
 }
 
 /* Photos reuse the existing polaroid artwork. Its window is transparent. */

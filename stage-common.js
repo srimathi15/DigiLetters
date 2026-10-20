@@ -83,7 +83,7 @@
     foldTop.style.top = "0";
     foldTop.style.zIndex = "1"; // keeps its stickers under the folded-over half
     const topInner = document.createElement("div");
-    DigiLetter.renderLetter(topInner, letter, media);
+    DigiLetter.renderLetter(topInner, letter, media, { foldPreview: true });
     foldTop.appendChild(topInner);
 
     // bottom half: the lower 300 px. It hinges on its top edge.
@@ -97,7 +97,7 @@
     foldFront.style.position = "absolute";
     foldFront.style.left = "0";
     foldFront.style.top = "-300px";
-    DigiLetter.renderLetter(foldFront, letter, media);
+    DigiLetter.renderLetter(foldFront, letter, media, { foldPreview: true });
     foldFront.style.position = "absolute";
 
     // the back of the paper, seen once the half has turned over.

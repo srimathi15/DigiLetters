@@ -4,6 +4,9 @@
   if (!tools) return;
   tools.classList.remove('hidden');
   const $ = id => document.getElementById(id), M = window.DigiMedia;
+  // Maximum decoration Y coordinate allowed for shared-scroll layout.
+  // Keep in sync with MAX_DECORATION_Y_SHARED_SCROLL in letter-store.js and sticker-canvas.js.
+  const MAX_DECORATION_Y_SHARED_SCROLL = (typeof window !== "undefined" && (window.DigiCanvas?.MAX_DECORATION_Y_SHARED_SCROLL || window.DigiLetterStore?.MAX_DECORATION_Y_SHARED_SCROLL)) || 10000;
   let busy=false, recording=false, recorder, stream, timer, chunks=[], started=0, bytes=0, previewUrl;
   let photoUrls=[];
   let lastVoiceBlob=null;
@@ -74,7 +77,22 @@
     const match = (el.style.transform || '').match(/rotate\((-?[\d.]+)deg\)/);
     return match ? parseFloat(match[1]) : 0;
   }
-  function clampVoiceLayout(layout) {
+  function getDocHeight() {
+    const canvas = $('letter-canvas');
+    if (window.DigiCanvas?.getDocHeight) return window.DigiCanvas.getDocHeight(canvas);
+    const surface = $('letter-surface');
+    const editor = $('letter-editor');
+    let h = 0;
+    if (surface) {
+      h = Math.max(h, parseFloat(surface.style.minHeight) || surface.offsetHeight || 0);
+    }
+    if (editor) {
+      h = Math.max(h, (editor.scrollHeight || 0) + 40);
+    }
+    if (h && h > LETTER_H) return h;
+    return LETTER_H;
+  }
+  function clampVoiceLayout(layout, options = {}) {
     const ratio = naturalTagRatio();
     let w = Number(layout?.width);
     if (!isFinite(w)) w = 220;
@@ -90,17 +108,25 @@
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
 
-    // Key points relative to tag center (0, 0):
-    // Overhangs: delete handle (right/top 11px), resize handle (right/bottom 11px),
-    // rotate handle (top 34px, radius 11px), corners with margin.
+    // The handles are sized in SCREEN pixels (CSS uses var(--inv) = 1 / canvas scale),
+    // so in letter pixels they stick out further when the canvas is scaled down on phones.
+    // Same formula as fitCanvas() in sticker-canvas.js (that script may not have run yet).
+    const frame = $('letter-frame');
+    const scale = (frame && frame.clientWidth) ? (Math.min(1, frame.clientWidth / LETTER_W) || 1) : 1;
+    const inv = 1 / scale;
+    const EDGE = 12 * inv;        // delete / resize handle: centre on the corner, radius 12 screen px
+    const ROT_CENTRE = 46 * inv;  // rotate handle centre: 46 screen px above the tag top (.dl-rotate-handle)
+    const ROT_RADIUS = 12 * inv;  // rotate handle radius (24 screen px wide)
+
+    // Key points relative to tag center (0, 0), rotated with the tag below.
     const pts = [
-      { x: w / 2 + 11, y: -h / 2 - 11 },   // delete handle
-      { x: w / 2 + 11, y: h / 2 + 11 },    // resize handle
-      { x: -w / 2 - 11, y: h / 2 + 11 },   // bottom-left
-      { x: -w / 2 - 11, y: -h / 2 - 11 },  // top-left
-      { x: 0, y: -h / 2 - 34 },            // rotate handle top
-      { x: 11, y: -h / 2 - 23 },           // rotate handle right
-      { x: -11, y: -h / 2 - 23 },          // rotate handle left
+      { x: w / 2 + EDGE, y: -h / 2 - EDGE },                 // delete handle
+      { x: w / 2 + EDGE, y: h / 2 + EDGE },                  // resize handle
+      { x: -w / 2 - EDGE, y: h / 2 + EDGE },                 // bottom-left
+      { x: -w / 2 - EDGE, y: -h / 2 - EDGE },                // top-left
+      { x: 0, y: -h / 2 - ROT_CENTRE - ROT_RADIUS },         // rotate handle top
+      { x: ROT_RADIUS, y: -h / 2 - ROT_CENTRE },             // rotate handle right
+      { x: -ROT_RADIUS, y: -h / 2 - ROT_CENTRE },            // rotate handle left
     ];
 
     let minDx = Infinity, maxDx = -Infinity, minDy = Infinity, maxDy = -Infinity;
@@ -130,15 +156,19 @@
     }
 
     const minCy = -minDy;
-    const maxCy = LETTER_H - maxDy;
+    const capCy = MAX_DECORATION_Y_SHARED_SCROLL + h / 2;
+    const maxCy = options.isRestore
+      ? capCy
+      : Math.min(getDocHeight() - maxDy, capCy);
     if (minCy <= maxCy) {
       cy = Math.min(Math.max(cy, minCy), maxCy);
     } else {
-      cy = LETTER_H / 2;
+      cy = minCy;
     }
 
     const x = Math.round(cx - w / 2);
-    const y = Math.round(cy - h / 2);
+    let y = Math.round(cy - h / 2);
+    y = Math.min(y, MAX_DECORATION_Y_SHARED_SCROLL);
 
     let z = Number(layout?.zIndex);
     const zIndex = (Number.isFinite(z) && z >= 20) ? Math.round(z) : null;
@@ -152,10 +182,18 @@
       zIndex,
     };
   }
-  function applyVoiceLayout(v) {
+  function applyVoiceLayout(v, isRestore = false) {
     const el = $('voice-preview');
     if (!el || !v) return;
-    const layout = clampVoiceLayout(v);
+    const layout = clampVoiceLayout(v, { isRestore });
+    if (layout.x !== v.x || layout.y !== v.y) {
+      M.edit(s => {
+        if (s.voice) {
+          s.voice.x = layout.x;
+          s.voice.y = layout.y;
+        }
+      }).catch(() => {});
+    }
     el.style.left = `${layout.x}px`;
     el.style.top = `${layout.y}px`;
     el.style.width = `${layout.width}px`;
@@ -172,6 +210,7 @@
       const targetZ = existingZ.length ? (Math.max(...existingZ) + 1) : 20;
       el.style.zIndex = String(targetZ);
     }
+    window.DigiCanvas?.updateDocHeight?.();
   }
   async function saveVoiceLayout() {
     const el = $('voice-preview');
@@ -194,6 +233,7 @@
           s.voice.zIndex = targetZ;
         }
       });
+      window.DigiCanvas?.updateDocHeight?.();
     } catch (e) {
       report(e);
     }
@@ -229,7 +269,7 @@
         $('voice-audio').src=previewUrl;
         setPlayIcon(false);
         showTime(0, s.voice.duration||0);
-        applyVoiceLayout(s.voice);
+        applyVoiceLayout(s.voice, true);
       }
     } else {
       if(previewUrl) { M.revoke(previewUrl); previewUrl=null; }
@@ -241,6 +281,7 @@
       $('voice-preview').style.zIndex = '';
       $('voice-preview').style.transform = '';
       delete $('voice-preview').dataset.rotation;
+      window.DigiCanvas?.updateDocHeight?.();
     }
     buttonStates();
   }
@@ -249,12 +290,30 @@
     canvas.querySelectorAll('[data-photo-id]').forEach(el=>{if(window.interact)interact(el).unset();el.remove();});
     photoUrls.forEach(M.revoke);photoUrls=[];
     const stickerCount = canvas.querySelectorAll('.dl-sticker-wrap:not([data-photo-id])').length;
+    const clampedUpdates = [];
     M.snapshot().photos.forEach((p, i)=>{
       const u=M.url(p.blob);photoUrls.push(u);
       const z = (Number.isFinite(p.zIndex) && p.zIndex >= 20) ? Math.round(p.zIndex) : (20 + stickerCount + i);
-      createPlacedSticker(canvas,{file:u,name:'Your photo',photoId:p.id},{ ...p, zIndex: z },false);
+      const w = p.width || 160;
+      const h = p.height || Math.round(w * 845 / 648);
+      const clamped = (window.DigiCanvas && window.DigiCanvas.clampPosition)
+        ? window.DigiCanvas.clampPosition(p.x, p.y, w, h, canvas, { isRestore: true })
+        : { x: p.x, y: Math.min(p.y, MAX_DECORATION_Y_SHARED_SCROLL) };
+      if (clamped.x !== p.x || clamped.y !== p.y) {
+        clampedUpdates.push({ id: p.id, x: clamped.x, y: clamped.y });
+      }
+      createPlacedSticker(canvas,{file:u,name:'Your photo',photoId:p.id},{ ...p, x: clamped.x, y: clamped.y, width: w, height: h, zIndex: z },false);
     });
+    if (clampedUpdates.length > 0) {
+      M.edit(s => {
+        s.photos.forEach(ph => {
+          const matched = clampedUpdates.find(u => u.id === ph.id);
+          if (matched) { ph.x = matched.x; ph.y = matched.y; }
+        });
+      }).catch(() => {});
+    }
     canvas.dataset.photosRestored = "true";
+    window.DigiCanvas?.updateDocHeight?.();
   }
   function encode(canvas,type,quality) {
     return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('This browser could not compress the photo.')),type,quality));
@@ -286,6 +345,8 @@
         status(`Compressing photo ${added+1} of ${files.length}…`);
         const p=await compress(file);
         const canvas = $('letter-canvas');
+        const scrollY = canvas ? (canvas.scrollTop || 0) : 0;
+        p.y += scrollY;
         const canvasZ = [...canvas.querySelectorAll('.dl-sticker-wrap, #voice-preview:not(.hidden)')].map(el => parseInt(el.style.zIndex, 10) || 20);
         const photoZ = M.snapshot().photos.map(ph => Number.isFinite(ph.zIndex) ? ph.zIndex : 20);
         const top = Math.max(20, ...canvasZ, ...photoZ);
@@ -329,12 +390,13 @@
           if(!blob.size)throw new Error('No audio was recorded. Please try again.');
           if(blob.size>M.VOICE_LIMIT)throw new Error('This recording exceeds 900 KB and was not kept. Try a shorter recording.');
           const canvas = $('letter-canvas');
+          const scrollY = canvas ? (canvas.scrollTop || 0) : 0;
           const canvasZ = [...canvas.querySelectorAll('.dl-sticker-wrap, #voice-preview:not(.hidden)')].map(el => parseInt(el.style.zIndex, 10) || 20);
           const top = Math.max(20, ...canvasZ);
           const initialZ = top + 1;
           const initial = clampVoiceLayout({
             x: LETTER_W - 220 - 24,
-            y: 30,
+            y: scrollY + 30,
             width: 220,
             rotation: 0,
             zIndex: initialZ,
@@ -667,7 +729,7 @@
     if (tagImg && !tagImg.complete) {
       tagImg.addEventListener('load', () => {
         const v = M.snapshot().voice;
-        if (v) applyVoiceLayout(v);
+        if (v) applyVoiceLayout(v, true);
       }, { once: true });
     }
   }

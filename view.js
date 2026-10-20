@@ -398,10 +398,17 @@ function fitReading() {
 
 /* A long letter scrolls inside the paper, just as it does on the desk. */
 function updateReadMore() {
-  if (!readTextLayer) return;
-  const more = readTextLayer.scrollHeight > readTextLayer.clientHeight + 2;
-  $("read-more").classList.toggle("hidden", !more);
-  readTextLayer.tabIndex = more ? 0 : -1;
+  const isShared = Boolean(currentLetter && currentLetter.layout === "shared-scroll");
+  const scrollEl = isShared ? readLetter : readTextLayer;
+  if (!scrollEl) return;
+  const more = scrollEl.scrollHeight > scrollEl.clientHeight + 2;
+  const atBottom = (scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 10);
+  $("read-more")?.classList.toggle("hidden", !more);
+  const cue = $("read-scroll-cue");
+  if (cue) {
+    cue.classList.toggle("hidden", !more || atBottom);
+  }
+  scrollEl.tabIndex = more ? 0 : -1;
 }
 
 function renderReading(letter) {
@@ -409,11 +416,19 @@ function renderReading(letter) {
   // the renderer makes its box position: relative (500 x 600), which would
   // stretch the frame; keep it absolute so the frame follows the scale
   readLetter.style.position = "absolute";
+  const isShared = Boolean(letter && letter.layout === "shared-scroll");
   readTextLayer = readLetter.querySelector(".letter-ink");
-  if (readTextLayer) {
-    readTextLayer.style.overflowY = "auto";
-    readTextLayer.style.overscrollBehavior = "contain";
-    readTextLayer.setAttribute("aria-label", "Letter text");
+
+  if (isShared) {
+    readLetter.setAttribute("aria-label", "Letter document");
+    readLetter.addEventListener("scroll", updateReadMore);
+  } else {
+    if (readTextLayer) {
+      readTextLayer.style.overflowY = "auto";
+      readTextLayer.style.overscrollBehavior = "contain";
+      readTextLayer.setAttribute("aria-label", "Letter text");
+      readTextLayer.addEventListener("scroll", updateReadMore);
+    }
   }
   fitReading();
 }
@@ -488,6 +503,7 @@ function hasUnsentDraft() {
     text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
     ...(l.textSize && l.textSize !== "standard" ? { textSize: l.textSize } : {}),
     ...(l.textAlign && l.textAlign !== "left" ? { textAlign: l.textAlign } : {}),
+    ...(l.layout ? { layout: l.layout } : {}),
     envelope: S.ENVELOPES[env] ? env : S.DEFAULT_ENVELOPE,
     seal: S.SEALS[seal] ? seal : S.DEFAULT_SEAL,
     ...(hasMedia ? { mediaRevision: localStorage.getItem("mediaRevision") } : {}),

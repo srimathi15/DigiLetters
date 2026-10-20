@@ -59,6 +59,11 @@ export const ENVELOPES = ["kraft", "ivory", "sage"];
 export const SEALS = ["red-floral", "quill", "gold-wheat", "green-moon"];
 export const TEXT_SIZES = ["small", "standard", "large"];
 export const TEXT_ALIGNS = ["left", "center", "right"];
+export const ALLOWED_LAYOUTS = ["shared-scroll"];
+// Maximum decoration Y coordinate allowed for shared-scroll layout.
+// Keep in sync with MAX_DECORATION_Y_SHARED_SCROLL in sticker-canvas.js.
+export const MAX_DECORATION_Y_SHARED_SCROLL = 10000;
+export const MAX_DECORATION_Y_LEGACY = 900;
 const ALLOWED_VOICE_MIMES = ["audio/webm", "audio/mp4", "audio/ogg"];
 
 const DEFAULTS = {
@@ -106,15 +111,16 @@ export function isLetterId(id) {
   return typeof id === "string" && UUID.test(id);
 }
 
-function cleanSticker(s) {
+function cleanSticker(s, isSharedScroll = false) {
   if (!s || typeof s.file !== "string" || !STICKER_FILE.test(s.file)) return null;
   const hasValidOp = typeof s.opacity === "number" && Number.isFinite(s.opacity) && s.opacity >= 0.20 && s.opacity <= 1.00;
   const op = hasValidOp ? Math.round(s.opacity * 100) / 100 : 1;
+  const maxY = isSharedScroll ? MAX_DECORATION_Y_SHARED_SCROLL : MAX_DECORATION_Y_LEGACY;
   return {
     file: s.file,
     name: typeof s.name === "string" ? s.name.slice(0, 60) : "",
     x: num(s.x, -300, 800, 0),
-    y: num(s.y, -300, 900, 0),
+    y: num(s.y, -300, maxY, 0),
     width: num(s.width, 10, 600, 80),
     height: num(s.height, 10, 600, 80),
     rotation: num(s.rotation, -360, 360, 0),
@@ -123,15 +129,16 @@ function cleanSticker(s) {
   };
 }
 
-function cleanPhoto(p) {
+function cleanPhoto(p, isSharedScroll = false) {
   if (!p) return null;
   const id = typeof p.id === "string" ? p.id.slice(0, 64) : "";
   const w = num(p.width, 10, 600, 160);
   const h = num(p.height, 10, 800, Math.round(w * 845 / 648));
+  const maxY = isSharedScroll ? MAX_DECORATION_Y_SHARED_SCROLL : MAX_DECORATION_Y_LEGACY;
   return {
     id,
     x: num(p.x, -300, 800, 80),
-    y: num(p.y, -300, 900, 90),
+    y: num(p.y, -300, maxY, 90),
     width: w,
     height: h,
     rotation: num(p.rotation, -360, 360, 0),
@@ -141,18 +148,19 @@ function cleanPhoto(p) {
   };
 }
 
-function cleanVoice(v) {
+function cleanVoice(v, isSharedScroll = false) {
   if (!v) return null;
   const rawMime = typeof v.mime === "string" ? v.mime.split(";")[0].trim().toLowerCase() : "";
   const mime = pick(rawMime, ALLOWED_VOICE_MIMES, null);
   if (!mime) return null;
   const w = num(v.width, 150, 450, 220);
   const h = num(v.height, 50, 400, Math.round(w * (210 / 470)));
+  const maxY = isSharedScroll ? MAX_DECORATION_Y_SHARED_SCROLL : MAX_DECORATION_Y_LEGACY;
   return {
     mime,
     duration: num(v.duration, 0, 180, 0),
     x: num(v.x, -300, 800, 256),
-    y: num(v.y, -300, 900, 30),
+    y: num(v.y, -300, maxY, 30),
     width: w,
     height: h,
     rotation: num(v.rotation, -360, 360, 0),
@@ -166,8 +174,10 @@ function cleanVoice(v) {
  *  the database can never inject other images, fonts or long text. */
 export function cleanLetter(raw) {
   raw = raw || {};
+  const layout = pick(raw.layout, ALLOWED_LAYOUTS, null);
+  const isSharedScroll = layout === "shared-scroll";
   const stickers = (Array.isArray(raw.stickers) ? raw.stickers : [])
-    .map(cleanSticker)
+    .map((s) => cleanSticker(s, isSharedScroll))
     .filter(Boolean)
     .slice(0, MAX_STICKERS);
   const textSize = pick(raw.textSize, TEXT_SIZES, null);
@@ -181,16 +191,17 @@ export function cleanLetter(raw) {
     seal: pick(raw.seal, SEALS, DEFAULTS.seal),
     ...(textSize && textSize !== "standard" ? { textSize } : {}),
     ...(textAlign && textAlign !== "left" ? { textAlign } : {}),
+    ...(layout ? { layout } : {}),
   };
   const isV2 = raw.v === 2 || raw.media || (Array.isArray(raw.photos) && raw.photos.length > 0) || raw.voice;
   if (isV2) {
     const rawPhotos = (raw.media && Array.isArray(raw.media.photos)) ? raw.media.photos : raw.photos;
     const photos = (Array.isArray(rawPhotos) ? rawPhotos : [])
-      .map(cleanPhoto)
+      .map((p) => cleanPhoto(p, isSharedScroll))
       .filter(Boolean)
       .slice(0, MAX_PHOTOS);
     const rawVoice = (raw.media && raw.media.voice) ? raw.media.voice : raw.voice;
-    const voice = cleanVoice(rawVoice);
+    const voice = cleanVoice(rawVoice, isSharedScroll);
     const mediaDocs = typeof raw.mediaDocs === "number" ? Math.max(0, Math.floor(raw.mediaDocs)) : 0;
     const mediaBytes = typeof raw.mediaBytes === "number" ? Math.max(0, Math.floor(raw.mediaBytes)) : 0;
     return {
@@ -229,6 +240,7 @@ export async function readSendable() {
     ...letter,
     envelope: localStorage.getItem("envelopeColour"),
     seal: localStorage.getItem("sealDesign"),
+    layout: localStorage.getItem("letterLayout") || "shared-scroll",
   };
   if (media && (media.photos.length > 0 || media.voice)) {
     const cleaned = cleanLetter({
@@ -299,6 +311,7 @@ export async function saveLetter(record, options = {}) {
           stickers: letter.stickers,
           ...(letter.textSize ? { textSize: letter.textSize } : {}),
           ...(letter.textAlign ? { textAlign: letter.textAlign } : {}),
+          ...(letter.layout ? { layout: letter.layout } : {}),
           envelope: letter.envelope,
           seal: letter.seal,
           createdAt: serverTimestamp(),
@@ -379,6 +392,7 @@ export async function saveLetter(record, options = {}) {
     stickers: letter.stickers,
     ...(letter.textSize ? { textSize: letter.textSize } : {}),
     ...(letter.textAlign ? { textAlign: letter.textAlign } : {}),
+    ...(letter.layout ? { layout: letter.layout } : {}),
     envelope: letter.envelope,
     seal: letter.seal,
     createdAt: serverTimestamp(),
@@ -506,5 +520,8 @@ window.DigiLetterStore = {
   MEDIA_SEND_BLOCKED,
   TEXT_SIZES,
   TEXT_ALIGNS,
+  ALLOWED_LAYOUTS,
+  MAX_DECORATION_Y_SHARED_SCROLL,
+  MAX_DECORATION_Y_LEGACY,
 };
 document.dispatchEvent(new CustomEvent("letter-store-ready"));
