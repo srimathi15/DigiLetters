@@ -459,6 +459,8 @@ if (unsealBtn) {
     unsealBtn.disabled = true;
     await previewReady;
     localStorage.removeItem("letterSealed");
+    // the writer is working on this letter again, so the desk must keep it
+    localStorage.removeItem("letterFinished");
     sessionStorage.setItem("dlArrive", "unseal"); // the desk fades in gently
     const title = $("seal-title");
     if (title) title.textContent = "Opening your envelope";
@@ -602,6 +604,9 @@ async function sendLetter() {
     const store = await getStore();
     const id = await store.saveLetter(await store.readSendable());
     localStorage.setItem(SENT_KEY, JSON.stringify({ id, fingerprint, sentAt: Date.now() }));
+    // This letter is done. The desk clears itself next time it is opened,
+    // unless the writer unseals it or edits it first (see script.js).
+    localStorage.setItem("letterFinished", "1");
     showSendState();
     linkField?.focus({ preventScroll: true });
     linkField?.select();
@@ -626,7 +631,7 @@ async function writeAnother(event) {
   event.preventDefault();
   if (readSent()) {
     try { await window.DigiMedia?.clear(); } catch { showSendError("failed");return; }
-    ["letterDraft", "letterStickers", "letterSealed", "selectedTemplate"].forEach((k) =>
+    ["letterDraft", "letterStickers", "letterSealed", "selectedTemplate", "letterFinished"].forEach((k) =>
       localStorage.removeItem(k)
     );
   }

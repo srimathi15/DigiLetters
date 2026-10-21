@@ -2,13 +2,41 @@ const editor = document.getElementById('letter-editor');
 
 // Any change to the letter breaks the seal: it has to be sealed again.
 // Changes to an existing draft also adopt shared-scroll layout.
+// An edit also means the letter is no longer "finished": whatever was sent
+// before, this is now a letter the writer is still working on.
 function markEdited() {
   localStorage.removeItem('letterSealed');
+  localStorage.removeItem('letterFinished');
   if (localStorage.getItem('letterLayout') !== 'shared-scroll') {
     localStorage.setItem('letterLayout', 'shared-scroll');
   }
 }
 window.markEdited = markEdited;
+
+/* ---------- a sent letter is finished: the desk starts fresh ---------- */
+/* The draft is kept on the device so a refresh, a closed tab or a flat
+   battery never loses an unsent letter. Once a letter has been sent it is
+   safe in the database, so coming back to the desk starts a new one instead
+   of reopening the old words.
+
+   "letterFinished" is set by seal.js only after a letter is really sent, and
+   is removed by markEdited() above and by "Unseal and edit". So an unsent
+   draft is never cleared, and neither is a sent letter the writer has gone
+   back to work on. This runs on the paper chooser as well as the desk,
+   because choosing a paper is the other way a new letter begins. */
+(function clearFinishedLetter() {
+  if (localStorage.getItem('letterFinished') !== '1') return;
+  ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished']
+    .forEach((key) => localStorage.removeItem(key));
+  try {
+    // the photos and the voice note live in IndexedDB, not localStorage
+    window.DigiMedia?.clear?.();
+  } catch {
+    /* the desk still opens empty; stale media is cleared on the next edit */
+  }
+  // lets the desk offer the link to that letter one last time
+  try { sessionStorage.setItem('showLastLink', '1'); } catch {}
+})();
 
 /* ---------- draft layout migration and recoverable snapshot ---------- */
 (function checkDraftSnapshot() {
@@ -370,3 +398,59 @@ if (editor && sessionStorage.getItem('dlArrive') === 'unseal') {
     panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 650 : 200, easing: 'ease-out' });
   }
 }
+
+/* ---------- the link to the letter that was just sent ---------- */
+/* The desk clears itself after a letter is sent (see the top of this file).
+   The link to that letter is offered once, on the next visit to the desk, so
+   a writer who closed the tab before pasting it anywhere is not stranded.
+   "Hide" or any navigation away ends the offer; the letter itself stays in
+   the database for its usual 30 days either way. */
+(function offerLastLink() {
+  const note = document.getElementById('last-link-note');
+  if (!note) return;
+  let shouldShow = false;
+  try { shouldShow = sessionStorage.getItem('showLastLink') === '1'; } catch {}
+  if (!shouldShow) return;
+  // only while the desk is still empty: once a new letter is under way the
+  // offer would be talking about something the writer has moved on from
+  if ((localStorage.getItem('letterDraft') || '').trim()) return;
+
+  let sent = null;
+  try { sent = JSON.parse(localStorage.getItem('sentLetter') || 'null'); } catch {}
+  if (!sent || typeof sent.id !== 'string' || !sent.id) return;
+
+  const url = new URL(`view.html?id=${encodeURIComponent(sent.id)}`, window.location.href).href;
+  const status = document.getElementById('last-link-status');
+  note.classList.remove('hidden');
+
+  const close = () => {
+    note.classList.add('hidden');
+    try { sessionStorage.removeItem('showLastLink'); } catch {}
+  };
+
+  document.getElementById('last-link-copy')?.addEventListener('click', async () => {
+    let copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(url); copied = true; } catch { copied = false; }
+    }
+    if (!copied) {
+      // older browsers, and phones on plain http: offer the link to select
+      const field = document.createElement('input');
+      field.readOnly = true;
+      field.value = url;
+      field.className = 'mt-2 w-full rounded bg-parch/95 px-2 py-1 text-xs text-ink';
+      note.insertBefore(field, note.firstChild.nextSibling);
+      field.focus();
+      field.select();
+      try { copied = document.execCommand('copy'); } catch { copied = false; }
+    }
+    if (status) {
+      status.textContent = copied
+        ? 'Copied. Paste it into a message to send your letter.'
+        : 'Press and hold the link above to copy it.';
+    }
+    if (copied) setTimeout(close, 2000);
+  });
+
+  document.getElementById('last-link-close')?.addEventListener('click', close);
+})();

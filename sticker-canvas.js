@@ -1,7 +1,7 @@
 /**
  * DigiLetters — Letter canvas + placed stickers
  *
- * The letter is always 500 x 600 "letter pixels" inside #letter-canvas.
+ * The letter is always 500 "letter pixels" wide inside #letter-canvas.
  * On narrow screens the whole canvas is scaled down with a CSS transform,
  * so a sticker saved at x=400 is in the same spot on every screen
  * (and later, on the recipient's screen too).
@@ -11,7 +11,7 @@
  *
  * Depends on:
  *   - #letter-frame  (sizes itself to the screen, keeps a 5:6 shape)
- *   - #letter-canvas (inside the frame, fixed 500 x 600)
+ *   - #letter-canvas (inside the frame, 500 wide, VIEW_H tall)
  *   - interact.js
  *   - sticker-picker.js dispatching "sticker-place" / "sticker-selected"
  */
@@ -19,7 +19,9 @@
 const CANVAS_STYLE_ID = "sticker-canvas-styles";
 const STICKERS_KEY = "letterStickers";
 const LETTER_W = 500;
-const LETTER_H = 600;
+// How much of the letter the desk shows at once. The letter folded into the
+// envelope is still 500 x 600 (see stage-common.js); this is only the window.
+const VIEW_H = 700;
 
 // Maximum decoration Y coordinate allowed for shared-scroll layout.
 // Keep in sync with MAX_DECORATION_Y_SHARED_SCROLL in letter-store.js.
@@ -177,8 +179,8 @@ function getDocHeight(canvas) {
   if (editor) {
     h = Math.max(h, (editor.scrollHeight || 0) + 40);
   }
-  if (h && h > LETTER_H) return h;
-  return LETTER_H;
+  if (h && h > VIEW_H) return h;
+  return VIEW_H;
 }
 
 /* keep at least a quarter of the sticker on the paper */
@@ -861,7 +863,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Tap a thumbnail: the sticker lands in the middle of the visible letter
   document.addEventListener("sticker-selected", (e) => {
     if (!e.detail) return;
-    placeStickerOnCanvas(canvas, e.detail, LETTER_W / 2, (canvas.scrollTop || 0) + LETTER_H / 2);
+    placeStickerOnCanvas(canvas, e.detail, LETTER_W / 2, (canvas.scrollTop || 0) + VIEW_H / 2);
   });
 
   // Tap anywhere else on the letter: deselect
@@ -972,7 +974,7 @@ function updateDocHeight() {
     if (bottom > decoBottom) decoBottom = bottom;
   }
 
-  const targetHeight = Math.max(LETTER_H, textBottom, decoBottom);
+  const targetHeight = Math.max(VIEW_H, textBottom, decoBottom);
   surface.style.minHeight = `${targetHeight}px`;
   surface.style.height = `${targetHeight}px`;
 

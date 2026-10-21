@@ -13,7 +13,8 @@
  */
 (function () {
   const LETTER_W = 500;
-  const LETTER_H = 600;
+  const LETTER_H = 600;   // the letter folded into the envelope, and older letters
+  const VIEW_H = 700;     // the window a scrolling letter is read through
   const DEFAULT_PAPER = "assets/templates/Paper-plain.jpg";
   const LETTER_FONTS = [
     "font-caveat", "font-apple", "font-shadows", "font-kalam",
@@ -95,10 +96,14 @@
     container.innerHTML = "";
     if (!container.style.position) container.style.position = "relative";
     container.style.width = `${LETTER_W}px`;
-    container.style.height = `${LETTER_H}px`;
 
     const isSharedScroll = Boolean(letter && letter.layout === "shared-scroll" && !options.foldPreview);
     let parentEl = container;
+
+    // A scrolling letter is read through a taller window than the fixed
+    // 500 x 600 of an older letter (and of the letter folded into the
+    // envelope, which never changes).
+    container.style.height = `${isSharedScroll ? VIEW_H : LETTER_H}px`;
 
     if (isSharedScroll) {
       container.classList.add("dl-scroll-paper");
@@ -110,7 +115,7 @@
       surface.className = "dl-letter-surface";
       surface.style.position = "relative";
       surface.style.width = `${LETTER_W}px`;
-      surface.style.minHeight = `${LETTER_H}px`;
+      surface.style.minHeight = `${VIEW_H}px`;
       surface.style.backgroundImage = `url('${letter.paper}')`;
       surface.style.backgroundRepeat = "repeat-y";
       surface.style.backgroundSize = "500px auto";
@@ -396,7 +401,7 @@
       // 40px of breathing room under the text that the desk uses.
       parentEl.style.boxSizing = "border-box";
       parentEl.style.paddingBottom = "40px";
-      parentEl.style.minHeight = `${Math.max(LETTER_H, maxDecoBottom)}px`;
+      parentEl.style.minHeight = `${Math.max(VIEW_H, maxDecoBottom)}px`;
     }
 
     return container;
@@ -406,6 +411,7 @@
   root.DigiLetter = {
     LETTER_W,
     LETTER_H,
+    VIEW_H,
     LETTER_FONTS,
     readLetter,
     isEmpty,

@@ -57,7 +57,7 @@
   }
   function showTime(cur, total) { $('voice-time').textContent = fmtTime(cur) + ' / ' + fmtTime(total); }
   function voiceDuration() { const a=$('voice-audio'); return isFinite(a.duration) ? a.duration : (M.snapshot().voice?.duration||0); }
-  const LETTER_W = 500, LETTER_H = 600;
+  const LETTER_W = 500, VIEW_H = 700; // VIEW_H: the visible window, not the folded letter
   const MIN_TAG_WIDTH = 150, MAX_TAG_WIDTH = 450;
   // Existing handles extend 11px outside the tag wrapper (width 22px with -11px offset in CSS).
   // Insetting bounds by 11px accounts for their footprint so controls remain fully reachable and on-canvas.
@@ -89,8 +89,8 @@
     if (editor) {
       h = Math.max(h, (editor.scrollHeight || 0) + 40);
     }
-    if (h && h > LETTER_H) return h;
-    return LETTER_H;
+    if (h && h > VIEW_H) return h;
+    return VIEW_H;
   }
   function clampVoiceLayout(layout, options = {}) {
     const ratio = naturalTagRatio();

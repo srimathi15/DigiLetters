@@ -419,6 +419,11 @@ function renderReading(letter) {
   const isShared = Boolean(letter && letter.layout === "shared-scroll");
   readTextLayer = readLetter.querySelector(".letter-ink");
 
+  // A scrolling letter is read through a taller window, the same one the
+  // writer used. Older letters keep the shape they were written in.
+  const viewH = isShared ? (DigiLetter.VIEW_H || 700) : DigiLetter.LETTER_H;
+  readFrame.style.aspectRatio = `${DigiLetter.LETTER_W} / ${viewH}`;
+
   if (isShared) {
     readLetter.setAttribute("aria-label", "Letter document");
     readLetter.addEventListener("scroll", updateReadMore);
