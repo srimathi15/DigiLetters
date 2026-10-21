@@ -120,6 +120,13 @@ const PROBLEMS = {
     text: "Check that the whole link was copied. If it was, ask the sender to send it again.",
     retry: false,
   },
+  // The database refuses a letter that does not exist or has passed its 30 days
+  // in exactly the same way, so both land here. Retrying would never help.
+  refused: {
+    title: "We couldn't find this letter",
+    text: "Check that the whole link was copied. Letters are kept for 30 days after they are sent, so this one may have expired. Otherwise, ask the sender to send it again.",
+    retry: false,
+  },
   offline: {
     title: "You seem to be offline",
     text: "Your letter is waiting. Connect to the internet and try again.",

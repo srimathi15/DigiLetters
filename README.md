@@ -57,18 +57,23 @@ Netlify settings come from `netlify.toml`:
 - Publish directory: `dist`
 - Node 20
 - Headers: no-sniff, referrer policy, letters (`view.html`) never indexed and
-  never pass their link on, writing pages not indexed, assets cached for a day.
+  never pass their address on (only the site name is sent as referrer),
+  writing pages not indexed, assets cached for a day.
 
-The Netlify project has not been created yet.
+The site is live at https://digiletters-by-skye.netlify.app.
 
-## Waiting for the live address
+## Launch checklist
 
-These need the real `https://` address, so they are left out for now:
+Done: full `https://` preview image (`og:image`), canonical links, sitemap,
+nightly 30-day cleanup (checked), Firestore rules published.
 
-- Full `https://` link for the preview image (`og:image`) on every page
-- Canonical links and a `Sitemap:` line in `robots.txt`
-- Restricting the Firebase API key to the live address in Google Cloud
-- Retesting link previews, Share and Copy on the live site
+Still to do by the owner:
+
+- Restrict the Firebase API key to the live address in Google Cloud
+  (Credentials, Browser key, Websites), then confirm a letter still opens and
+  sends. Undo by setting it back to None.
+- Retest link previews, Share and Copy on the live site.
+- Delete test letters from Firestore before sharing the site.
 
 ## Contact
 

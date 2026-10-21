@@ -3,9 +3,10 @@
 A whimsical web app: write a digital letter, decorate it with stickers,
 seal it, get a shareable link. Recipient opens an animated vintage
 envelope. No login, ever.
-Planned, NOT built yet: photos (polaroid frames), one voice recording per
-letter, and real deletion of letters after 30 days. Do not describe these
-as available anywhere on the site until they work.
+Built and live: photos (four frames: polaroid, old print, photo corners,
+taped), one voice recording per letter, and deletion of letters 30 days after
+sending (nightly job). Keep any wording about these in line with what the
+code and rules really do.
 
 ## Stack
 - HTML5 + Tailwind CSS v3
@@ -115,10 +116,12 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - view.html + view.js: reads ?id= (tolerates extra characters and capitals
   that chat apps add), loads the letter with loadLetter(), and shows the
   sealed envelope in the sender's colour and seal, on the same stage.
-- States: loading, envelope, problem (none, incomplete, notfound: no retry;
-  offline, timeout, failed: Try again).
-- The page has robots noindex and referrer no-referrer, so letters are never
-  listed by search engines and the link is not passed to other sites.
+- States: loading, envelope, problem (none, incomplete, notfound, refused:
+  no retry; offline, timeout, failed: Try again). "refused" is a letter the
+  database will not show (it does not exist, or is past 30 days).
+- The page has robots noindex and referrer strict-origin, so letters are never
+  listed by search engines and other sites only ever see the site name, never
+  the letter's address.
 - Opening (view.js, about 4.5 s): the whole envelope is one button
   (#open-btn, "Break the seal to open the letter"). Wax cracks into the
   half-left/half-right images (same image size as the whole seal, so they
@@ -177,7 +180,8 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   this computer. To test on a phone, open the site on the phone at the
   computer's Wi-Fi address (for example http://192.168.31.154:5500).
 - Before release (Phase 8): restrict the API key to the live domain in Google
-  Cloud console (HTTP referrers), consider App Check, delete test letters.
+  Cloud console (HTTP referrers; done only after the strict-origin referrer
+  change is live), consider App Check, delete test letters.
   Retest on the live https address: WhatsApp makes the link tappable (it does
   not for 192.168.x.x addresses), Share button, one-tap copy, link preview
   (og:image needs a full https URL).
@@ -201,31 +205,40 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   tape, a bird stamp and a fern. Story text is approved by the owner; do not
   reword it or add personal details. Signed "— Celestia Skye". Then a
   "How your letters are kept" panel (removal requests by Instagram or email,
-  no promised response time). The 30-day line is added only after the
-  cleanup job works.
+  no promised response time). The 30-day retention line is live: the nightly
+  cleanup job is on and has been checked (see "Media" below).
 - 404.html "Lost in the post": root-relative paths (/src/output.css),
   because Netlify shows it at any missing address.
 
-## Media (partly built, NOT sendable, hidden from visitors)
+## Media (built and live for everyone; no URL flag)
 - media-draft.js (window.DigiMedia): photo and voice blobs in IndexedDB
   (`DigiLetters-media`), never localStorage. Each edit is one IDB transaction;
   localStorage `mediaRevision` (UUID) joins the sent-letter fingerprint.
-  Budget 9,000,000 bytes (LIMIT) counts photos, thumbnails and voice.
-- media-tools.js: gallery and camera pickers, WebP compression (JPEG fallback)
-  to 1280 px plus 320 px thumbnail, one voice note via MediaRecorder
-  (3 minutes and 900 KB hard limits, started only by a tap, mime detected),
-  size meter. Visible only with write.html?media=1 (remembered; ?media=0 off).
-- Photos are placed with the existing polaroid frame (window is transparent;
+  Budget 7,000,000 bytes (LIMIT, also MAX_MEDIA_BYTES in letter-store.js and
+  mediaBytes in firestore.rules) counts photos, thumbnails and voice.
+- media-tools.js: gallery picker, WebP compression (JPEG fallback) to 1280 px
+  plus 320 px thumbnail, one voice note via MediaRecorder (3 minutes and 900 KB
+  hard limits, started only by a tap, mime detected), size meter.
+- Photos are placed in a frame (the frame image has a transparent window; the
   photo sits beneath it) and reuse sticker move/resize/rotate/delete code.
-- seal.js refuses to send while a media draft exists ("media-pending").
-- OPEN DECISION: the Firestore Lite SDK sends Bytes as base64 JSON. 9,000,000
-  raw bytes became a 12,001,802-byte request and the live API rejected it
-  (limit 11,534,336). 8,500,000 raw bytes passed that gate. Do not connect
-  sending until the owner chooses the budget (see the decision record).
-- firestore.rules.v2.draft: tested draft, NOT published. Expiry is derived
-  from createdAt (clients cannot compute server time + 30 days).
-- maintenance/cleanup.cjs + .github/workflows/cleanup.yml: retention job.
-  Dry run by default; scheduled runs stay off until repository variable
-  DIGILETTERS_CLEANUP_ENABLED is 'true'. Deletes descendants before parent.
-  Credentials come only from the FIREBASE_SA_KEY GitHub secret.
-- Not built: saving media, recipient photo/audio rendering, 30-day promise on the site.
+  Frames live in photo-frames.js (window.DigiFrames: key, box, apply). Each
+  photo stores an optional `frame` ("deckle", "corners" or "tape"); none means
+  the polaroid, so older letters are unchanged. letter-store.js cleanPhoto
+  allows only known keys. To add a frame: a 648 x 845 PNG with a transparent
+  window, an entry in photo-frames.js and PHOTO_FRAMES in letter-store.js, and
+  a button in write.html's #photo-frame-panel.
+- Sending works: letter-store.js writes the letter plus media chunk documents
+  (max 900 KB each, max 80 per letter). Rules: firestore.rules (published).
+  Letters are hidden from reading 30 days after createdAt.
+- maintenance/cleanup.cjs + .github/workflows/cleanup.yml: nightly retention
+  job. Runs on schedule because repository variable
+  DIGILETTERS_CLEANUP_ENABLED is 'true'; a manual run is a dry run unless
+  "execute" is ticked. Deletes descendants before the parent. Signs in to
+  Google through workload identity (no stored key). Checked on 21 Oct 2026:
+  scheduled runs pass and delete nothing until letters are 30 days old.
+- Draft handling: an unsent letter is kept in the browser (localStorage plus
+  IndexedDB media). A sent letter is cleared on the next visit
+  (`letterFinished`), with a quiet link to its address kept in `sentLetter`.
+  The desk and paper chooser both ask before an unfinished letter is cleared.
+- Recipient page (view.html) sends only the site name as referrer (not
+  no-referrer), so the Firebase API key can be restricted to the live address.
