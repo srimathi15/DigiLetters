@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#2A1C12">
   <!-- letters are private: never list them in search engines, never pass the link on -->
   <meta name="robots" content="noindex, nofollow">
-  <meta name="referrer" content="no-referrer">
+  <!-- origin only: the site name is sent to Google (needed for the API key's referrer
+       restriction) but never this page's address, which holds the letter's secret id -->
+  <meta name="referrer" content="strict-origin">
   <meta name="description" content="Someone sealed a letter for you. Break the seal to read it.">
   <meta property="og:title" content="You've got a letter">
   <meta property="og:description" content="Someone sealed a letter for you. Break the seal to read it.">
