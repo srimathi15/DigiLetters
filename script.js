@@ -201,10 +201,21 @@ function applyTemplate(paperUrl) {
   const template = paperUrl || savedTemplate || 'assets/templates/Paper-plain.jpg';
   const surface = document.getElementById('letter-surface');
   if (surface) {
-    surface.style.backgroundImage = `url('${template}')`;
+    // The sheet is one 500 x 600 picture, and some papers are decorated at the
+    // corners. A letter can be any length, so repeating the whole sheet would
+    // repeat those corners down the page. The paper is painted in three parts
+    // instead: the top of the sheet, the bottom of the sheet, and a plain
+    // strip from the middle of the same sheet repeating between them.
+    // letter-render.js does the same thing for the person reading the letter.
+    const cut = template.lastIndexOf('/');
+    const middle = cut < 0 ? template : `${template.slice(0, cut)}/middle${template.slice(cut)}`;
+    surface.style.backgroundImage = `url('${middle}')`;
     surface.style.backgroundRepeat = 'repeat-y';
-    surface.style.backgroundSize = '500px auto';
-    surface.style.backgroundPosition = 'top center';
+    surface.style.backgroundSize = '500px 200px';
+    surface.style.backgroundPosition = 'center 300px';
+    surface.querySelectorAll('.dl-paper-top, .dl-paper-bottom').forEach((piece) => {
+      piece.style.backgroundImage = `url('${template}')`;
+    });
   }
   if (editor) {
     editor.style.backgroundImage = 'none';

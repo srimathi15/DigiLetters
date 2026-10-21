@@ -184,7 +184,11 @@
         <div id="letter-frame" class="relative mx-auto mt-4 aspect-[5/7] w-full max-w-[500px]">
           <div id="letter-canvas" class="dl-scroll-paper absolute left-0 top-0 h-[700px] w-[500px] origin-top-left overflow-x-hidden overflow-y-auto shadow-paper select-none">
             <div id="letter-surface" class="dl-letter-surface">
-              <textarea id="letter-editor" class="letter-ink block w-full resize-none border-0 bg-transparent outline-none focus:outline-none" placeholder="Dear…" aria-label="Your letter" maxlength="5000"></textarea>
+              <!-- the real top and bottom of the paper sheet; the middle of the
+                   sheet repeats behind them (see applyTemplate in script.js) -->
+              <div class="dl-paper-top" aria-hidden="true"></div>
+              <div class="dl-paper-bottom" aria-hidden="true"></div>
+              <textarea id="letter-editor" class="letter-ink relative z-10 block w-full resize-none border-0 bg-transparent outline-none focus:outline-none" placeholder="Dear…" aria-label="Your letter" maxlength="5000"></textarea>
               <div id="voice-preview" class="dl-voice-wrap z-20 hidden" style="touch-action: none;">
                 <img id="voice-tag-img" src="assets/ui/voice-tag.png" alt="" class="pointer-events-none block h-full w-full select-none" draggable="false">
                 <div class="pointer-events-none absolute inset-y-0 left-[36%] right-[5%] flex items-center">

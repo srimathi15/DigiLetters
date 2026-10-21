@@ -282,10 +282,29 @@
     width: 500px;
     min-height: 700px;
     box-sizing: border-box;
+    /* the plain middle strip of the sheet, repeating behind the two pieces
+       below; the image and the exact position are set in JavaScript */
     background-repeat: repeat-y;
-    background-size: 500px auto;
-    background-position: top center;
+    background-size: 500px 200px;
+    background-position: center 300px;
   }
+  /* The real top and bottom of the paper sheet. Each box is 300 letter pixels
+     tall and shows its own half of the 500 x 600 picture, so a decorated
+     corner stays at the end of the letter it belongs to, however long the
+     letter grows. They sit behind the writing and the stickers. */
+  .dl-paper-top,
+  .dl-paper-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 300px;
+    z-index: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 500px 600px;
+  }
+  .dl-paper-top { top: 0; background-position: center top; }
+  .dl-paper-bottom { bottom: 0; background-position: center bottom; }
   /* subtle remaining content cue */
   .scroll-cue {
     pointer-events: none;

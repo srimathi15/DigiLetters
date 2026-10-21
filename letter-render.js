@@ -36,6 +36,37 @@
     return cy + halfH;
   }
 
+  /* The paper sheet is one 500 x 600 picture, and some papers are decorated
+     at the corners. A scrolling letter can be any length, so repeating the
+     whole sheet would repeat those corners down the page. Instead the paper
+     is built in three parts: the top of the sheet, the bottom of the sheet,
+     and a plain strip from the middle of the same sheet that repeats between
+     them. The strip is mirrored, so it joins to itself without a seam. */
+  const PAPER_PIECE = 300;   // letter pixels of the real sheet kept at each end
+
+  function middlePaper(paper) {
+    const cut = String(paper || "").lastIndexOf("/");
+    if (cut < 0) return paper;
+    return `${paper.slice(0, cut)}/middle${paper.slice(cut)}`;
+  }
+
+  /* Paint the three parts onto a surface that can grow. */
+  function paintPaper(surface, paper) {
+    surface.style.backgroundImage = `url('${middlePaper(paper)}')`;
+    surface.style.backgroundRepeat = "repeat-y";
+    surface.style.backgroundSize = `${LETTER_W}px 200px`;
+    surface.style.backgroundPosition = `center ${PAPER_PIECE}px`;
+
+    for (const place of ["top", "bottom"]) {
+      const piece = document.createElement("div");
+      piece.className = `dl-paper-${place}`;
+      piece.setAttribute("aria-hidden", "true");
+      piece.style.backgroundImage = `url('${paper}')`;
+      piece.style.backgroundPosition = `center ${place}`;
+      surface.appendChild(piece);
+    }
+  }
+
   function readLetter() {
     let stickers = [];
     try {
@@ -116,11 +147,8 @@
       surface.style.position = "relative";
       surface.style.width = `${LETTER_W}px`;
       surface.style.minHeight = `${VIEW_H}px`;
-      surface.style.backgroundImage = `url('${letter.paper}')`;
-      surface.style.backgroundRepeat = "repeat-y";
-      surface.style.backgroundSize = "500px auto";
-      surface.style.backgroundPosition = "top center";
       container.appendChild(surface);
+      paintPaper(surface, letter.paper);
       parentEl = surface;
     } else {
       container.classList.remove("dl-scroll-paper");
@@ -412,6 +440,8 @@
     LETTER_W,
     LETTER_H,
     VIEW_H,
+    paintPaper,
+    middlePaper,
     LETTER_FONTS,
     readLetter,
     isEmpty,
