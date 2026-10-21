@@ -83,6 +83,7 @@ async function initPreview() {
             height: p.height,
             rotation: p.rotation,
             zIndex: p.zIndex,
+            frame: p.frame,
           };
         });
         const voice = snap.voice ? {

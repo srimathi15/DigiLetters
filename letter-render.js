@@ -263,6 +263,8 @@
         frame.style.height = "100%";
         frame.style.pointerEvents = "none";
         wrap.appendChild(frame);
+        // the polaroid above is the fallback; a chosen frame replaces it
+        if (window.DigiFrames) window.DigiFrames.apply(wrap, p.frame);
 
         parentEl.appendChild(wrap);
       });

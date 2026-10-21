@@ -26,7 +26,7 @@ window.markEdited = markEdited;
    because choosing a paper is the other way a new letter begins. */
 (function clearFinishedLetter() {
   if (localStorage.getItem('letterFinished') !== '1') return;
-  ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished']
+  ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
     .forEach((key) => localStorage.removeItem(key));
   try {
     // the photos and the voice note live in IndexedDB, not localStorage
@@ -53,7 +53,11 @@ window.markEdited = markEdited;
   const hasMedia = Boolean(localStorage.getItem("mediaRevision"));
   const isNonEmptyDraft = Boolean((draft && draft.trim()) || hasStickers || hasMedia);
 
-  if (!localStorage.getItem(SNAPSHOT_KEY)) {
+  // Only a draft written before the shared-scroll layout (it has no
+  // "letterLayout" yet) needs a safety copy. A current draft is already
+  // safe, and a copy would keep the words in the browser after the writer
+  // clears the letter or sends it.
+  if (!localStorage.getItem(SNAPSHOT_KEY) && !localStorage.getItem("letterLayout")) {
     const template = localStorage.getItem("selectedTemplate");
     const font = localStorage.getItem("selectedFont");
     const size = localStorage.getItem("selectedTextSize");
@@ -484,7 +488,7 @@ async function clearTheLetter() {
   } catch {
     /* the letter is cleared anyway; leftover media is replaced on the next edit */
   }
-  ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished']
+  ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
     .forEach((key) => localStorage.removeItem(key));
   try { sessionStorage.removeItem('showLastLink'); } catch {}
 }

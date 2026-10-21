@@ -6,5 +6,4 @@
 User-agent: *
 Allow: /
 
-# PENDING (needs the live https address): add a sitemap line, for example
-# Sitemap: https://LIVE-ADDRESS/sitemap.xml
+Sitemap: https://digiletters-by-skye.netlify.app/sitemap.xml

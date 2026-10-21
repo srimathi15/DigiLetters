@@ -15,8 +15,9 @@ const FILES = [
   // browser scripts
   "script.js", "sticker-canvas.js", "sticker-picker.js", "letter-render.js", "stage-common.js",
   "seal.js", "view.js", "letter-store.js", "firebase.js", "media-draft.js", "media-tools.js",
+  "photo-frames.js",
   // styles and indexing
-  "src/output.css", "robots.txt",
+  "src/output.css", "robots.txt", "sitemap.xml",
 ];
 const FOLDERS = ["assets"];
 

@@ -129,6 +129,9 @@ function cleanSticker(s, isSharedScroll = false) {
   };
 }
 
+// Keep in sync with photo-frames.js. "polaroid" is the default and is not stored.
+const PHOTO_FRAMES = ["deckle", "corners", "tape"];
+
 function cleanPhoto(p, isSharedScroll = false) {
   if (!p) return null;
   const id = typeof p.id === "string" ? p.id.slice(0, 64) : "";
@@ -143,6 +146,7 @@ function cleanPhoto(p, isSharedScroll = false) {
     height: h,
     rotation: num(p.rotation, -360, 360, 0),
     zIndex: num(p.zIndex, 20, 1000, 20),
+    ...(PHOTO_FRAMES.includes(p.frame) ? { frame: p.frame } : {}),
     ...(p.photoDoc !== undefined ? { photoDoc: Math.max(0, Math.floor(Number(p.photoDoc) || 0)) } : {}),
     ...(p.thumbDoc !== undefined ? { thumbDoc: Math.max(0, Math.floor(Number(p.thumbDoc) || 0)) } : {}),
   };
@@ -469,6 +473,7 @@ export async function loadLetter(id) {
         height: p.height,
         rotation: p.rotation,
         zIndex: p.zIndex,
+        ...(p.frame ? { frame: p.frame } : {}),
       };
     }).filter(Boolean);
 

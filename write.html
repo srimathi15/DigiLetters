@@ -80,6 +80,29 @@
               </div>
               <button type="button" id="sticker-opacity-reset" class="text-xs text-tan hover:text-parch underline-offset-4 hover:underline select-none">Reset</button>
             </div>
+
+            <!-- photo frame panel: shown over media tools when a photo is selected -->
+            <div id="photo-frame-panel" class="absolute inset-x-0 top-0 z-10 hidden items-center gap-3 rounded-xl border border-tan/30 bg-[rgba(30,19,11,0.92)] px-3 py-1 text-xs text-cream shadow-sm" role="group" aria-label="Photo frame">
+              <span class="font-type text-xs uppercase tracking-wider text-tan/90 select-none">Frame</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-frame-choice="polaroid" aria-pressed="false" aria-label="Polaroid frame" title="Polaroid" class="frame-choice">
+                  <span class="frame-choice-photo" style="left:11.2%;top:9.2%;width:78.2%;height:67.7%"></span>
+                  <img src="assets/ui/frame-polaroid.png" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                </button>
+                <button type="button" data-frame-choice="deckle" aria-pressed="false" aria-label="Old print frame" title="Old print" class="frame-choice">
+                  <span class="frame-choice-photo" style="left:7.72%;top:5.92%;width:84.57%;height:84.02%"></span>
+                  <img src="assets/ui/frame-deckle.png" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                </button>
+                <button type="button" data-frame-choice="corners" aria-pressed="false" aria-label="Photo corners frame" title="Photo corners" class="frame-choice">
+                  <span class="frame-choice-photo" style="left:2.47%;top:1.89%;width:95.06%;height:96.21%"></span>
+                  <img src="assets/ui/frame-corners.png" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                </button>
+                <button type="button" data-frame-choice="tape" aria-pressed="false" aria-label="Taped frame" title="Taped" class="frame-choice">
+                  <span class="frame-choice-photo" style="left:6.79%;top:7.57%;width:86.42%;height:87.1%"></span>
+                  <img src="assets/ui/frame-tape.png" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                </button>
+              </div>
+            </div>
           </div>
 
           <p id="record-time" class="mt-1.5 text-sm text-cream" role="status"></p>
@@ -262,6 +285,7 @@
   <script src="script.js"></script>
   <script type="module" src="sticker-picker.js"></script>
   <script src="assets/vendor/interactjs/interact.min.js"></script>
+  <script src="photo-frames.js"></script>
   <script src="sticker-canvas.js" defer></script>
   <script src="media-tools.js" defer></script>
 </body>

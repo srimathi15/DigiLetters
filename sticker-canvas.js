@@ -253,11 +253,11 @@ function saveStickers(canvas) {
   const stickers = [...canvas.querySelectorAll(".dl-sticker-wrap:not([data-photo-id])")].map(stickerStateFromWrap);
   const photos = [...canvas.querySelectorAll(".dl-sticker-wrap[data-photo-id]")];
   if (window.DigiMedia && (photos.length || canvas.dataset.photosRestored === "true")) {
-    const layouts = photos.map(w => ({ id: w.dataset.photoId, ...stickerStateFromWrap(w) }));
+    const layouts = photos.map(w => ({ id: w.dataset.photoId, frame: w.dataset.frame || "polaroid", ...stickerStateFromWrap(w) }));
     DigiMedia.edit(s => {
       s.photos = s.photos.filter(p => layouts.some(l => l.id === p.id)).map(p => {
         const l = layouts.find(l => l.id === p.id);
-        return { ...p, x: l.x, y: l.y, width: l.width, height: l.height, rotation: l.rotation, zIndex: l.zIndex };
+        return { ...p, x: l.x, y: l.y, width: l.width, height: l.height, rotation: l.rotation, zIndex: l.zIndex, frame: l.frame };
       });
     }).catch(e => document.dispatchEvent(new CustomEvent('media-error', { detail: e.message })));
   }
@@ -337,12 +337,14 @@ function updateOpacityPanel(wrap) {
   const mediaRow = document.getElementById("media-tools-row");
   if (!panel) return;
   const isRecording = !document.getElementById("voice-stop")?.classList.contains("hidden");
+  // A selected photo gets the frame panel instead of the opacity panel.
+  updateFramePanel(wrap && wrap.dataset.photoId && !isRecording ? wrap : null);
   // Ordinary stickers and washi only; exclude photos (dataset.photoId), active voice recording, and null/unselected
   if (!wrap || wrap.dataset.photoId || isRecording) {
     currentSelectedSticker = null;
     panel.classList.add("hidden");
     panel.classList.remove("flex");
-    mediaRow?.classList.remove("invisible", "pointer-events-none");
+    if (!currentFramePhoto) mediaRow?.classList.remove("invisible", "pointer-events-none");
     return;
   }
   currentSelectedSticker = wrap;
@@ -355,6 +357,45 @@ function updateOpacityPanel(wrap) {
   const val = document.getElementById("sticker-opacity-val");
   if (slider) slider.value = String(percent);
   if (val) val.textContent = `${percent}%`;
+}
+
+/* ---------- photo frame panel ---------- */
+var currentFramePhoto = null; // var: read by updateOpacityPanel, which is defined above
+
+function updateFramePanel(wrap) {
+  const panel = document.getElementById("photo-frame-panel");
+  const mediaRow = document.getElementById("media-tools-row");
+  if (!panel) return;
+  currentFramePhoto = wrap || null;
+  if (!wrap) {
+    panel.classList.add("hidden");
+    panel.classList.remove("flex");
+    return;
+  }
+  panel.classList.remove("hidden");
+  panel.classList.add("flex");
+  mediaRow?.classList.add("invisible", "pointer-events-none");
+  const current = wrap.dataset.frame || "polaroid";
+  panel.querySelectorAll("[data-frame-choice]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.frameChoice === current));
+  });
+}
+
+function setupFramePanel(canvas) {
+  const panel = document.getElementById("photo-frame-panel");
+  if (!panel) return;
+  ["pointerdown", "mousedown", "touchstart", "click"].forEach((evt) => {
+    panel.addEventListener(evt, (e) => e.stopPropagation());
+  });
+  panel.querySelectorAll("[data-frame-choice]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const wrap = currentFramePhoto;
+      if (!wrap || !window.DigiFrames || !wrap.isConnected) return;
+      window.DigiFrames.apply(wrap, b.dataset.frameChoice);
+      updateFramePanel(wrap);
+      saveStickers(canvas);
+    });
+  });
 }
 
 function resetHandlePositions(wrap) {
@@ -742,6 +783,7 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
     const frame = document.createElement('img');
     frame.src = 'assets/ui/frame-polaroid.png'; frame.alt = ''; frame.className = 'dl-photo-frame';
     frame.draggable = false; wrap.appendChild(frame);
+    window.DigiFrames?.apply(wrap, sticker.frame);
   }
 
   const controlFrame = document.createElement("div");
@@ -892,6 +934,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.closest(".dl-sticker-wrap")) return;
     clearStickerSelection(canvas);
   });
+
+  setupFramePanel(canvas);
 
   const panel = document.getElementById("sticker-opacity-panel");
   const slider = document.getElementById("sticker-opacity-slider");

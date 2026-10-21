@@ -303,7 +303,7 @@
       if (clamped.x !== p.x || clamped.y !== p.y) {
         clampedUpdates.push({ id: p.id, x: clamped.x, y: clamped.y });
       }
-      createPlacedSticker(canvas,{file:u,name:'Your photo',photoId:p.id},{ ...p, x: clamped.x, y: clamped.y, width: w, height: h, zIndex: z },false);
+      createPlacedSticker(canvas,{file:u,name:'Your photo',photoId:p.id,frame:p.frame},{ ...p, x: clamped.x, y: clamped.y, width: w, height: h, zIndex: z },false);
     });
     if (clampedUpdates.length > 0) {
       M.edit(s => {
@@ -354,7 +354,7 @@
         p.zIndex = top + 1;
         await M.edit(s=>s.photos.push(p));added++;
       }
-      status(`${added} photo${added===1?'':'s'} saved on this device. Tap a photo to move, resize, rotate or delete it.`);
+      status(`${added} photo${added===1?'':'s'} saved on this device. Tap a photo to move, resize, rotate or delete it, or to choose its frame.`);
     } catch(e) {report(e);}
     finally {busy=false;restorePhotos();refresh();}
   }
