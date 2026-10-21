@@ -180,6 +180,15 @@
           <p id="last-link-status" class="mt-1 text-right text-xs text-tan" role="status"></p>
         </div>
 
+        <!-- asked before the desk is cleared, because this cannot be undone -->
+        <div id="start-over-card" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-[rgba(30,19,11,0.72)] px-4 py-3">
+          <p class="text-sm text-parch">Clear this letter and start a new one? The writing, stickers, photos and voice note are all removed, and this cannot be undone.</p>
+          <div class="mt-2 flex justify-end gap-4 text-sm">
+            <button type="button" id="start-over-yes" class="text-tan underline-offset-4 hover:underline">Clear it</button>
+            <button type="button" id="start-over-no" class="text-tan underline-offset-4 hover:underline">Keep writing</button>
+          </div>
+        </div>
+
         <!-- the letter: always 500 letter pixels wide, scaled to fit the screen -->
         <div id="letter-frame" class="relative mx-auto mt-4 aspect-[5/7] w-full max-w-[500px]">
           <div id="letter-canvas" class="dl-scroll-paper absolute left-0 top-0 h-[700px] w-[500px] origin-top-left overflow-x-hidden overflow-y-auto shadow-paper select-none">
@@ -189,7 +198,7 @@
               <div class="dl-paper-top" aria-hidden="true"></div>
               <div class="dl-paper-bottom" aria-hidden="true"></div>
               <textarea id="letter-editor" class="letter-ink relative z-10 block w-full resize-none border-0 bg-transparent outline-none focus:outline-none" placeholder="Dear…" aria-label="Your letter" maxlength="5000"></textarea>
-              <div id="voice-preview" class="dl-voice-wrap z-20 hidden" style="touch-action: none;">
+              <div id="voice-preview" class="dl-voice-wrap z-20 hidden">
                 <img id="voice-tag-img" src="assets/ui/voice-tag.png" alt="" class="pointer-events-none block h-full w-full select-none" draggable="false">
                 <div class="pointer-events-none absolute inset-y-0 left-[36%] right-[5%] flex items-center">
                   <div class="flex w-full items-center justify-between gap-1">
@@ -214,9 +223,10 @@
           </div>
         </div>
 
-        <div class="mx-auto mt-3 flex max-w-[500px] items-center justify-between text-sm text-tan">
+        <div class="mx-auto mt-3 flex max-w-[500px] items-center justify-between gap-3 text-sm text-tan">
           <span id="save-hint" class="opacity-0 transition-opacity duration-300" aria-live="polite">Saved</span>
           <span class="hidden sm:inline">Tap a sticker to select it. Drag to move.</span>
+          <button type="button" id="start-over" class="shrink-0 text-tan underline-offset-4 hover:text-parch hover:underline">Start a new letter</button>
         </div>
       </section>
 

@@ -465,3 +465,40 @@ if (editor && sessionStorage.getItem('dlArrive') === 'unseal') {
 
   document.getElementById('last-link-close')?.addEventListener('click', close);
 })();
+
+/* ---------- starting a new letter on purpose ---------- */
+/* The desk keeps an unsent letter through a refresh, a closed tab or a flat
+   battery, and clears itself only once a letter has been sent. So this is
+   the way out for a letter the writer has decided against: it asks first,
+   because nothing here can be undone, and then starts again at the paper. */
+(function startOver() {
+  const btn = document.getElementById('start-over');
+  const card = document.getElementById('start-over-card');
+  if (!btn || !card) return;
+
+  const hide = () => card.classList.add('hidden');
+
+  btn.addEventListener('click', () => {
+    if (!card.classList.contains('hidden')) return hide();
+    card.classList.remove('hidden');
+    // the card sits above the letter, so bring it into view from down here
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    document.getElementById('start-over-no')?.focus();
+  });
+
+  document.getElementById('start-over-no')?.addEventListener('click', hide);
+
+  document.getElementById('start-over-yes')?.addEventListener('click', async (event) => {
+    event.currentTarget.disabled = true;
+    try {
+      // the photos and the voice note live in IndexedDB, not localStorage
+      await window.DigiMedia?.clear?.();
+    } catch {
+      /* the letter is cleared anyway; leftover media is replaced on the next edit */
+    }
+    ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished']
+      .forEach((key) => localStorage.removeItem(key));
+    try { sessionStorage.removeItem('showLastLink'); } catch {}
+    window.location.href = 'templates.html';
+  });
+})();

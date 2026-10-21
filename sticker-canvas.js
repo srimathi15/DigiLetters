@@ -35,8 +35,12 @@ function injectStyles() {
   // --inv is 1 / scale, so handles stay the same size on screen
   // no matter how small the letter is drawn.
   style.textContent = `
-    .dl-sticker-wrap { touch-action: none; cursor: grab; }
-    .dl-sticker-wrap:active { cursor: grabbing; }
+    /* Until it is tapped, a sticker is just part of the paper: the finger
+       scrolls the letter straight through it. Tapping selects it, and only
+       then does it move, turn or resize. */
+    .dl-sticker-wrap { touch-action: auto; cursor: pointer; }
+    .dl-sticker-wrap.dl-selected { touch-action: none; cursor: grab; }
+    .dl-sticker-wrap.dl-selected:active { cursor: grabbing; }
 
     /* Screen-space minimum touch/drag target for small unselected stickers */
     .dl-sticker-wrap::before {
@@ -467,10 +471,22 @@ function updateHandlePositions(wrap, canvas) {
   }
 }
 
+/* Moving is switched on only while something is selected, so a drag that
+   starts on an unselected sticker never steals the scroll. */
+function setDragEnabled(el, on) {
+  if (!el || !window.interact) return;
+  try {
+    interact(el).draggable(Boolean(on));
+  } catch {
+    /* the element has no interact binding yet */
+  }
+}
+
 function clearStickerSelection(canvas) {
   flushPendingOpacity(canvas);
   canvas.querySelectorAll(".dl-sticker-wrap.dl-selected").forEach((el) => {
     el.classList.remove("dl-selected");
+    setDragEnabled(el, false);
     resetHandlePositions(el);
   });
   updateOpacityPanel(null);
@@ -482,8 +498,12 @@ function selectSticker(canvas, wrap) {
   }
   clearStickerSelection(canvas);
   wrap.classList.add("dl-selected");
+  setDragEnabled(wrap, true);
   const voiceTag = document.getElementById("voice-preview");
-  if (voiceTag) voiceTag.classList.remove("dl-selected");
+  if (voiceTag) {
+    voiceTag.classList.remove("dl-selected");
+    setDragEnabled(voiceTag, false);
+  }
 
   // bring selected item forward across stickers, photos, and active voice tag
   const others = [...canvas.querySelectorAll(".dl-sticker-wrap, #voice-preview:not(.hidden)")].filter(el => el !== wrap);
@@ -511,6 +531,7 @@ function setPosition(wrap, x, y) {
 function enableStickerInteract(canvas, wrapperEl) {
   interact(wrapperEl)
     .draggable({
+      enabled: false, // switched on by selectSticker when the sticker is tapped
       ignoreFrom: ".dl-handle",
       listeners: {
         start() {
@@ -992,6 +1013,7 @@ function updateScrollCue(canvas) {
 
 window.DigiCanvas = {
   getDocHeight,
+  setDragEnabled,
   updateDocHeight,
   updateScrollCue,
   clampPosition,

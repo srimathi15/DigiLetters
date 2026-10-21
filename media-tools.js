@@ -278,6 +278,7 @@
       setPlayIcon(false);
       showTime(0,0);
       $('voice-preview').classList.remove('dl-selected');
+      window.DigiCanvas?.setDragEnabled?.($('voice-preview'), false);
       $('voice-preview').style.zIndex = '';
       $('voice-preview').style.transform = '';
       delete $('voice-preview').dataset.rotation;
@@ -454,9 +455,15 @@
     function getScale() {
       return parseFloat(canvas.dataset.scale) || 1;
     }
+    const setDrag = (target, on) => window.DigiCanvas?.setDragEnabled?.(target, on);
+
     function selectTag() {
-      canvas.querySelectorAll('.dl-sticker-wrap.dl-selected').forEach(s => s.classList.remove('dl-selected'));
+      canvas.querySelectorAll('.dl-sticker-wrap.dl-selected').forEach(s => {
+        s.classList.remove('dl-selected');
+        setDrag(s, false);
+      });
       el.classList.add('dl-selected');
+      setDrag(el, true);   // only a selected tag moves, so a drag never steals the scroll
       const others = [...canvas.querySelectorAll('.dl-sticker-wrap')];
       const maxOtherZ = others.length ? Math.max(...others.map(c => parseInt(c.style.zIndex, 10) || 20)) : 19;
       const currentZ = parseInt(el.style.zIndex, 10) || 20;
@@ -548,6 +555,7 @@
 
     interact(el)
       .draggable({
+        enabled: false, // switched on by selectTag when the tag is tapped
         ignoreFrom: '#voice-play-btn, #voice-delete, #voice-rotate, .dl-resize-handle, .dl-voice-handle, .dl-rotate-handle',
         listeners: {
           start() {
@@ -635,13 +643,21 @@
       selectTag();
     });
 
+    // a tap on the tag selects it; the handles and dragging follow from that
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectTag();
+    });
+
     canvas.addEventListener('click', (e) => {
       if (e.target.closest('#voice-preview')) return;
       el.classList.remove('dl-selected');
+      setDrag(el, false);
     });
 
     document.addEventListener('sticker-selected', () => {
       el.classList.remove('dl-selected');
+      setDrag(el, false);
     });
 
     el.tabIndex = 0;

@@ -335,8 +335,10 @@ meter::-moz-meter-bar { background: #C9A876; border-radius: 9999px; }
 .voice-letter audio { width:100%;height:44px; }
 
 /* Voice tag placed on the letter paper */
-.dl-voice-wrap { position:absolute;touch-action:none;cursor:grab;user-select:none; }
-.dl-voice-wrap:active { cursor:grabbing; }
+/* Like a sticker: until it is tapped the finger scrolls the letter through it. */
+.dl-voice-wrap { position:absolute;touch-action:auto;cursor:pointer;user-select:none; }
+.dl-voice-wrap.dl-selected { touch-action:none;cursor:grab; }
+.dl-voice-wrap.dl-selected:active { cursor:grabbing; }
 .dl-voice-wrap.dl-selected { outline:calc(2px * var(--inv, 1)) dashed #7A1F2B;outline-offset:calc(3px * var(--inv, 1)); }
 .dl-voice-handle { position:absolute;width:calc(22px * var(--inv, 1));height:calc(22px * var(--inv, 1));border-radius:50%;display:none;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4);touch-action:none;font-family:'Special Elite', monospace;font-size:calc(14px * var(--inv, 1));line-height:1;user-select:none;z-index:5; }
 .dl-voice-wrap.dl-selected .dl-voice-handle, .dl-voice-wrap:hover .dl-voice-handle, .dl-voice-wrap:focus-within .dl-voice-handle { display:flex; }
