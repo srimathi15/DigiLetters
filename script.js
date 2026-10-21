@@ -185,6 +185,9 @@ templateCards.forEach(card => {
   card.addEventListener('click', () => {
     localStorage.setItem('selectedTemplate', card.dataset.template);
     markEdited();
+    // they have committed to a letter, so the last one's link is no longer
+    // what they are looking for
+    try { sessionStorage.removeItem('showLastLink'); } catch {}
     window.location.href = 'write.html';
   });
 });
@@ -468,9 +471,36 @@ if (editor && sessionStorage.getItem('dlArrive') === 'unseal') {
 
 /* ---------- starting a new letter on purpose ---------- */
 /* The desk keeps an unsent letter through a refresh, a closed tab or a flat
-   battery, and clears itself only once a letter has been sent. So this is
-   the way out for a letter the writer has decided against: it asks first,
-   because nothing here can be undone, and then starts again at the paper. */
+   battery, and clears itself only once a letter has been sent. A browser
+   cannot tell "I have finished with this" apart from "the page went away",
+   so the writer has to say so. They are asked in the two places where they
+   would think of it: on the desk, and on the paper chooser where a letter
+   begins. */
+
+async function clearTheLetter() {
+  try {
+    // the photos and the voice note live in IndexedDB, not localStorage
+    await window.DigiMedia?.clear?.();
+  } catch {
+    /* the letter is cleared anyway; leftover media is replaced on the next edit */
+  }
+  ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished']
+    .forEach((key) => localStorage.removeItem(key));
+  try { sessionStorage.removeItem('showLastLink'); } catch {}
+}
+
+function letterInProgress() {
+  if ((localStorage.getItem('letterDraft') || '').trim()) return true;
+  if (localStorage.getItem('mediaRevision')) return true;
+  try {
+    const stickers = JSON.parse(localStorage.getItem('letterStickers') || '[]');
+    return Array.isArray(stickers) && stickers.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/* On the desk: a way out for a letter the writer has decided against. */
 (function startOver() {
   const btn = document.getElementById('start-over');
   const card = document.getElementById('start-over-card');
@@ -490,15 +520,31 @@ if (editor && sessionStorage.getItem('dlArrive') === 'unseal') {
 
   document.getElementById('start-over-yes')?.addEventListener('click', async (event) => {
     event.currentTarget.disabled = true;
-    try {
-      // the photos and the voice note live in IndexedDB, not localStorage
-      await window.DigiMedia?.clear?.();
-    } catch {
-      /* the letter is cleared anyway; leftover media is replaced on the next edit */
-    }
-    ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished']
-      .forEach((key) => localStorage.removeItem(key));
-    try { sessionStorage.removeItem('showLastLink'); } catch {}
+    await clearTheLetter();
     window.location.href = 'templates.html';
+  });
+})();
+
+/* On the paper chooser: says that a letter is already waiting, so picking a
+   sheet is never a surprise. Picking one is still allowed and still means
+   "change my paper", which is what this page offers. */
+(function noticeLetterInProgress() {
+  const card = document.getElementById('in-progress-card');
+  if (!card || !letterInProgress()) return;
+  card.classList.remove('hidden');
+
+  const confirmPanel = document.getElementById('in-progress-confirm');
+  document.getElementById('in-progress-new')?.addEventListener('click', () => {
+    confirmPanel?.classList.toggle('hidden');
+    document.getElementById('in-progress-no')?.focus();
+  });
+  document.getElementById('in-progress-no')?.addEventListener('click', () => {
+    confirmPanel?.classList.add('hidden');
+  });
+  document.getElementById('in-progress-yes')?.addEventListener('click', async (event) => {
+    event.currentTarget.disabled = true;
+    await clearTheLetter();
+    // start the page again, so the chosen-paper mark and this card are right
+    window.location.reload();
   });
 })();

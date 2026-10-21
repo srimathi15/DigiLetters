@@ -34,6 +34,33 @@
       <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-cream/85">Tap a sheet to start writing on it. You can come back and change it any time.</p>
     </div>
 
+    <!-- shown when there is already a letter on the desk, so that choosing a
+         sheet here is never a surprise -->
+    <div id="in-progress-card" class="mx-auto mt-6 hidden max-w-xl rounded-2xl border border-tan/40 bg-[rgba(30,19,11,0.72)] px-4 py-3 text-left">
+      <p class="text-sm text-parch">You have a letter on the desk already. Choosing a sheet below changes its paper and keeps everything you have written.</p>
+      <div class="mt-2 flex flex-wrap items-center justify-end gap-4 text-sm">
+        <a href="write.html" class="text-tan underline-offset-4 hover:text-parch hover:underline">Open my letter</a>
+        <button type="button" id="in-progress-new" class="text-tan underline-offset-4 hover:text-parch hover:underline">Start a new letter</button>
+      </div>
+      <div id="in-progress-confirm" class="mt-3 hidden border-t border-tan/30 pt-3">
+        <p class="text-sm text-parch">Clear that letter? The writing, stickers, photos and voice note are all removed, and this cannot be undone.</p>
+        <div class="mt-2 flex justify-end gap-4 text-sm">
+          <button type="button" id="in-progress-yes" class="text-tan underline-offset-4 hover:text-parch hover:underline">Clear it</button>
+          <button type="button" id="in-progress-no" class="text-tan underline-offset-4 hover:text-parch hover:underline">Keep it</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- the link to the letter that was just sent, offered once -->
+    <div id="last-link-note" class="mx-auto mt-6 hidden max-w-xl rounded-2xl border border-tan/40 bg-[rgba(30,19,11,0.72)] px-4 py-3 text-left">
+      <p class="text-sm text-parch">Your last letter was sent, so the desk is clear for a new one.</p>
+      <div class="mt-2 flex justify-end gap-4 text-sm">
+        <button type="button" id="last-link-copy" class="text-tan underline-offset-4 hover:text-parch hover:underline">Copy its link</button>
+        <button type="button" id="last-link-close" class="text-tan underline-offset-4 hover:text-parch hover:underline">Hide</button>
+      </div>
+      <p id="last-link-status" class="mt-1 text-right text-xs text-tan" role="status"></p>
+    </div>
+
     <div class="mt-8 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
       <button type="button" data-template="assets/templates/Paper-plain.jpg" aria-pressed="false"
         class="group rounded-xl p-2 text-left transition hover:bg-white/5 aria-pressed:bg-white/10 aria-pressed:ring-2 aria-pressed:ring-tan">
