@@ -19,12 +19,14 @@
     # microphone and camera stay allowed for this site only (voice notes and photos).
     Permissions-Policy = "microphone=(self), camera=(self), geolocation=(), payment=(), usb=()"
 
-# Letters: never indexed, and the link is never passed on to other sites.
+# Letters: never indexed, and the link itself is never passed on to other sites
+# (only the site name is sent, which Google needs for the API key restriction).
 [[headers]]
   for = "/view.html"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
-    Referrer-Policy = "no-referrer"
+    # origin only: never the page address, which holds the letter's secret id
+    Referrer-Policy = "strict-origin"
 
 [[headers]]
   for = "/templates.html"
