@@ -77,7 +77,7 @@ Still to do by the owner:
 
 ## Contact
 
-Instagram [@__theskyediaries__](https://www.instagram.com/__theskyediaries__/)
+Instagram [@the.builder.diaries](https://www.instagram.com/the.builder.diaries/)
 or email srimathiravichandran115@gmail.com.
 
-— Celestia Skye
+— Srimathi

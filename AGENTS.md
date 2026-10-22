@@ -58,7 +58,7 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   to Behind the Letters, Instagram and Email. write and seal add
   `pb-28 sm:pb-10` so their fixed phone bars do not cover it.
 - Public contact (the only two): Instagram
-  https://www.instagram.com/__theskyediaries__/ (new tab, rel noopener) and
+  https://www.instagram.com/the.builder.diaries/ (new tab, rel noopener) and
   mailto:srimathiravichandran115@gmail.com. No donations.
 - Indexing: index and about are indexable. templates, write, seal and 404
   have robots noindex; view has noindex, nofollow. robots.txt allows all
@@ -203,7 +203,7 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - about.html "Behind the Letters": the page is a letter on Paper-plain.jpg
   (`.about-letter`, flowing text, not the 500 x 600 canvas), with washi
   tape, a bird stamp and a fern. Story text is approved by the owner; do not
-  reword it or add personal details. Signed "— Celestia Skye". Then a
+  reword it or add personal details. Signed "— Srimathi". Then a
   "How your letters are kept" panel (removal requests by Instagram or email,
   no promised response time). The 30-day retention line is live: the nightly
   cleanup job is on and has been checked (see "Media" below).
