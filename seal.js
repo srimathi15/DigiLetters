@@ -632,9 +632,11 @@ async function writeAnother(event) {
   event.preventDefault();
   if (readSent()) {
     try { await window.DigiMedia?.clear(); } catch { showSendError("failed");return; }
-    ["letterDraft", "letterStickers", "letterSealed", "selectedTemplate", "letterFinished"].forEach((k) =>
+    ["letterDraft", "letterStickers", "letterSealed", "selectedTemplate", "letterFinished", "letterDraftSnapshot_preSharedScroll"].forEach((k) =>
       localStorage.removeItem(k)
     );
+    // the paper chooser offers the link to the letter just sent, once
+    try { sessionStorage.setItem("showLastLink", "1"); } catch {}
   }
   clearPreviewPhotoUrls();
   window.location.href = "templates.html";
