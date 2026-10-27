@@ -352,10 +352,21 @@ if (stickersBtn && drawer) {
   setDrawer(false);
   // on desktop the panel is always shown beside the letter
   phoneLayout.addEventListener('change', () => setDrawer(false));
-  // On phones, close the drawer after a sticker is added so it can be seen
+  // On phones, close the drawer after a sticker is added so it can be seen.
+  // For a moment afterwards, a stray click from that same tap is ignored, so it
+  // cannot land on the Seal & send bar that was underneath the sticker.
+  let ignoreClicksUntil = 0;
+  document.addEventListener('click', (e) => {
+    if (performance.now() < ignoreClicksUntil && !drawer.contains(e.target)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
   ['sticker-selected', 'sticker-place'].forEach(name => {
     document.addEventListener(name, () => {
-      if (phoneLayout.matches) setDrawer(false);
+      if (!phoneLayout.matches) return;
+      setDrawer(false);
+      ignoreClicksUntil = performance.now() + 500;
     });
   });
 }
