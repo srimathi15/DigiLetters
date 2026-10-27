@@ -210,6 +210,13 @@ function enableThumbPointerPlace(wrapper, img, payload) {
   wrapper.addEventListener("pointerup", endPointer);
   wrapper.addEventListener("pointercancel", endPointer);
 
+  // On phones the tap is already handled on pointerup, and the drawer closes
+  // straight away. Cancelling the touch's follow-up "click" stops it from
+  // falling through to whatever is underneath (the Seal & send bar).
+  wrapper.addEventListener("touchend", (e) => {
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+
   wrapper.addEventListener("click", () => {
     if (ignoreNextClick) {
       ignoreNextClick = false;
