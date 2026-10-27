@@ -211,6 +211,13 @@
     width: min(100%, 26rem, calc((100vh - 190px) * 0.6316));
     width: min(100%, 26rem, calc((100svh - 190px) * 0.6316));
   }
+  /* Both envelope stages (this page and the seal page) are 1200 x 1900 inside,
+     scaled down to fit. Clipping stops that full size from widening the page:
+     on phones it made the browser zoom the page out, which stretched the desk
+     behind the envelope until the animation ended. */
+  #seal-frame {
+    overflow: hidden;
+  }
   /* recipient page: the letter to read, as wide as the screen allows (5:6 like the paper) */
   .read-frame {
     width: min(100%, 40rem);

@@ -356,11 +356,64 @@ function setOpenLook() {
   S.setFaces(fold, true);
 }
 
-function finishOpening() {
+async function finishOpening() {
   rememberOpened(currentLetter.id);
+  // the reading view's paper, stickers and photos were fetched while the
+  // envelope waited; on a slow connection, hold the open letter a moment
+  // longer rather than hand over to a half-painted page
+  await Promise.race([readingImagesReady, new Promise((r) => setTimeout(r, 2500))]);
   const from = stageLetter.getBoundingClientRect(); // where the letter is now
-  showReading(from);
+  showReading(from, holdStage());
   document.dispatchEvent(new CustomEvent("letter-opened", { detail: currentLetter }));
+}
+
+/* Keep the stage (with the open letter on it) pinned on top for a moment
+   while the reading view is drawn underneath, so the hand-over never shows a
+   half-drawn letter. Returns the function that lets go of it. */
+function holdStage() {
+  if (!hasGsap || reducedMotion) return null;
+  const r = envelopeBox.getBoundingClientRect();
+  const frameBefore = $("seal-frame").getBoundingClientRect().top;
+  const props = { position: "fixed", top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, zIndex: "40", pointerEvents: "none", margin: "0" };
+  Object.assign(envelopeBox.style, props);
+  // a pinned box keeps its first child's top margin inside it (in the page
+  // that margin "collapses" outward), so correct by however far it moved
+  const moved = $("seal-frame").getBoundingClientRect().top - frameBefore;
+  if (moved) envelopeBox.style.top = `${r.top - moved}px`;
+  return () => {
+    envelopeBox.classList.add("hidden");
+    Object.keys(props).forEach((p) => (envelopeBox.style[p] = ""));
+  };
+}
+
+/* The reading view paints the paper from different images than the folding
+   letter (a middle strip plus the ends of the sheet). Fetch and decode them,
+   and the stickers, photos and frames, as soon as the letter arrives, so the
+   hand-off from the animation has nothing left to load. */
+let readingImagesReady = Promise.resolve();
+let keptImages = []; // held so the browser keeps them decoded
+function preloadReadingImages(letter) {
+  const urls = new Set();
+  if (letter.paper) {
+    urls.add(letter.paper);
+    if (DigiLetter.middlePaper) urls.add(DigiLetter.middlePaper(letter.paper));
+  }
+  (letter.stickers || []).forEach((s) => s && s.file && urls.add(s.file));
+  const photos = (letter.preparedMedia && letter.preparedMedia.photos) || [];
+  photos.forEach((p) => {
+    const u = p.file || p.url;
+    if (u) urls.add(u);
+    if (window.DigiFrames) urls.add(window.DigiFrames.FRAMES[window.DigiFrames.key(p.frame)].src);
+  });
+  keptImages = [];
+  const loads = [...urls].map((u) => new Promise((done) => {
+    const img = new Image();
+    keptImages.push(img);
+    img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(done);
+    img.onerror = done;
+    img.src = u;
+  }));
+  return Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 6000))]);
 }
 
 /* ---------- reading the letter ---------- */
@@ -447,38 +500,62 @@ function renderReading(letter) {
 
 if (readFrame && window.ResizeObserver) new ResizeObserver(fitReading).observe(readFrame);
 
-function showReading(from) {
+function showReading(from, releaseStage) {
   renderReading(currentLetter);
   $("view-eyebrow").textContent = "Someone wrote to you";
   document.title = "A letter for you · DigiLetters";
   replayBtn.classList.toggle("hidden", !hasGsap);
   show("reading");
+  if (releaseStage) envelopeBox.classList.remove("hidden"); // still pinned on top
   fitReading();
   $("read-heading").focus({ preventScroll: true });
 
   if (!from || !hasGsap || reducedMotion || !from.width) {
+    if (releaseStage) releaseStage();
     if (hasGsap && !reducedMotion) {
       gsap.fromTo(["#read-actions", "#replay-btn"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
     }
     return;
   }
+  // While the letter glides into place it is drawn as one flat picture: a
+  // scrolling area that starts moving the moment it appears is only partly
+  // drawn for a few frames on phones (the "glitch"). Scrolling comes back
+  // as soon as it lands.
+  const isShared = Boolean(currentLetter && currentLetter.layout === "shared-scroll");
+  const scroller = isShared ? readLetter : readTextLayer;
+  if (scroller) scroller.style.overflowY = "hidden";
+  const restoreScroll = () => {
+    if (scroller) scroller.style.overflowY = "auto";
+    updateReadMore();
+  };
   // move the letter from where it was on the stage to its reading place
   const to = readFrame.getBoundingClientRect();
+  const startScale = from.width / to.width;
+  // the reading window can be taller than the folded sheet (500 x 700 against
+  // 500 x 600): start with the extra part tucked away and let it unroll
+  const tucked = Math.max(0, 1 - from.height / (to.height * startScale)) * 100;
+  const hold = releaseStage ? 0.15 : 0;
   gsap.fromTo(
     readFrame,
     {
       x: from.left - to.left,
       y: from.top - to.top,
-      scale: from.width / to.width,
+      scale: startScale,
       transformOrigin: "0 0",
+      clipPath: `inset(0% 0% ${tucked.toFixed(2)}% 0%)`,
     },
-    { x: 0, y: 0, scale: 1, duration: 0.75, ease: "power2.inOut", clearProps: "transform" }
+    {
+      x: 0, y: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)",
+      duration: 0.75, delay: hold, ease: "power2.inOut", clearProps: "transform,clipPath",
+      onStart: () => { if (releaseStage) releaseStage(); },
+      onComplete: restoreScroll,
+    }
   );
   // fromTo with explicit end values: the controls always finish fully visible
   gsap.fromTo(
     ["#read-actions", "#read-more", "#replay-btn"],
     { autoAlpha: 0, y: 12 },
-    { autoAlpha: 1, y: 0, duration: 0.45, delay: 0.55, ease: "power1.out", clearProps: "transform" }
+    { autoAlpha: 1, y: 0, duration: 0.45, delay: 0.55 + hold, ease: "power1.out", clearProps: "transform" }
   );
 }
 
@@ -614,10 +691,13 @@ async function openLetter() {
     if (!letter) return showProblem("notfound");
     currentLetter = letter;
     prepareRecipientMedia(letter);
+    readingImagesReady = preloadReadingImages(letter);
     S.fitStage($("seal-frame"), $("seal-stage"));
     setSealedLook(letter);
     if (openedBefore(letter.id)) {
-      showReading(null); // opened before on this device: straight to the letter
+      // opened before on this device: straight to the letter, once its paper is ready
+      await Promise.race([readingImagesReady, new Promise((r) => setTimeout(r, 2500))]);
+      showReading(null);
       document.dispatchEvent(new CustomEvent("letter-ready", { detail: letter }));
       return;
     }
