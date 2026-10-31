@@ -15,12 +15,21 @@ code and rules really do.
   assets/vendor/interactjs, MIT licence file kept)
 - GSAP 3.15.0: seal, unseal and opening animations (self-hosted,
   assets/vendor/gsap, GreenSock no-charge licence notice kept in the file)
-  Versions and licences: assets/vendor/README.md. No other script CDNs.
+  Versions and licences: assets/vendor/README.md. No other script CDNs, except
+  the Cloudflare Web Analytics beacon below.
 - Firebase Firestore on the free Spark plan: letter documents only.
-  No Storage, no Auth, no Analytics. Firestore Lite 13.0.0 from the gstatic CDN.
-  Never turn on billing (Blaze).
-- Hosting: Netlify (free), from the private GitHub repo. netlify.toml is
-  ready; the Netlify project is not created yet.
+  No Firebase Storage, Auth or Analytics. Firestore Lite 13.0.0 from the gstatic
+  CDN. Never turn on billing (Blaze).
+- Hosting: Netlify (free), from the private GitHub repo, live at
+  https://digiletters-by-skye.netlify.app. A push to main deploys automatically
+  (netlify.toml); there is no deploy command to run.
+- Cloudflare Web Analytics: the beacon script is in index.html only, so it
+  counts home page visits only, not letter recipients.
+  - Never add it to view.html: a letter's address holds its secret ID and must
+    not reach an outside service.
+  - Ask the owner before adding it to any other page.
+  - The owner chose not to mention analytics on the site. Site wording must
+    never claim there is no analytics or tracking.
 
 ## Build commands
 - npm run build:css   Tailwind watcher for development. Never use it on Netlify.
@@ -64,9 +73,10 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   have robots noindex; view has noindex, nofollow. robots.txt allows all
   (noindex only works if the page can be read). Never put letter text in
   titles, descriptions or previews.
-- Metadata: every page has description, og:title, og:description, og:type,
-  og:site_name, og:image. PENDING the live https address: absolute og:image
-  URL, canonical links, sitemap line in robots.txt.
+- Metadata: every page except 404 (description only) has description, og:title,
+  og:description, og:type, og:site_name, og:image. index, about and view use the
+  full https og:image address; write, seal and templates still use a relative
+  path. index and about have canonical links. robots.txt has the sitemap line.
 
 ## Rules
 - No accounts/auth anywhere, ever.
@@ -92,7 +102,7 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
 - letter-render.js (`DigiLetter.readLetter()`, `DigiLetter.renderLetter(el)`)
   draws a saved letter exactly as on the desk. Use it anywhere a finished
-  letter is shown (seal page now, recipient page in Phase 6).
+  letter is shown (seal page and recipient page).
 
 ## The seal page
 - The stage is 1200 x 1900 stage pixels, scaled to fit (seal.js). Letter at
@@ -179,9 +189,9 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - On localhost / 127.0.0.1 the panel shows a note that the link only opens on
   this computer. To test on a phone, open the site on the phone at the
   computer's Wi-Fi address (for example http://192.168.31.154:5500).
-- Before release (Phase 8): restrict the API key to the live domain in Google
-  Cloud console (HTTP referrers; done only after the strict-origin referrer
-  change is live), consider App Check, delete test letters.
+- Owner's launch checklist (README.md; not confirmed done): restrict the API key
+  to the live domain in Google Cloud console (HTTP referrers; done only after the
+  strict-origin referrer change is live), consider App Check, delete test letters.
   Retest on the live https address: WhatsApp makes the link tappable (it does
   not for 192.168.x.x addresses), Share button, one-tap copy, link preview
   (og:image needs a full https URL).
