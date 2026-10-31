@@ -1,0 +1,10 @@
+Copyright (c) 2026 Srimathi. All rights reserved.
+
+The DigiLetters code and artwork may not be copied, changed, published or
+reused without written permission from the owner.
+
+These parts are not owned by Srimathi and keep their own licences:
+
+- Fonts in assets/fonts (see the licence files in that folder)
+- GSAP and interact.js in assets/vendor (see assets/vendor/README.md)
+- Sounds in assets/sounds (see assets/sounds/CREDITS.md)
