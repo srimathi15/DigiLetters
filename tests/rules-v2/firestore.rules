@@ -1,11 +1,10 @@
 rules_version = '2';
 
-// DigiLetters Firestore Security Rules (v2 draft).
+// DigiLetters Firestore Security Rules.
 //
-// STATUS: LOCAL DRAFT with optional whole-letter text formatting (textSize, textAlign).
-// Note: Base v2 rules were published to Firebase project digiletters-ed886 on 14 Oct 2026.
-// The whole-letter formatting fields below are local additions and NOT yet published
-// to the live database. Repository rules files do NOT prove the currently deployed live rules.
+// These match the rules checked against the Firebase console on 31 Oct 2026,
+// including the optional whole-letter formatting fields (textSize, textAlign).
+// A file in the repository does not prove what is live: compare with the console.
 //
 // Key protections:
 //   - Keeps all v1 letter protections and adds v2 letters with media chunks.
