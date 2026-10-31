@@ -41,7 +41,7 @@ the desk controls exists at `write.html?media=1`; media cannot be sent yet.
 | `assets/vendor/` | Self-hosted GSAP and interact.js, with licences (see its README) |
 | `media-draft.js`, `media-tools.js` | Local photo and voice draft (hidden, not sendable yet) |
 | `maintenance/`, `.github/workflows/cleanup.yml` | 30-day cleanup job (dry run until set up) |
-| `firestore.rules.v2.draft` | Tested draft rules, not published |
+| `firestore.rules.v2.draft` | Same text as `firestore.rules`; the tests read this copy |
 | `scripts/copy-public.js` | Copies the public files into `dist/` for Netlify |
 | `netlify.toml`, `robots.txt` | Hosting settings and search-engine rules |
 | `AGENTS.md` | Detailed notes for anyone (or any AI) working on the code |

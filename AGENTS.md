@@ -37,7 +37,8 @@ code and rules really do.
   scripts/copy-public.js copies the public files into dist/ (published).
   A new page or browser script must be added to the FILES list there.
 Always test through Live Server (http://), never by opening files directly.
-The repository stays private. No public source-code link.
+The repository is private for now. The owner plans to make it public after their
+checks are done; only the owner changes this. No public source-code link until then.
 
 ## Aesthetic
 Vintage, candlelit, botanical, parchment textures. Warm ambers, soft
@@ -188,7 +189,7 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - The write page textarea has maxlength 5000 to match the rules.
 - On localhost / 127.0.0.1 the panel shows a note that the link only opens on
   this computer. To test on a phone, open the site on the phone at the
-  computer's Wi-Fi address (for example http://192.168.31.154:5500).
+  computer's Wi-Fi address (for example http://<wifi-address>:5500).
 - Owner's launch checklist (README.md; not confirmed done): restrict the API key
   to the live domain in Google Cloud console (HTTP referrers; done only after the
   strict-origin referrer change is live), consider App Check, delete test letters.
