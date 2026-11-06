@@ -77,7 +77,7 @@ Still to do by the owner:
 
 ## Contact
 
-Instagram [@__theskyediaries__](https://www.instagram.com/__theskyediaries__/)
+Instagram [@\_\_theskyediaries\_\_](https://www.instagram.com/__theskyediaries__/)
 or email srimathiravichandran115@gmail.com.
 
 — Srimathi
