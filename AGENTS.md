@@ -68,7 +68,7 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   to Behind the Letters, Instagram and Email. write and seal add
   `pb-28 sm:pb-10` so their fixed phone bars do not cover it.
 - Public contact (the only two): Instagram
-  https://www.instagram.com/the.builder.diaries/ (new tab, rel noopener) and
+  https://www.instagram.com/__theskyediaries__/ (new tab, rel noopener) and
   mailto:srimathiravichandran115@gmail.com. No donations.
 - Indexing: index and about are indexable. templates, write, seal and 404
   have robots noindex; view has noindex, nofollow. robots.txt allows all
