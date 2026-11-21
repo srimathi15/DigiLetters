@@ -245,8 +245,14 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   job. Runs on schedule because repository variable
   DIGILETTERS_CLEANUP_ENABLED is 'true'; a manual run is a dry run unless
   "execute" is ticked. Deletes descendants before the parent. Signs in to
-  Google through workload identity (no stored key). Checked on 21 Oct 2026:
-  scheduled runs pass and delete nothing until letters are 30 days old.
+  Google through workload identity (no stored key) as the service account
+  digiletters-cleanup, which needs the IAM role Cloud Datastore User to delete.
+  From 10 Nov 2026 every run failed with code 7 (permission denied): the
+  account could find expired letters but not delete them. The owner added the
+  role on 21 Nov 2026 and a manual run with "execute" passed. If runs turn red
+  with code 7 again, check that role first.
+  On a public repository GitHub pauses scheduled jobs after 60 days with no
+  repository activity; re-enable the workflow in the Actions tab if that happens.
 - Draft handling: an unsent letter is kept in the browser (localStorage plus
   IndexedDB media). A sent letter is cleared on the next visit
   (`letterFinished`), with a quiet link to its address kept in `sentLetter`.
