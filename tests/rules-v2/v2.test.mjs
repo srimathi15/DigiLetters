@@ -13,6 +13,8 @@ import {
   where,
   orderBy,
   limit,
+  documentId,
+  startAt,
   Bytes,
   Timestamp,
 } from 'firebase/firestore';
@@ -408,6 +410,7 @@ await t('lines', 'read one approved line', true, async () => {
   const found = await getDocs(query(lines, where('shown', '==', true), where('pick', '>=', 0.1), orderBy('pick'), limit(1)));
   if (found.size !== 1 || found.docs[0].id !== shownLine) throw new Error('wrong line');
 });
+await t('lines', 'three approved lines from a random ID (what the site asks)', true, () => getDocs(query(lines, where('shown', '==', true), orderBy(documentId()), startAt(ID()), limit(3))));
 await t('lines', 'asking for all lines denied', false, () => getDocs(query(lines, limit(1))));
 await t('lines', 'asking for waiting lines denied', false, () => getDocs(query(lines, where('shown', '==', false), limit(1))));
 await t('lines', 'approved lines without a limit denied', false, () => getDocs(query(lines, where('shown', '==', true))));

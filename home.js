@@ -175,6 +175,7 @@
 
   function finish() {
     root.classList.remove("sealed");
+    document.dispatchEvent(new Event("cover-open")); // the personal column loads after this
     inside.inert = false;
     opening = false;
     cover.style.opacity = "";

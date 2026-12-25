@@ -124,7 +124,10 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   owner found it odd). Reduced motion: a fade.
 - The note: every sentence is copied word for word from about.html; never write
   new ones.
-- Order: note, history, "And today, like this" with the six papers.
+- "Someone wrote" (#column, lines.js): one approved line at random, "Read another"
+  and "Leave a line". Never print invented lines; with none, it says so. The database
+  code loads only after the cover is open (`cover-open`) and the column is near.
+- Order: note, the column, history, "And today, like this" with the six papers.
 - Speed: the opening is about 2 s. Moving layers have will-change and keep their
   shadows on an inner `.cover-shade`; a filter on the moving layer itself makes
   it stutter. The cover uses small webp copies in assets/ui/cover, and
@@ -285,10 +288,11 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - firestore.rules: create once with exactly that shape, get by ID, never list,
   update or delete. The record shape in letter-store.js and firestore.rules
   must change together; republish the rules in the console after any change.
-- `lines` (rules only so far, the page is not built): { to, text (max 140), pick
+- `lines` (leaveLine / readLines in letter-store.js): { to, text (max 140), pick
   (random 0 to 1), shown, createdAt }. Anyone may leave one with shown false; only
   the owner sets shown to true, by hand in the console. The site may only list
-  shown lines, 3 at most per request.
+  shown lines, 3 at most per request. Random = start at a random document ID; that
+  needs no index (asking by `pick` would). Lines have no 30-day limit.
 - Rules tests: tests/rules-v2 (needs Java and `npm ci` there). They read
   firestore.rules.v2.draft, which must stay the same as firestore.rules.
 - Letters are never edited. Editing after sending makes a new letter and link.

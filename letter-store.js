@@ -29,6 +29,14 @@ import {
   serverTimestamp,
   writeBatch,
   Bytes,
+  collection,
+  documentId,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  startAt,
+  where,
 } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-lite.js";
 
 export const COLLECTION = "letters";
@@ -59,6 +67,7 @@ export const ENVELOPES = ["kraft", "ivory", "sage"];
 export const SEALS = ["red-floral", "quill", "gold-wheat", "green-moon"];
 export const TEXT_SIZES = ["small", "standard", "large"];
 export const MAX_NAME = 40;
+export const MAX_LINE = 140;
 export const TEXT_ALIGNS = ["left", "center", "right"];
 export const ALLOWED_LAYOUTS = ["shared-scroll"];
 // Maximum decoration Y coordinate allowed for shared-scroll layout.
@@ -523,6 +532,48 @@ export async function loadLetter(id) {
       media,
       createdAt: created,
     };
+  } catch (err) {
+    throw translate(err);
+  }
+}
+
+/* ---------- the personal column (home page) ---------- */
+
+/** Leave a line for someone. Nobody can read it until the owner approves it. */
+export async function leaveLine(to, text) {
+  const name = cleanName(cleanName(to)?.replace(/^to\s+/i, ""));
+  const words = (typeof text === "string" ? text : "").replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, MAX_LINE).trim();
+  if (!name || !words) throw storeError("invalid", "The line is empty");
+  if (!navigator.onLine) throw storeError("offline", "No internet connection");
+  try {
+    await withTimeout(setDoc(doc(db, "lines", newLetterId()), {
+      to: name,
+      text: words,
+      pick: Math.random() || 0.5, // the rules want a fraction, and 0 is saved as a whole number
+      shown: false,
+      createdAt: serverTimestamp(),
+    }));
+  } catch (err) {
+    throw translate(err);
+  }
+}
+
+/** Up to three approved lines from a random place: [{ id, to, text }]. The IDs are
+ *  random, so starting at a random ID is a random pick, and needs no index. */
+export async function readLines() {
+  if (!navigator.onLine) throw storeError("offline", "No internet connection");
+  const ask = (...from) => withTimeout(getDocs(query(
+    collection(db, "lines"), where("shown", "==", true), orderBy(documentId()), ...from, limit(3)
+  )));
+  try {
+    const found = new Map();
+    const add = (snap) => snap.docs.forEach((d) => {
+      const { to, text } = d.data();
+      if (typeof to === "string" && typeof text === "string") found.set(d.id, { id: d.id, to: to.slice(0, MAX_NAME), text: text.slice(0, MAX_LINE) });
+    });
+    add(await ask(startAt(newLetterId())));
+    if (found.size < 3) add(await ask()); // near the end: go round to the beginning
+    return [...found.values()];
   } catch (err) {
     throw translate(err);
   }

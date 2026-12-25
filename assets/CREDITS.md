@@ -96,4 +96,5 @@ listed above (NPM-1978_0652_41b).
 - Owney, 1888 to 1897: https://postalmuseum.si.edu/owney
 - The upside-down plane, one sheet, $24: https://www.smithsonianmag.com/history/the-inverted-jenny-118064528/
 - V-Mail sacks: https://postalmuseum.si.edu/exhibition/victory-mail-introducing-v-mail/how-did-v-mail-stack-up
+- Personal messages in 1800s newspapers (The Times “agony column”): https://theconversation.com/how-encrypted-victorian-newspaper-personal-ads-shaped-fiction-like-sherlock-and-enola-holmes-200909
 - First email: https://en.wikipedia.org/wiki/Ray_Tomlinson

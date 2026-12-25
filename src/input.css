@@ -531,6 +531,14 @@ meter::-moz-meter-bar { background: #861419; }
   .note-sheet .words p { @apply font-aurore text-[1.35rem] leading-[1.65] sm:text-[1.55rem]; }
   .note-sheet .words p + p { @apply mt-4; }
 
+  /* the personal column: printed between newspaper rules, always about the same height */
+  .column-slip { @apply mx-auto grid w-full max-w-[34rem] items-center border-y-[5px] border-double border-rouge px-1 py-7 text-center sm:min-h-[21rem] sm:px-8; }
+  .column-line { @apply grid min-h-[9.5rem] content-center break-words; }
+  .is-new .column-line { animation: column-in 0.5s ease-out; }
+  @keyframes column-in { from { opacity: 0; } }
+  .name-line .column-input { @apply text-xl; }
+  .column-text { @apply mt-1 block w-full resize-none rounded-none border-0 border-b border-rouge/60 bg-transparent px-0 py-1 text-xl leading-relaxed text-ink outline-none focus:border-rouge focus:shadow-[0_1px_0_#861419]; }
+
   /* the magazine page */
   .mag-photo { @apply block h-full w-full object-cover; }
   .mag-caption { @apply mt-2 font-display text-base italic leading-snug text-ink; }
