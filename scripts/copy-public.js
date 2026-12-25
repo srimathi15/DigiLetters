@@ -14,7 +14,7 @@ const FILES = [
   // pages
   "index.html", "about.html", "templates.html", "write.html", "seal.html", "view.html", "404.html",
   // browser scripts
-  "asset-url.js", "home.js", "lines.js", "script.js", "sticker-canvas.js", "sticker-picker.js", "letter-render.js", "stage-common.js",
+  "asset-url.js", "sound.js", "home.js", "lines.js", "script.js", "sticker-canvas.js", "sticker-picker.js", "letter-render.js", "stage-common.js",
   "seal.js", "view.js", "letter-store.js", "firebase.js", "media-draft.js", "media-tools.js",
   "photo-frames.js",
   // styles and indexing
@@ -56,5 +56,21 @@ rewrite("src/output.css", cssUrls);
 rewrite("assets/fonts/fonts.css", cssUrls);
 rewrite("asset-url.js", (s) => s.replace('VERSION = ""', `VERSION = "${version}"`));
 
-console.log(`dist/ version ${version}`);
+/* The code and the styles too: each address carries the version of the code, so a
+   browser can keep it for good and still gets a new release at once. */
+const CODE = FILES.filter((f) => f.endsWith(".js") || f.endsWith(".css"));
+const codeHash = crypto.createHash("sha1").update(version);
+for (const file of CODE) codeHash.update(file).update(fs.readFileSync(path.join(OUT, file)));
+const codeVersion = codeHash.digest("hex").slice(0, 8);
+const names = CODE.map((f) => f.replace(/[.\/]/g, "\\$&")).join("|");
+for (const page of FILES.filter((f) => f.endsWith(".html"))) {
+  rewrite(page, (s) => s.replace(new RegExp(`\\b(src|href)="(\\/?(?:${names}))"`, "g"), `$1="$2?v=${codeVersion}"`));
+}
+for (const file of CODE.filter((f) => f.endsWith(".js"))) {
+  const at = path.join(OUT, file);
+  fs.writeFileSync(at, fs.readFileSync(at, "utf8").replace(new RegExp(`(from |import\\()"(\\.\\/(?:${names}))"`, "g"), `$1"$2?v=${codeVersion}"`));
+}
+fs.writeFileSync(path.join(OUT, "_headers"), CODE.map((f) => `/${f}\n  Cache-Control: public, max-age=31536000, immutable\n`).join(""));
+
+console.log(`dist/ version ${version}, code ${codeVersion}`);
 console.log(`dist/ ready: ${FILES.length} files + ${FOLDERS.join(", ")}`);

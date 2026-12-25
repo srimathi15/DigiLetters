@@ -35,7 +35,6 @@ const group = $("env-group");
 const flapOpen = $("env-flap-open");
 const flapClosed = $("env-flap-closed");
 const openBtn = $("open-btn");
-const soundBtn = $("sound-btn");
 
 const hasGsap = typeof gsap !== "undefined";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,6 +42,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 let currentLetter = null;
 let fold = {};
 let halves = [];
+let glow = null;
 let opening = false;
 let face = null;      // the front of the envelope
 let faceUp = false;
@@ -198,9 +198,16 @@ function setSealedLook(letter) {
   // the two cracked halves sit exactly on top of the whole seal (same image
   // size), hidden until the seal breaks
   halves.forEach((h) => h.remove());
+  if (!glow) {
+    glow = document.createElement("div");
+    glow.className = "seal-glow";
+    glow.style.left = `${S.SEAL_CENTRE.x}px`; // behind the wax
+    glow.style.top = `${S.SEAL_CENTRE.y}px`;
+    stageSeal.before(glow);
+  }
   halves = ["half-left", "half-right"].map((kind) => {
     const img = document.createElement("img");
-    img.className = stageSeal.className.replace("seal-invite", "").trim();
+    img.className = stageSeal.className;
     img.src = S.sealSrc(letter.seal, kind);
     img.alt = "";
     img.style.visibility = "hidden";
@@ -235,7 +242,7 @@ function setSealedLook(letter) {
   const { to: name, from } = S.names(letter);
   openBtn.setAttribute("aria-label", `An envelope${name ? ` addressed to ${name}` : " for you"}${from ? `, from ${from}` : ""}. Turn it over`);
   $("view-hint-text").textContent = "Turn it over";
-  stageSeal.classList.remove("seal-invite");
+  glow?.classList.remove("seal-invite");
   opening = false;
   openBtn.disabled = false;
   openBtn.removeAttribute("aria-hidden");
@@ -258,36 +265,7 @@ function whenImagesReady() {
 
 /* ---------- sound ---------- */
 
-let soundOn = localStorage.getItem("soundOn") !== "false"; // on unless turned off
-const sounds = {
-  crack: new Audio(assetUrl("assets/sounds/wax-crack.mp3")),
-  slideOut: new Audio(assetUrl("assets/sounds/paper-slide-out.mp3")),
-};
-Object.values(sounds).forEach((a) => (a.preload = "auto"));
-
-function play(name) {
-  if (!soundOn || !sounds[name]) return;
-  try {
-    sounds[name].currentTime = 0;
-    const p = sounds[name].play();
-    if (p && p.catch) p.catch(() => {});
-  } catch {
-    /* a sound must never break the opening */
-  }
-}
-
-function showSoundState() {
-  if (!soundBtn) return;
-  soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-  soundBtn.textContent = soundOn ? "Sound on" : "Sound off";
-}
-
-soundBtn?.addEventListener("click", () => {
-  soundOn = !soundOn;
-  localStorage.setItem("soundOn", soundOn ? "true" : "false");
-  showSoundState();
-});
-showSoundState();
+const play = (name, level) => window.DigiSound?.play(name, level);
 
 /* ---------- breaking the seal ---------- */
 
@@ -302,7 +280,7 @@ function openTimeline() {
   //    already on their way as the flap lifts under them
   tl.to(stageSeal, { scale: 0.95, duration: 0.1, ease: "power1.in" }, 0);
   tl.addLabel("crack", 0.1);
-  tl.call(() => play("crack"), null, "crack");
+  tl.call(() => play("wax-crack"), null, "crack");
   tl.set(stageSeal, { autoAlpha: 0 }, "crack");
   tl.set(halves, { autoAlpha: 1, scale: 0.95 }, "crack");
   tl.to(halves, { scale: 1, duration: 0.16, ease: "power2.out" }, "crack");
@@ -312,20 +290,23 @@ function openTimeline() {
 
   // 2. the envelope moves down to make room, and the flap opens
   tl.addLabel("flap", "crack+=0.34");
-  tl.to(group, { y: 0, scale: 1, duration: 1.05, ease: "power2.inOut" }, "flap");
-  tl.to(flapClosed, { rotationX: 90, duration: 0.5, ease: "sine.in" }, "flap+=0.05");
+  tl.to(group, { y: 0, scale: 1, duration: 1.05, ease: "sine.inOut" }, "flap");
+  tl.to(flapClosed, { rotationX: 90, duration: 0.5, ease: S.HANDS.lift }, "flap+=0.05");
   tl.set(flapClosed, { autoAlpha: 0 }, "flap+=0.55");
   tl.set(flapOpen, { autoAlpha: 1, rotationX: -90 }, "flap+=0.55");
   tl.set(stageLetter, { autoAlpha: 1 }, "flap+=0.55");
-  tl.to(flapOpen, { rotationX: 0, duration: 0.5, ease: "sine.out" }, "flap+=0.55");
+  tl.to(flapOpen, { rotationX: 0, duration: 0.55, ease: S.HANDS.fallOpen }, "flap+=0.55");
 
   // 3. the letter slides out of the pocket
   tl.addLabel("out", "flap+=0.85");
-  tl.call(() => play("slideOut"), null, "out+=0.1");
-  tl.to(stageLetter, { y: 0, duration: 1.15, ease: "power2.inOut" }, "out");
+  tl.call(() => play("paper-out"), null, "out+=0.1");
+  tl.to(stageLetter, { y: 0, duration: 1.3, ease: S.HANDS.pull }, "out");
+  const crooked = S.wobble(1);
+  tl.to(stageLetter, { rotation: crooked, x: crooked * 6, duration: 0.6, ease: "sine.inOut" }, "out+=0.1");
+  tl.to(stageLetter, { rotation: 0, x: 0, duration: 0.55, ease: "sine.inOut" }, "out+=0.7");
 
   // 4. it opens as it comes free: the greeting first, then the rest
-  tl.addLabel("unfold", "out+=0.95");
+  tl.addLabel("unfold", "out+=1.12");
   S.unfold(tl, fold, "unfold");
 
   // 5. the envelope fades away, leaving the letter on the desk
@@ -338,7 +319,7 @@ function openTimeline() {
 function reducedOpenTimeline() {
   const tl = gsap.timeline({ paused: true });
   tl.to("#view-hint", { autoAlpha: 0, duration: 0.2 }, 0);
-  tl.call(() => play("crack"), null, 0);
+  tl.call(() => play("wax-crack"), null, 0);
   tl.to(stageSeal, { autoAlpha: 0, duration: 0.25 }, 0);
   tl.to(flapClosed, { autoAlpha: 0, duration: 0.25 }, 0.1);
   tl.set(group, { y: 0, scale: 1 });
@@ -369,6 +350,7 @@ async function finishOpening() {
   await Promise.race([readingImagesReady, new Promise((r) => setTimeout(r, 2500))]);
   const from = stageLetter.getBoundingClientRect(); // where the letter is now
   showReading(from, holdStage());
+  window.DigiSound?.music(); // the piano, once the letter is open
   document.dispatchEvent(new CustomEvent("letter-opened", { detail: currentLetter }));
 }
 
@@ -685,10 +667,10 @@ function breakSeal() {
   document.documentElement.classList.add("hush");
   openBtn.disabled = true;
   openBtn.setAttribute("aria-hidden", "true");
-  stageSeal.classList.remove("seal-invite");
+  glow?.classList.remove("seal-invite");
   $("view-eyebrow").textContent = "Opening your letter";
   if (!hasGsap) {
-    play("crack");
+    play("wax-crack");
     setOpenLook();
     finishOpening();
     return;
@@ -704,13 +686,12 @@ async function turnToSeal() {
   if (turning || !face) return;
   turning = true;
   $("view-hint-text").textContent = "\u00a0";
-  play("slideOut");
   await S.turnOver(group, face, false);
   faceUp = false;
   turning = false;
   openBtn.setAttribute("aria-label", "Break the seal to open the letter");
   $("view-hint-text").textContent = "Break the seal";
-  stageSeal.classList.add("seal-invite");
+  glow?.classList.add("seal-invite");
 }
 
 openBtn?.addEventListener("click", () => (faceUp ? turnToSeal() : breakSeal()));
@@ -755,6 +736,7 @@ async function openLetter() {
       // opened before on this device: straight to the letter, once its paper is ready
       await Promise.race([readingImagesReady, new Promise((r) => setTimeout(r, 2500))]);
       showReading(null);
+      window.DigiSound?.music();
       document.dispatchEvent(new CustomEvent("letter-ready", { detail: letter }));
       return;
     }

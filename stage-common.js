@@ -50,7 +50,7 @@
   /** kind: "whole", "half-left" or "half-right" */
   function sealSrc(design, kind) {
     if (!SEALS[design]) design = DEFAULT_SEAL;
-    return assetUrl(`assets/seal/seal-${design}-${kind || "whole"}.png`);
+    return assetUrl(`assets/seal/seal-${design}-${kind || "whole"}.webp`);
   }
 
   /** Scale the 1200 px stage to the frame's width, now and on resize. */
@@ -185,6 +185,37 @@
     return { state, pose };
   }
 
+  /* How a hand really moves: a list of speeds from start to finish, turned into an
+     ease. It is never even: paper sticks and gives, wax holds before it lets go. */
+  function hand(...speeds) {
+    const N = 120;
+    const sum = [0];
+    for (let i = 1; i <= N; i++) {
+      const at = ((i - 0.5) / N) * (speeds.length - 1);
+      const k = Math.floor(at);
+      const f = at - k;
+      const soft = f * f * (3 - 2 * f);
+      sum.push(sum[i - 1] + speeds[k] + ((speeds[k + 1] ?? speeds[k]) - speeds[k]) * soft);
+    }
+    return (t) => {
+      const at = Math.min(1, Math.max(0, t)) * N;
+      const k = Math.min(N - 1, Math.floor(at));
+      return (sum[k] + (sum[k + 1] - sum[k]) * (at - k)) / sum[N];
+    };
+  }
+  const HANDS = {
+    fold: hand(0, 0.9, 1.5, 1.3, 0.5, 0.16, 0.22, 0.05),     // over, then pressed along the crease
+    open: hand(0, 0.3, 1.2, 1.5, 0.9, 0.5, 0.2, 0),          // the crease holds, then it springs open
+    pushIn: hand(0, 0.8, 1.3, 0.55, 0.9, 1.1, 0.4, 0.15, 0), // it catches once on the way in
+    pull: hand(0, 0.35, 0.95, 0.4, 1.35, 1.25, 0.55, 0.12, 0), // two tugs
+    lift: hand(0, 0.12, 0.2, 0.75, 1.5, 1.9, 1.7),           // stuck, stuck, and up it comes
+    fallOpen: hand(1.7, 1.3, 0.75, 0.35, 0.12, 0),
+    shut: hand(1.3, 1.5, 1.2, 0.6, 0.25, 0.3, 0.05),         // smoothed down with a thumb
+  };
+  // a page that stutters while it loads pauses the movement, and never skips ahead
+  if (typeof gsap !== "undefined") gsap.ticker.lagSmoothing(90, 24);
+  const wobble = (most) => (Math.random() < 0.5 ? -1 : 1) * most * (0.6 + Math.random() * 0.4);
+
   /** Fold (1) or open (0) the sheet at once. */
   function setFolded(fold, amount) {
     if (!fold || !fold.pose) return;
@@ -193,16 +224,20 @@
     fold.pose();
   }
 
-  /** The letter folds up; about 1.35 s. */
+  /** The letter folds up; about 1.5 s. */
   function foldUp(tl, fold, at) {
-    tl.to(fold.state, { bottom: 1, duration: 0.8, ease: "sine.inOut", onUpdate: fold.pose }, at);
-    tl.to(fold.state, { top: 1, duration: 0.8, ease: "sine.inOut", onUpdate: fold.pose }, `${at}+=0.55`);
+    tl.to(fold.state, { bottom: 1, duration: 0.9, ease: HANDS.fold, onUpdate: fold.pose }, at);
+    tl.to(fold.state, { top: 1, duration: 0.9, ease: HANDS.fold, onUpdate: fold.pose }, `${at}+=0.62`);
+    tl.call(() => window.DigiSound?.play("paper-fold"), null, `${at}+=0.16`);
+    tl.call(() => window.DigiSound?.play("paper-fold", 0.85), null, `${at}+=0.78`);
   }
 
   /** The letter opens: the greeting first, then the rest; about 1.6 s. */
   function unfold(tl, fold, at) {
-    tl.to(fold.state, { top: 0, duration: 0.95, ease: "sine.inOut", onUpdate: fold.pose }, at);
-    tl.to(fold.state, { bottom: 0, duration: 1, ease: "sine.inOut", onUpdate: fold.pose }, `${at}+=0.6`);
+    tl.to(fold.state, { top: 0, duration: 0.95, ease: HANDS.open, onUpdate: fold.pose }, at);
+    tl.to(fold.state, { bottom: 0, duration: 1.05, ease: HANDS.open, onUpdate: fold.pose }, `${at}+=0.6`);
+    tl.call(() => window.DigiSound?.play("paper-fold", 0.7), null, `${at}+=0.2`);
+    tl.call(() => window.DigiSound?.play("paper-fold", 0.6), null, `${at}+=0.82`);
   }
 
   /* ---------- the front of the envelope ---------- */
@@ -297,7 +332,6 @@
     stamp.className = "env-face-stamp";
     stamp.alt = "";
     stamp.src = assetUrl(`assets/stickers/thumbs/post-stamp-${STAMPS[letter.seal] || STAMPS[DEFAULT_SEAL]}.webp`);
-    const font = (window.DigiLetter?.LETTER_FONTS || []).includes(letter.font) ? letter.font : "font-caveat";
     const line = (place, label, size) => {
       const el = document.createElement("div");
       el.className = `env-face-line ${place}`; // whole class names, so Tailwind finds them
@@ -305,7 +339,7 @@
       small.className = "env-face-label";
       small.textContent = label;
       const name = document.createElement("span");
-      name.className = `env-face-name ${font}`;
+      name.className = "env-face-name font-script";
       name.dir = "auto";
       el.append(small, name);
       return { el, small, name, size };
@@ -314,7 +348,7 @@
     const from = line("env-face-from", "From", 64);
     face.append(stamp, mark, to.el, from.el);
     group.appendChild(face);
-    // as large as each name allows, and again once the handwriting has loaded
+    // as large as each name allows, and again once the script has loaded
     const fit = () => [to, from].forEach(({ el, small, name, size }) => {
       name.style.fontSize = `${size}px`;
       const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
@@ -359,11 +393,17 @@
         tl.to(group, { opacity: 0, duration: 0.2 }).call(show).to(group, { opacity: 1, duration: 0.25 });
       } else {
         const side = showFace ? -1 : 1;
+        // picked up, turned over in one go, and put down again with a small give
+        const still = Number(gsap.getProperty(group, "y")) || 0;
+        window.DigiSound?.play("paper-turn");
         tl.set(group, { transformPerspective: 3200 })
-          .to(group, { rotationY: 90 * side, duration: 0.4, ease: "power2.in" })
-          .call(show)
-          .set(group, { rotationY: -90 * side })
-          .to(group, { rotationY: 0, duration: 0.5, ease: "power2.out" });
+          .to(group, { rotationY: 90 * side, duration: 0.46, ease: hand(0, 0.25, 0.9, 1.6, 1.8) }, 0)
+          .to(group, { y: still - 26, duration: 0.42, ease: "sine.out" }, 0)
+          .call(show, null, 0.46)
+          .set(group, { rotationY: -90 * side }, 0.46)
+          .to(group, { rotationY: 0, duration: 0.5, ease: hand(1.8, 1.4, 0.8, 0.3, 0.06, 0) }, 0.46)
+          .to(group, { y: still + 5, duration: 0.34, ease: "power2.in" }, 0.52)
+          .to(group, { y: still, duration: 0.2, ease: "sine.out" }, 0.86);
       }
     });
   }
@@ -374,5 +414,6 @@
     LETTER_SCALE, LETTER_IN_POCKET_Y, SETTLE_SHIFT, SEAL_TO,
     ENVELOPES, SEALS, DEFAULT_ENVELOPE, DEFAULT_SEAL, ENVELOPE_PARTS,
     envelopeSrc, sealSrc, fitStage, flapOrigin, buildFoldingLetter, setFolded, foldUp, unfold, dropWax,
+    HANDS, wobble,
   };
 })();

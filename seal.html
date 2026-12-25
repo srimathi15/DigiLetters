@@ -23,7 +23,10 @@
 <body>
   <header class="site-header">
     <a href="index.html" class="site-logo">DigiLetters</a>
-    <a href="about.html" class="nav-link">Behind the Letters</a>
+    <div class="flex items-center gap-x-2">
+      <a href="about.html" class="nav-link">Behind the Letters</a>
+      <button type="button" class="sound-toggle" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 17.4V5.2l9-1.9v11.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.6 8.6l9-1.9" stroke="currentColor" stroke-width="2.4"/><ellipse cx="7" cy="17.7" rx="2.8" ry="2.1" fill="currentColor" transform="rotate(-18 7 17.7)"/><ellipse cx="16" cy="15.5" rx="2.8" ry="2.1" fill="currentColor" transform="rotate(-18 16 15.5)"/><path class="sound-off" d="M3 21.5L21.5 2.5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </div>
   </header>
 
   <main class="mx-auto max-w-6xl px-3 pb-28 sm:px-6 lg:pb-16">
@@ -46,7 +49,7 @@
             <div id="stage-letter" class="absolute left-[275px] top-0 z-[3] h-[600px] w-[500px] origin-top-left scale-[1.3]" role="group" aria-label="Your letter"></div>
             <img id="env-front" class="env-layer z-[4]" src="assets/envelope/kraft/env-front.webp" alt="">
             <img id="env-flap-closed" class="env-layer z-[5] invisible" src="assets/envelope/kraft/env-flap-closed.webp" alt="">
-            <img id="stage-seal" class="absolute left-[960px] top-[520px] z-[6] w-[190px] drop-shadow-[0_10px_10px_rgba(60,25,15,0.35)]" src="assets/seal/seal-red-floral-whole.png" alt="">
+            <img id="stage-seal" class="absolute left-[960px] top-[520px] z-[6] w-[190px] drop-shadow-[0_10px_10px_rgba(60,25,15,0.35)]" src="assets/seal/seal-red-floral-whole.webp" alt="">
           </div>
         </div>
         <!-- the writer presses the wax down: over the flap (stage x 300-900, y 860-1380) -->
@@ -57,7 +60,6 @@
       <section id="choose-panel" class="panel mt-6 lg:mt-0 lg:w-[23.75rem]" aria-label="Envelope and seal">
         <div class="flex items-center justify-between gap-3">
           <h2 class="text-3xl">Envelope</h2>
-          <button type="button" id="sound-btn" class="sound-btn" aria-pressed="true">Sound on</button>
         </div>
         <div class="mt-3 grid grid-cols-3 gap-3" role="group" aria-label="Envelope colour">
           <button type="button" class="choice-card" data-envelope="kraft" aria-pressed="false">
@@ -77,16 +79,16 @@
         <h2 class="mt-6 text-3xl">Wax seal</h2>
         <div class="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Wax seal">
           <button type="button" class="seal-choice" data-seal="red-floral" aria-pressed="false" title="Bow">
-            <img src="assets/seal/seal-red-floral-whole.png" alt="Bow">
+            <img src="assets/seal/seal-red-floral-whole.webp" alt="Bow">
           </button>
           <button type="button" class="seal-choice" data-seal="quill" aria-pressed="false" title="Quill">
-            <img src="assets/seal/seal-quill-whole.png" alt="Quill">
+            <img src="assets/seal/seal-quill-whole.webp" alt="Quill">
           </button>
           <button type="button" class="seal-choice" data-seal="gold-wheat" aria-pressed="false" title="Heart">
-            <img src="assets/seal/seal-gold-wheat-whole.png" alt="Heart">
+            <img src="assets/seal/seal-gold-wheat-whole.webp" alt="Heart">
           </button>
           <button type="button" class="seal-choice" data-seal="green-moon" aria-pressed="false" title="Moon">
-            <img src="assets/seal/seal-green-moon-whole.png" alt="Moon">
+            <img src="assets/seal/seal-green-moon-whole.webp" alt="Moon">
           </button>
         </div>
         <p id="seal-name" class="mt-2 text-center text-sm text-ink">Bow</p>
@@ -154,6 +156,7 @@
   </footer>
 
   <script src="asset-url.js"></script>
+  <script src="sound.js" data-effects="paper-fold paper-in paper-out paper-turn wax-press" data-music="now"></script>
   <script src="media-draft.js"></script>
   <script src="photo-frames.js"></script>
   <script src="letter-render.js"></script>

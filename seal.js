@@ -35,7 +35,6 @@ const choosePanel = $("choose-panel");
 const sealedPanel = $("sealed-panel");
 const sealedSummary = $("sealed-summary");
 const mobileBar = $("mobile-bar");
-const soundBtn = $("sound-btn");
 const unsealBtn = $("unseal-btn");
 const sealButtons = [$("seal-btn"), $("seal-btn-mobile")].filter(Boolean);
 
@@ -161,42 +160,7 @@ applySeal(localStorage.getItem("sealDesign") || DEFAULT_SEAL);
 
 /* ---------- sound ---------- */
 
-let soundOn = localStorage.getItem("soundOn") !== "false"; // on unless turned off
-const sounds = {
-  slide: new Audio(assetUrl("assets/sounds/paper-slide-in.mp3")),
-  press: new Audio(assetUrl("assets/sounds/wax-press.mp3")),
-  slideOut: new Audio(assetUrl("assets/sounds/paper-slide-out.mp3")),
-};
-Object.values(sounds).forEach((a) => {
-  a.preload = "auto";
-  a.volume = 0.8;
-});
-
-function play(name) {
-  if (!soundOn || !sounds[name]) return;
-  try {
-    sounds[name].currentTime = 0;
-    const p = sounds[name].play();
-    if (p && p.catch) p.catch(() => {}); // the browser may block it; never break the page
-  } catch {
-    /* ignore */
-  }
-}
-
-function showSoundState() {
-  if (!soundBtn) return;
-  soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-  soundBtn.textContent = soundOn ? "Sound on" : "Sound off";
-}
-
-if (soundBtn) {
-  showSoundState();
-  soundBtn.addEventListener("click", () => {
-    soundOn = !soundOn;
-    localStorage.setItem("soundOn", String(soundOn));
-    showSoundState();
-  });
-}
+const play = (name, level) => window.DigiSound?.play(name, level);
 
 /* ---------- messages and panels ---------- */
 
@@ -283,25 +247,30 @@ function sealTimeline() {
 
   // 2. slide in: it starts down as the last fold closes, and comes to rest
   //    in the pocket with a small give (1 s)
-  tl.addLabel("slide", "fold+=1.2");
-  tl.call(() => play("slide"), null, "slide+=0.2");
-  tl.to(stageLetter, { y: LETTER_IN_POCKET_Y + 10, duration: 0.95, ease: "power2.inOut" }, "slide");
-  tl.to(stageLetter, { y: LETTER_IN_POCKET_Y, duration: 0.3, ease: "sine.out" }, "slide+=0.95");
+  tl.addLabel("slide", "fold+=1.42");
+  tl.call(() => play("paper-in"), null, "slide+=0.12");
+  tl.to(stageLetter, { y: LETTER_IN_POCKET_Y + 10, duration: 1.05, ease: DigiStage.HANDS.pushIn }, "slide");
+  // held a little crooked, straightened by the pocket
+  const crooked = DigiStage.wobble(0.9);
+  tl.to(stageLetter, { rotation: crooked, x: crooked * 7, duration: 0.45, ease: "sine.inOut" }, "slide");
+  tl.to(stageLetter, { rotation: 0, x: 0, duration: 0.5, ease: "sine.inOut" }, "slide+=0.45");
+  tl.to(stageLetter, { y: LETTER_IN_POCKET_Y, duration: 0.3, ease: "sine.out" }, "slide+=1.05");
 
   // 3. flap closes: the open flap swings forward to edge-on, then the closed
   //    flap continues down to lie flat (0.8 s, already moving as the letter lands)
-  tl.addLabel("flap", "slide+=0.85");
-  tl.to(flapOpen, { rotationX: -90, duration: 0.4, ease: "sine.in" }, "flap");
+  tl.addLabel("flap", "slide+=0.95");
+  tl.to(flapOpen, { rotationX: -90, duration: 0.4, ease: "power1.in" }, "flap");
+  tl.call(() => play("paper-turn", 0.8), null, "flap+=0.3");
   tl.call(() => {
     gsap.set(flapOpen, { autoAlpha: 0 });
     flapClosed.classList.remove("invisible");
     gsap.set(flapClosed, { autoAlpha: 1, rotationX: 90 });
   }, null, "flap+=0.4");
-  tl.to(flapClosed, { rotationX: 0, duration: 0.45, ease: "sine.out" }, "flap+=0.4");
-  tl.set(stageLetter, { autoAlpha: 0 }, "flap+=0.85"); // hidden inside now
+  tl.to(flapClosed, { rotationX: 0, duration: 0.55, ease: DigiStage.HANDS.shut }, "flap+=0.4");
+  tl.set(stageLetter, { autoAlpha: 0 }, "flap+=0.95"); // hidden inside now
 
   // 4. wax: the seal lifts, travels to the flap tip and presses down (0.9 s)
-  tl.addLabel("wax", "flap+=0.6");
+  tl.addLabel("wax", "flap+=0.72");
   // the envelope rises to the middle at the same time
   tl.to(group, { y: SETTLE_SHIFT, duration: 0.65, ease: "power2.inOut" }, "wax");
   tl.to(stageSeal, { scale: 1.18, rotation: -16, duration: 0.2, ease: "power1.out" }, "wax");
@@ -309,20 +278,21 @@ function sealTimeline() {
   tl.addPause("wax+=0.65", waitForPress); // the writer presses the wax down
   tl.to(stageSeal, { y: SEAL_TO.y, duration: 0.12, ease: "power3.in" }, "wax+=0.65");
   tl.to(stageSeal, { scale: 0.9, rotation: -4, duration: 0.12, ease: "power3.in" }, "wax+=0.65");
-  tl.call(() => play("press"), null, "wax+=0.74");
-  tl.to(stageSeal, { scale: 1.03, duration: 0.1, ease: "power2.out" }, "wax+=0.77");
-  tl.to(stageSeal, { scale: 1, rotation: -6, duration: 0.18, ease: "back.out(2)" }, "wax+=0.87");
+  tl.call(() => play("wax-press"), null, "wax+=0.72");
+  // held down a moment, the wax spreading under it, then let go
+  tl.to(stageSeal, { scale: 0.93, rotation: -7.5, duration: 0.26, ease: "sine.inOut" }, "wax+=0.77");
+  tl.to(stageSeal, { scale: 1, rotation: -6, duration: 0.24, ease: "power2.out" }, "wax+=1.03");
 
   // 5. settle: the envelope gives a little under the press
   tl.to(group, { y: SETTLE_SHIFT + 12, duration: 0.1, ease: "power2.out" }, "wax+=0.74");
-  tl.to(group, { y: SETTLE_SHIFT, duration: 0.35, ease: "power2.out" }, "wax+=0.84");
+  tl.to(group, { y: SETTLE_SHIFT, duration: 0.4, ease: "power2.out" }, "wax+=1.03");
   return tl;
 }
 
 /* Reduced motion: the same story told with quick fades. */
 function reducedTimeline() {
   const tl = gsap.timeline({ paused: true });
-  tl.call(() => play("slide"));
+  tl.call(() => play("paper-in"));
   tl.to(stageLetter, { autoAlpha: 0, duration: 0.3 });
   tl.to(flapOpen, { autoAlpha: 0, duration: 0.2 });
   tl.call(() => {
@@ -333,7 +303,7 @@ function reducedTimeline() {
   tl.set(stageSeal, { x: SEAL_TO.x, y: SEAL_TO.y, rotation: -6 });
   tl.set(group, { y: SETTLE_SHIFT });
   tl.addPause("+=0.05", waitForPress);
-  tl.call(() => play("press"));
+  tl.call(() => play("wax-press"));
   return tl;
 }
 
@@ -382,7 +352,6 @@ function fillNames() {
   const who = DigiStage.names(letter);
   for (const key of ["to", "from"]) {
     nameFields[key].value = who[key];
-    nameFields[key].classList.add(letter.font);
   }
 }
 
@@ -431,7 +400,7 @@ function printPostmark(date) {
   const mark = face?.querySelector(".env-face-mark");
   if (!mark) return;
   mark.innerHTML = DigiStage.postmarkSvg(date);
-  play("press");
+  play("wax-press");
   if (!hasGsap || reducedMotion) return;
   gsap.fromTo(mark, { scale: 1.5, autoAlpha: 0, rotation: -7 }, { scale: 1, autoAlpha: 1, rotation: -3, duration: 0.22, ease: "power3.in" });
   gsap.fromTo(group, { y: SETTLE_SHIFT }, { y: SETTLE_SHIFT + 9, duration: 0.08, delay: 0.2, repeat: 1, yoyo: true });
@@ -465,7 +434,7 @@ async function sealLetter() {
 
   if (!hasGsap) {
     setSealedState();
-    play("press");
+    play("wax-press");
     finish();
     return;
   }
@@ -512,8 +481,8 @@ function unsealTimeline(go) {
 
   // 4. the letter slides out of the pocket, and opens as it comes free
   tl.addLabel("out", "flap+=0.65");
-  tl.call(() => play("slideOut"), null, "out");
-  tl.to(stageLetter, { y: 0, duration: 1.05, ease: "power2.inOut" }, "out");
+  tl.call(() => play("paper-out"), null, "out");
+  tl.to(stageLetter, { y: 0, duration: 1.15, ease: DigiStage.HANDS.pull }, "out");
   tl.addLabel("unfold", "out+=0.85");
   DigiStage.unfold(tl, fold, "unfold");
 
@@ -531,7 +500,7 @@ function reducedUnsealTimeline(go) {
   tl.set(group, { y: 0 });
   tl.set(flapOpen, { autoAlpha: 1, rotationX: 0 });
   tl.set(stageSeal, { x: 0, y: 0, rotation: 0 });
-  tl.call(() => play("slideOut"));
+  tl.call(() => play("paper-out"));
   tl.to(stageLetter, { autoAlpha: 1, duration: 0.3 });
   tl.to(stageSeal, { autoAlpha: 1, duration: 0.2 });
   tl.to("main", { autoAlpha: 0, duration: 0.25 }, "+=0.3");

@@ -26,7 +26,7 @@ window.markEdited = markEdited;
    because choosing a paper is the other way a new letter begins. */
 (function clearFinishedLetter() {
   if (localStorage.getItem('letterFinished') !== '1') return;
-  ['letterDraft', 'letterStickers', 'letterSealed', 'envelopeNames', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
+  ['letterDraft', 'letterStickers', 'letterSealed', 'envelopeNames', 'selectedTemplate', 'letterFinished', 'mediaRevision', 'letterDraftSnapshot_preSharedScroll']
     .forEach((key) => localStorage.removeItem(key));
   try {
     // the photos and the voice note live in IndexedDB, not localStorage
@@ -36,6 +36,22 @@ window.markEdited = markEdited;
   }
   // lets the desk offer the link to that letter one last time
   try { sessionStorage.setItem('showLastLink', '1'); } catch {}
+})();
+
+/* ---------- a paper picked on the home page (write.html?paper=floral) ---------- */
+/* An empty desk simply gets that paper. A letter that is still being written is
+   never changed without asking: see askAboutPaper below. */
+const pickedPaper = (() => {
+  const picked = new URLSearchParams(window.location.search).get('paper');
+  if (picked === null || !document.getElementById('letter-editor')) return null;
+  window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  if (!/^(plain|floral|ornate|speckled|blotchy|crumpled)$/.test(picked)) return null;
+  const path = `assets/templates/Paper-${picked}.jpg`;
+  if (letterInProgress()) return { path, picture: `assets/ui/papers/${picked}.webp` };
+  localStorage.setItem('selectedTemplate', path);
+  markEdited();
+  try { sessionStorage.removeItem('showLastLink'); } catch {}
+  return null;
 })();
 
 /* ---------- draft layout migration and recoverable snapshot ---------- */
@@ -226,6 +242,9 @@ templateCards.forEach(card => {
     window.location.href = 'write.html';
   });
 });
+
+if (templateCards.length) window.warmPages?.('write.html');
+if (editor) window.warmPages?.('seal.html');
 
 const savedTemplate = localStorage.getItem('selectedTemplate');
 
@@ -433,7 +452,7 @@ if (editor) {
   editor.addEventListener('input', () => {
     localStorage.setItem('letterDraft', editor.value);
     markEdited();
-    window.DigiCanvas?.updateDocHeight?.();
+    window.DigiCanvas?.typed?.();
     clearTimeout(typingTimer);
     typingTimer = setTimeout(showSaved, 600);
   });
@@ -576,6 +595,35 @@ function letterInProgress() {
     event.currentTarget.disabled = true;
     await clearTheLetter();
     window.location.href = 'templates.html';
+  });
+})();
+
+/* On the desk, coming from a paper on the home page with a letter unfinished. */
+(function askAboutPaper() {
+  const card = document.getElementById('paper-ask');
+  if (!card || !pickedPaper) return;
+  document.getElementById('paper-ask-picture').src = assetUrl(pickedPaper.picture);
+  card.classList.remove('hidden');
+  const hide = () => { card.classList.add('hidden'); editor?.focus({ preventScroll: true }); };
+  const use = () => {
+    localStorage.setItem('selectedTemplate', pickedPaper.path);
+    markEdited();
+    applyTemplate(pickedPaper.path);
+  };
+  document.getElementById('paper-ask-keep')?.addEventListener('click', hide);
+  document.getElementById('paper-ask-move')?.addEventListener('click', () => { use(); hide(); });
+  document.getElementById('paper-ask-new')?.addEventListener('click', () => {
+    document.getElementById('paper-ask-sure').classList.remove('hidden');
+    document.getElementById('paper-ask-no').focus();
+  });
+  document.getElementById('paper-ask-no')?.addEventListener('click', () => {
+    document.getElementById('paper-ask-sure').classList.add('hidden');
+  });
+  document.getElementById('paper-ask-yes')?.addEventListener('click', async (event) => {
+    event.currentTarget.disabled = true;
+    await clearTheLetter();
+    use();
+    window.location.reload();
   });
 })();
 

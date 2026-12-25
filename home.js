@@ -6,7 +6,7 @@
  *    Shown once per visit (sessionStorage coverOpened), never for #links.
  *    Reduced motion or no GSAP: it fades or goes straight away.
  * 2. The history: eight stops side by side, one seen at a time. The postmarks
- *    above are the way around; swiping and Back / Next work too.
+ *    above are the way around; swiping and the arrow keys work too.
  */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -14,17 +14,7 @@
   const hasGsap = typeof gsap !== "undefined";
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const sounds = {};
-  function play(name) {
-    if (localStorage.getItem("soundOn") === "false") return;
-    try {
-      sounds[name] = sounds[name] || new Audio(assetUrl(`assets/sounds/${name}.mp3`));
-      sounds[name].currentTime = 0;
-      sounds[name].play()?.catch(() => {});
-    } catch {
-      /* a sound must never break the page */
-    }
-  }
+  const play = (name, level) => window.DigiSound?.play(name, level);
 
   /* ---------- a postmark, drawn as SVG ---------- */
 
@@ -72,9 +62,6 @@
     // keep the postmark in sight without moving the page
     const mark = marks[i];
     strip.scrollTo({ left: mark.offsetLeft - (strip.clientWidth - mark.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
-    $("stop-count").textContent = `${i + 1} of ${stops.length}`;
-    $("stop-back").disabled = i === 0;
-    $("stop-next").disabled = i === stops.length - 1;
   }
   function go(i) {
     const to = stops[Math.max(0, Math.min(stops.length - 1, i))];
@@ -89,19 +76,17 @@
     event.preventDefault();
     go(where() + step);
   });
-  $("stop-back").addEventListener("click", () => go(where() - 1));
-  $("stop-next").addEventListener("click", () => go(where() + 1));
   // turning a phone keeps the same stop in view
   window.addEventListener("resize", () => { width = track.clientWidth; track.scrollLeft = stops[here].offsetLeft; });
   show(0);
 
-  /* the next page is fetched early, so it is there when it is wanted */
-  window.addEventListener("load", () => setTimeout(() => {
-    const next = document.createElement("link");
-    next.rel = "prefetch";
-    next.href = "templates.html";
-    document.head.append(next);
-  }, 1500));
+  /* the next pages are fetched early, so they are there when they are wanted */
+  window.warmPages?.("templates.html", "write.html");
+
+  // the sheet that was tapped is the one that lands on the desk
+  document.querySelectorAll(".home-sheets a").forEach((a) => a.addEventListener("click", () => {
+    a.querySelector("img").style.viewTransitionName = "sheet";
+  }));
 
   /* ---------- the cover ---------- */
 
@@ -176,6 +161,7 @@
   function finish() {
     root.classList.remove("sealed");
     document.dispatchEvent(new Event("cover-open")); // the personal column loads after this
+    window.DigiSound?.music();
     inside.inert = false;
     opening = false;
     cover.style.opacity = "";
@@ -200,14 +186,13 @@
     if (opening) return;
     opening = true;
     try { sessionStorage.setItem("coverOpened", "1"); } catch { /* private window */ }
-    play("wax-crack");
+    if (!hasGsap || calm) play("wax-crack");
     if (!hasGsap) return finish();
     if (calm) return void gsap.to(cover, { autoAlpha: 0, duration: 0.3, onComplete: finish });
 
     const h = cover.clientHeight;
     const left = $("wax-left");
     const right = $("wax-right");
-    gsap.delayedCall(0.65, play, ["paper-slide-out"]);
     gsap.set(flap, { transformPerspective: 2200 });
     // where "Dear you," is on the sheet, and where it belongs on the page
     const dear = $("cover-dear");
@@ -222,19 +207,25 @@
     };
     gsap.set(sheet, { y: h * 0.2 });
     const size = wax.clientWidth / 190;
+    // the flap holds, then gives; the sheet comes up in two pulls
+    const stuck = (t) => (t < 0.4 ? 0.3 * t * t : 0.048 + 0.24 * (t - 0.4) + 2.25 * (t - 0.4) ** 2 * 0.999);
+    const pulled = (t) => 1 - (1 - t) ** 2 - 0.045 * Math.sin(t * Math.PI * 2) * (1 - t);
     const tl = gsap.timeline({ onComplete: finish });
     // pressed, a hairline crack, then the halves let go as the flap lifts
     tl.to($("cover-hint"), { autoAlpha: 0, duration: 0.2 }, 0)
       .to(wax, { scale: 0.95, duration: 0.1, ease: "power1.in" }, 0)
+      .call(play, ["wax-crack"], 0.09)
       .set($("wax-whole"), { autoAlpha: 0 }, 0.1)
       .set([left, right], { autoAlpha: 1 }, 0.1)
       .to(wax, { scale: 1, duration: 0.16, ease: "power2.out" }, 0.1)
       .to(left, { x: -3 * size, rotation: -1.5, duration: 0.06, ease: "power2.out" }, 0.1)
       .to(right, { x: 3 * size, rotation: 1.5, duration: 0.06, ease: "power2.out" }, 0.1);
     dropWax(tl, [left, right], 0.3, h * 0.5, size);
-    tl.to(flap, { rotationX: 100, duration: 0.68, ease: "sine.in" }, 0.38)
+    tl.call(play, ["paper-out"], 0.74)
+      .to(flap, { rotationX: 100, duration: 0.68, ease: stuck }, 0.38)
       .set(flap, { autoAlpha: 0 }, 1.06)
-      .to(sheet, { y: 0, duration: 0.7, ease: "sine.out" }, 0.74)
+      .to(sheet, { y: 0, duration: 0.8, ease: pulled }, 0.74)
+      .fromTo(sheet, { rotation: 0.7 }, { rotation: 0, duration: 0.8, ease: "sine.inOut" }, 0.74)
       .to(pocket, { y: h * 0.8, duration: 0.8, ease: "power2.inOut" }, 1.02)
       .to($("cover-page"), { scale: 1.5, duration: 0.75, ease: "power2.inOut" }, 1.08)
       .to(dear, { ...home, transformOrigin: "0 0", duration: 0.75, ease: "power2.inOut" }, 1.08)
@@ -244,7 +235,7 @@
   cover.addEventListener("click", open);
   window.addEventListener("resize", layOut);
   $("reseal").addEventListener("click", () => {
-    play("paper-slide-in");
+    play("paper-in");
     seal();
     wax.focus({ preventScroll: true });
   });

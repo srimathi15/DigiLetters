@@ -28,6 +28,7 @@
   </script>
   <link rel="preload" href="assets/ui/cover/seal-red-floral-whole.webp" as="image">
   <script src="asset-url.js" defer></script>
+  <script src="sound.js" data-effects="wax-crack paper-out paper-in" data-music="later" defer></script>
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="home.js" defer onerror="document.documentElement.classList.remove('sealed')"></script>
   <script src="lines.js" defer></script>
@@ -77,9 +78,10 @@
   <div id="inside">
   <header class="site-header">
     <a href="index.html" class="site-logo">DigiLetters</a>
-    <nav aria-label="Main" class="flex gap-x-6">
+    <nav aria-label="Main" class="flex items-center gap-x-2 sm:gap-x-5">
       <a href="#history" class="nav-link hidden sm:inline-flex">The long way round</a>
       <a href="about.html" class="nav-link">Behind the Letters</a>
+      <button type="button" class="sound-toggle" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 17.4V5.2l9-1.9v11.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.6 8.6l9-1.9" stroke="currentColor" stroke-width="2.4"/><ellipse cx="7" cy="17.7" rx="2.8" ry="2.1" fill="currentColor" transform="rotate(-18 7 17.7)"/><ellipse cx="16" cy="15.5" rx="2.8" ry="2.1" fill="currentColor" transform="rotate(-18 16 15.5)"/><path class="sound-off" d="M3 21.5L21.5 2.5" stroke="currentColor" stroke-width="1.6"/></svg></button>
     </nav>
   </header>
 
@@ -256,11 +258,6 @@
             </div>
           </li>
       </ol>
-      <div class="mt-5 flex items-center justify-center gap-6 font-type">
-        <button type="button" id="stop-back" class="quiet-link">Back</button>
-        <p id="stop-count" class="text-sm">1 of 8</p>
-        <button type="button" id="stop-next" class="quiet-link">Next</button>
-      </div>
     </section>
 
     <!-- 3. how it is done here, today -->
@@ -293,12 +290,12 @@
           </ol>
           <h3 id="papers-title" class="mt-12 text-3xl sm:text-4xl">Pick a paper to start</h3>
           <div class="home-sheets mt-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-3">
-        <a href="templates.html"><img src="assets/ui/papers/plain.webp" alt="" width="400" height="480" loading="lazy"><span>Peach</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/floral.webp" alt="" width="400" height="480" loading="lazy"><span>Roses</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/ornate.webp" alt="" width="400" height="480" loading="lazy"><span>Ribbon</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/speckled.webp" alt="" width="400" height="480" loading="lazy"><span>Gingham</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/blotchy.webp" alt="" width="400" height="480" loading="lazy"><span>Tea-stained</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/crumpled.webp" alt="" width="400" height="480" loading="lazy"><span>Kissed</span></a>
+        <a href="write.html?paper=plain"><img src="assets/ui/papers/plain.webp" alt="" width="400" height="480" loading="lazy"><span>Peach</span></a>
+        <a href="write.html?paper=floral"><img src="assets/ui/papers/floral.webp" alt="" width="400" height="480" loading="lazy"><span>Roses</span></a>
+        <a href="write.html?paper=ornate"><img src="assets/ui/papers/ornate.webp" alt="" width="400" height="480" loading="lazy"><span>Ribbon</span></a>
+        <a href="write.html?paper=speckled"><img src="assets/ui/papers/speckled.webp" alt="" width="400" height="480" loading="lazy"><span>Gingham</span></a>
+        <a href="write.html?paper=blotchy"><img src="assets/ui/papers/blotchy.webp" alt="" width="400" height="480" loading="lazy"><span>Tea-stained</span></a>
+        <a href="write.html?paper=crumpled"><img src="assets/ui/papers/crumpled.webp" alt="" width="400" height="480" loading="lazy"><span>Kissed</span></a>
           </div>
         </div>
       </div>

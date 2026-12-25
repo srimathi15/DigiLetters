@@ -784,7 +784,7 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   if (sticker.photoId) {
     img.classList.add('dl-photo-image');
     const frame = document.createElement('img');
-    frame.src = assetUrl('assets/ui/frame-polaroid.png'); frame.alt = ''; frame.className = 'dl-photo-frame';
+    frame.src = assetUrl('assets/ui/frame-polaroid.webp'); frame.alt = ''; frame.className = 'dl-photo-frame';
     frame.draggable = false; wrap.appendChild(frame);
     window.DigiFrames?.apply(wrap, sticker.frame);
   }
@@ -1013,6 +1013,26 @@ document.addEventListener("DOMContentLoaded", () => {
   updateDocHeight();
 });
 
+/* While typing: one measurement per picture on the screen at most, and only when
+   the text has outgrown the paper. A full measurement follows after a pause, or
+   at once when words are taken away. */
+let typedFrame = 0;
+let typedTimer = 0;
+let typedLength = 0;
+function typed() {
+  clearTimeout(typedTimer);
+  typedTimer = setTimeout(updateDocHeight, 500);
+  if (typedFrame) return;
+  typedFrame = requestAnimationFrame(() => {
+    typedFrame = 0;
+    const editor = document.getElementById("letter-editor");
+    if (!editor) return;
+    const shorter = editor.value.length < typedLength;
+    typedLength = editor.value.length;
+    if (shorter || editor.scrollHeight > editor.clientHeight + 1) updateDocHeight();
+  });
+}
+
 function updateDocHeight() {
   const canvas = document.getElementById("letter-canvas");
   const surface = document.getElementById("letter-surface");
@@ -1076,6 +1096,7 @@ window.DigiCanvas = {
   getDocHeight,
   setDragEnabled,
   updateDocHeight,
+  typed,
   updateScrollCue,
   clampPosition,
   updateHandlePositions,

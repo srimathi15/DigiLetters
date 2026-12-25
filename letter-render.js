@@ -268,7 +268,7 @@
         wrap.appendChild(img);
 
         const frame = document.createElement("img");
-        frame.src = assetUrl("assets/ui/frame-polaroid.png");
+        frame.src = assetUrl("assets/ui/frame-polaroid.webp");
         frame.alt = "";
         frame.className = "dl-photo-frame";
         frame.draggable = false;
@@ -307,7 +307,7 @@
       if (rot) wrap.style.transform = `rotate(${rot}deg)`;
 
       const tagImg = document.createElement("img");
-      tagImg.src = assetUrl("assets/ui/voice-tag.png");
+      tagImg.src = assetUrl("assets/ui/voice-tag.webp");
       tagImg.alt = "";
       tagImg.className = "pointer-events-none block h-full w-full select-none";
       tagImg.draggable = false;
@@ -385,13 +385,14 @@
           }
         });
 
-        audio.addEventListener("play", () => setPlayState(true));
-        audio.addEventListener("pause", () => setPlayState(false));
+        audio.addEventListener("play", () => { setPlayState(true); window.DigiSound?.quiet("voice", true); });
+        audio.addEventListener("pause", () => { setPlayState(false); window.DigiSound?.quiet("voice", false); });
         audio.addEventListener("loadedmetadata", () => updateTime());
         audio.addEventListener("durationchange", () => updateTime());
         audio.addEventListener("timeupdate", () => updateTime());
         audio.addEventListener("ended", () => {
           setPlayState(false);
+          window.DigiSound?.quiet("voice", false);
           audio.currentTime = 0;
           updateTime(0);
         });

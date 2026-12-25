@@ -376,7 +376,8 @@ const parts = [];
   }
   $('photo-gallery').onclick=()=>$('photo-input').click();
   $('photo-input').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files);};
-  function release() {clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;$('record-guidance')?.classList.add('hidden');}
+  let musicBack=0; // the piano comes back a moment after the microphone closes
+  function release() {clearInterval(timer);clearTimeout(musicBack);musicBack=setTimeout(()=>window.DigiSound?.quiet('recording',false),600);stream?.getTracks().forEach(t=>t.stop());stream=null;$('record-guidance')?.classList.add('hidden');}
   function stop(reason='') {
     if(!recording||!recorder || recorder.state==='inactive')return;
     if(reason)status(reason);
@@ -390,6 +391,8 @@ const parts = [];
     busy=true;buttonStates();
     try {
       await M.ready;
+      clearTimeout(musicBack);
+      await window.DigiSound?.quiet("recording",true); // faded out before the microphone opens
       stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
       recorder=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:32000});
       chunks=[];bytes=0;started=performance.now();recording=true;
@@ -456,9 +459,9 @@ const parts = [];
       if(a.paused){ a.play().catch(function(err){ setPlayIcon(false); if(err.name!=='AbortError') status('Could not play the voice note. Tap play to try again.'); }); }
       else a.pause();
     };
-    a.addEventListener('play',function(){ setPlayIcon(true); });
-    a.addEventListener('pause',function(){ setPlayIcon(false); });
-    a.addEventListener('ended',function(){ setPlayIcon(false); a.currentTime=0; showTime(0,voiceDuration()); });
+    a.addEventListener('play',function(){ setPlayIcon(true); window.DigiSound?.quiet('voice',true); });
+    a.addEventListener('pause',function(){ setPlayIcon(false); window.DigiSound?.quiet('voice',false); });
+    a.addEventListener('ended',function(){ setPlayIcon(false); window.DigiSound?.quiet('voice',false); a.currentTime=0; showTime(0,voiceDuration()); });
     a.addEventListener('error',function(){ setPlayIcon(false); if(a.getAttribute('src')) status('Could not play the voice note. Tap play to try again.'); });
     a.addEventListener('timeupdate',function(){ showTime(a.currentTime,voiceDuration()); });
     a.addEventListener('loadedmetadata',function(){ showTime(a.paused?0:a.currentTime, voiceDuration()); });

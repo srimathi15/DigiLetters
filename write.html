@@ -23,7 +23,10 @@
 <body>
   <header class="site-header">
     <a href="index.html" class="site-logo">DigiLetters</a>
-    <a href="about.html" class="nav-link">Behind the Letters</a>
+    <div class="flex items-center gap-x-2">
+      <a href="about.html" class="nav-link">Behind the Letters</a>
+      <button type="button" class="sound-toggle" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 17.4V5.2l9-1.9v11.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.6 8.6l9-1.9" stroke="currentColor" stroke-width="2.4"/><ellipse cx="7" cy="17.7" rx="2.8" ry="2.1" fill="currentColor" transform="rotate(-18 7 17.7)"/><ellipse cx="16" cy="15.5" rx="2.8" ry="2.1" fill="currentColor" transform="rotate(-18 16 15.5)"/><path class="sound-off" d="M3 21.5L21.5 2.5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </div>
   </header>
 
   <main class="mx-auto max-w-6xl px-2 pb-28 sm:px-6 lg:pb-12">
@@ -127,6 +130,29 @@
         </div>
 
         <!-- asked before the desk is cleared, because this cannot be undone -->
+        <!-- a paper was tapped on the home page while a letter is unfinished -->
+        <div id="paper-ask" class="mx-auto mb-3 mt-3 hidden max-w-[31.25rem] border border-rouge/50 bg-leaf px-4 py-3" role="group" aria-labelledby="paper-ask-title">
+          <div class="flex items-center gap-4">
+            <img id="paper-ask-picture" alt="" width="400" height="480" class="h-auto w-14 shrink-0 shadow-paper">
+            <div>
+              <h2 id="paper-ask-title" class="text-2xl leading-tight">You have a letter you haven’t finished</h2>
+              <p class="mt-1 text-sm text-ink">Do you want to move it to this paper, or start again?</p>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+            <button type="button" id="paper-ask-move" class="btn">Move it over</button>
+            <button type="button" id="paper-ask-keep" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Leave it as it is</button>
+            <button type="button" id="paper-ask-new" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Start a new letter</button>
+          </div>
+          <div id="paper-ask-sure" class="mt-3 hidden border-t border-rouge/50 pt-3">
+            <p class="text-sm text-ink">Clear that letter? The writing, stickers, photos and voice note are all removed, and this cannot be undone.</p>
+            <div class="mt-2 flex justify-end gap-4 text-sm">
+              <button type="button" id="paper-ask-yes" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Clear it</button>
+              <button type="button" id="paper-ask-no" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Keep it</button>
+            </div>
+          </div>
+        </div>
+
         <div id="start-over-card" class="mx-auto mt-3 hidden max-w-[31.25rem] border border-rouge/50 bg-leaf px-4 py-3">
           <p class="text-sm text-ink">Clear this letter and start a new one? The writing, stickers, photos and voice note are all removed, and this cannot be undone.</p>
           <div class="mt-2 flex justify-end gap-4 text-sm">
@@ -147,7 +173,7 @@
               <div class="dl-paper-bottom" aria-hidden="true"></div>
               <textarea id="letter-editor" class="letter-ink relative z-10 block w-full resize-none border-0 bg-transparent outline-none focus:outline-none" placeholder="Dear…" aria-label="Your letter" maxlength="5000"></textarea>
               <div id="voice-preview" class="dl-voice-wrap z-20 hidden">
-                <img id="voice-tag-img" src="assets/ui/voice-tag.png" alt="" class="pointer-events-none block h-full w-full select-none" draggable="false">
+                <img id="voice-tag-img" src="assets/ui/voice-tag.webp" alt="" loading="lazy" class="pointer-events-none block h-full w-full select-none" draggable="false">
                 <div class="pointer-events-none absolute inset-y-0 left-[36%] right-[5%] flex items-center">
                   <div class="flex w-full items-center justify-between gap-1">
                     <div class="flex min-w-0 flex-col">
@@ -273,6 +299,7 @@
   </footer>
 
   <script src="asset-url.js"></script>
+  <script src="sound.js" data-effects="" data-music="now"></script>
   <script src="media-draft.js"></script>
   <script src="script.js"></script>
   <script type="module" src="sticker-picker.js"></script>

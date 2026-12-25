@@ -36,7 +36,11 @@ code and rules really do.
 - npm run build       Finite build for Netlify: minified CSS, then
   scripts/copy-public.js copies the public files into dist/ (published).
   A new page or browser script must be added to the FILES list there.
-- Asset versions: browsers keep /assets/* for a day, so the build adds ?v=<hash
+- Code versions: the build also puts ?v=<hash of code> on every script and stylesheet
+  of ours, and on imports between them, and writes dist/_headers so browsers keep those
+  files. Import other scripts only as "./name.js" so the build finds them.
+- warmPages() (asset-url.js) fetches the next pages early, not on slow or metered lines.
+- Asset versions: browsers keep /assets/* for a month, so the build adds ?v=<hash
   of assets> to every asset address in the pages, output.css, fonts.css and
   asset-url.js. In browser scripts every asset address that is shown must go
   through assetUrl() (asset-url.js, loaded first). Never put the version in
@@ -134,10 +138,14 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   templates.html shows assets/ui/papers, not the full papers.
 - "The long way round": eight stops in the history of letters, one shown at a
   time (the owner found the long list a drag). The postmarks are the way around;
-  swiping, arrow keys and Back / Next work too. Each stop ends with "Here": what
+  swiping and arrow keys work too (no Back / Next row: the owner found it needless). Each stop ends with "Here": what
   that custom became on this site, and it must be true. Facts and sources:
   assets/CREDITS.md. Check a source before changing a date or number.
 - The owner does not want a line typed on the home page to appear in the letter.
+- "Pick a paper to start" really picks: write.html?paper=<plain|floral|ornate|speckled|
+  blotchy|crumpled> (script.js pickedPaper). Empty desk: that paper, no question.
+  Unfinished letter: #paper-ask (move it over, leave it, start a new one). Nothing is
+  changed or cleared before an answer.
 - assets/ui/papers/*.webp: small copies of the six papers. Remake them if a
   paper changes.
 
@@ -201,7 +209,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   untouched letters look the same in the database as before. After sending,
   "Change the names" makes a new letter and a new link.
 - DigiStage.buildFace() draws the front: "From" and "To" in red script, each on one
-  line with its name in the letter's handwriting (no name = "For you", no "To"), a
+  line with its name in the same red-label script, Pinyon, in ink (the owner did not
+  like handwriting there; other alphabets fall back to the device's font) (no name = "For you", no "To"), a
   real stamp that goes with the wax (STAMPS), and a postmark only when there is
   a real date (sent time / createdAt). turnOver() turns the envelope.
 - Seal page: "Seal letter" folds and closes, then waits (waitForPress) for the
@@ -237,6 +246,26 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - Wax breaks the same way everywhere: hairline crack, halves part, then fall
   (dropWax in stage-common.js; home.js has its own copy).
 
+## Sound (sound.js, on every page that makes any)
+- Effects are fetched and unpacked while the page loads and played with Web Audio,
+  so they start with the picture. One that is not ready is left out, never late.
+  Trigger them from the GSAP timeline, not from a separate timer. The page names
+  what it needs in data-effects.
+- Music: gymnopedie.mp3, soft, loaded only when wanted. Home: after the seal is
+  broken. Recipient: after the letter is open. Other pages: after the first tap
+  (browsers allow nothing earlier). It carries on from page to page (sessionStorage
+  `musicAt`), stops when the tab is hidden, and steps back under an effect.
+- It must be silent before the microphone opens and while a voice note is played
+  (DigiSound.quiet(reason, yes)), and come back after. quiet() must always resolve,
+  or recording would never start.
+- One switch for all sound, `.sound-toggle` in every header but the 404 page's, kept
+  in `soundOn`. Sources: assets/sounds/CREDITS.md.
+
+## Movement
+- Natural, not smooth: a hand, not a curve. DigiStage.HANDS are eases made from lists
+  of speeds (wax and flap hold and then give, the letter comes out in two tugs and a
+  little crooked). Keep the total times; reduced motion stays a fade.
+
 ## The recipient page
 - view.html + view.js: reads ?id= (tolerates extra characters and capitals
   that chat apps add), loads the letter with loadLetter(), and shows the
@@ -252,7 +281,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   half-left/half-right images (same image size as the whole seal, so they
   line up), the halves fall, the envelope moves down, the flap opens, the
   letter slides out and unfolds, the envelope and title fade. Plays once.
-  Sounds: wax-crack, paper-slide-out; same soundOn setting as the seal page.
+  The light behind the wax (`.seal-glow`) only fades; never animate a filter there.
   Reduced motion: quick fades. No GSAP: jumps straight to the letter.
 - The stage is aria-hidden on this page, so screen readers do not read the
   letter before it is opened.
@@ -333,11 +362,11 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   picture inside them, from assets/ui/history/owney.webp)
 - assets/CREDITS.md: where every real object came from (all CC0)
 - assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json
-- assets/seal: 4 wax seals, each whole + two cracked halves
+- assets/seal: 4 wax seals (webp), each whole + two cracked halves
 - assets/ui: og-letter.jpg (link preview), icons/ (128 px), photo frame, photo corner, voice tag (kept for the planned photos and
   voice note), hero,
   favicons, link previews, "letter not found" envelopes
-- assets/sounds: paper-slide-in/out, wax-press, wax-crack (CC0)
+- assets/sounds: wax-crack, wax-press, paper-in/out/fold/turn, gymnopedie (CREDITS.md)
 - assets/fonts: woff2 files, fonts.css, licences
 - assets/vendor: self-hosted GSAP and interact.js (see its README.md)
 

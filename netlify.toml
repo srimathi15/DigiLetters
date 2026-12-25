@@ -45,9 +45,10 @@
   [headers.values]
     X-Robots-Tag = "noindex"
 
-# Images, fonts, sounds and libraries: cached for a day. The build adds the
+# Images, fonts, sounds and libraries: cached for a month. The build adds the
 # release's version to every address (?v=), so a new release is seen at once.
+# Code and styles are kept too: the build writes dist/_headers for them.
 [[headers]]
   for = "/assets/*"
   [headers.values]
-    Cache-Control = "public, max-age=86400"
+    Cache-Control = "public, max-age=2592000"

@@ -10,10 +10,10 @@
  */
 (function () {
   const FRAMES = {
-    polaroid: { label: "Polaroid",      src: assetUrl("assets/ui/frame-polaroid.png"), box: [11.2, 9.2, 78.2, 67.7] },
-    deckle:   { label: "Old print",     src: assetUrl("assets/ui/frame-deckle.png"),   box: [7.72, 5.92, 84.57, 84.02] },
-    corners:  { label: "Photo corners", src: assetUrl("assets/ui/frame-corners.png"),  box: [2.47, 1.89, 95.06, 96.21] },
-    tape:     { label: "Ribbon",        src: assetUrl("assets/ui/frame-tape.png"),     box: [6.79, 7.57, 86.42, 87.1] },
+    polaroid: { label: "Polaroid",      src: assetUrl("assets/ui/frame-polaroid.webp"), box: [11.2, 9.2, 78.2, 67.7] },
+    deckle:   { label: "Old print",     src: assetUrl("assets/ui/frame-deckle.webp"),   box: [7.72, 5.92, 84.57, 84.02] },
+    corners:  { label: "Photo corners", src: assetUrl("assets/ui/frame-corners.webp"),  box: [2.47, 1.89, 95.06, 96.21] },
+    tape:     { label: "Ribbon",        src: assetUrl("assets/ui/frame-tape.webp"),     box: [6.79, 7.57, 86.42, 87.1] },
   };
   const ORDER = ["polaroid", "deckle", "corners", "tape"];
 
