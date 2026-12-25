@@ -358,3 +358,95 @@ meter::-moz-meter-bar { background: #C9A876; border-radius: 9999px; }
 .dl-voice-resize { right:calc(-11px * var(--inv, 1));bottom:calc(-11px * var(--inv, 1));background:#6B4423;border:calc(2px * var(--inv, 1)) solid #FDF6E8;cursor:nwse-resize; }
 .dl-voice-delete { top:calc(-11px * var(--inv, 1));right:calc(-11px * var(--inv, 1));background:#7A1F2B;color:#FDF6E8;border:calc(2px * var(--inv, 1)) solid #FDF6E8;cursor:pointer; }
 
+
+/* ---------- home page: the desk ---------- */
+@layer components {
+  /* main action, cut like a postage stamp */
+  .btn-stamp {
+    @apply relative isolate inline-flex min-h-[56px] items-center justify-center px-9 font-type text-lg text-parch no-underline transition-transform duration-150 hover:-rotate-1 active:scale-[0.98];
+  }
+  .btn-stamp::before {
+    --r: 4px;
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(#7A1F2B, #7A1F2B) center / calc(100% - 16px) calc(100% - 16px) no-repeat, #F3E7D0;
+    -webkit-mask:
+      radial-gradient(circle, transparent 55%, #000 58%) calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3) round,
+      linear-gradient(#000, #000) center / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3) no-repeat;
+    mask:
+      radial-gradient(circle, transparent 55%, #000 58%) calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3) round,
+      linear-gradient(#000, #000) center / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3) no-repeat;
+  }
+  /* a scrap of paper with a few handwritten words */
+  .paper-label {
+    @apply pointer-events-none bg-cream px-3 py-1 text-ink shadow-paper;
+    font-family: "La Belle Aurore", cursive;
+    font-size: 1.35rem;
+    line-height: 1.4;
+  }
+  /* the lamp is turned down a little here, so words on bare wood stay readable */
+  .home-page body::before {
+    background-image: linear-gradient(rgba(24, 14, 7, 0.45), rgba(24, 14, 7, 0.3)), url("../assets/ui/bg-desk.jpg");
+  }
+  .home-loose {
+    @apply pointer-events-none absolute select-none;
+    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5));
+  }
+  /* window onto the 1200 px envelope stage: 1200 x 1400 of it is shown */
+  .home-frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1200 / 1400;
+  }
+  .home-stage {
+    @apply absolute left-0 top-0 h-[1900px] w-[1200px] origin-top-left;
+  }
+  .home-steps {
+    @apply mt-6 space-y-6;
+  }
+  .home-steps h3 { @apply text-2xl text-cream/70 transition-colors duration-300 sm:text-3xl; }
+  .home-steps p { @apply mt-1 max-w-[24rem] text-sm leading-relaxed text-cream; }
+  .home-making-stage { @apply relative mx-auto mt-8 w-full max-w-[25rem]; }
+
+  .home-making:not(.is-live) { @apply py-16; }
+  /* with motion: the section is tall and its contents stay put while it scrolls */
+  .home-making.is-live { height: 460vh; }
+  .home-making.is-live .home-making-pin {
+    @apply sticky top-0 flex h-screen flex-col justify-center;
+    height: 100svh;
+  }
+  .home-making.is-live .home-making-stage {
+    margin-top: 0.75rem;
+    width: min(100%, 26rem, calc((100svh - 230px) * 0.857));
+  }
+  .home-making.is-live .home-steps { @apply relative order-last mt-3 h-[7.5rem] space-y-0; }
+  .home-making.is-live .home-making-words { display: contents; }
+  .home-making.is-live .home-steps li {
+    @apply absolute inset-x-0 top-0 opacity-0 transition-opacity duration-300;
+  }
+  .home-making.is-live .home-steps li.is-now { opacity: 1; }
+  .home-steps li.is-now h3 { @apply text-parch; }
+
+  @media (min-width: 1024px) {
+    .home-making-pin { @apply grid grid-cols-[minmax(0,1fr)_minmax(0,34rem)] items-center gap-10; }
+    .home-making.is-live .home-making-pin { display: grid; }
+    .home-making-stage { @apply mt-0 max-w-none; }
+    .home-making.is-live .home-making-words { display: block; }
+    .home-making.is-live .home-making-stage { width: min(100%, calc((100svh - 60px) * 0.857)); margin-top: 0; }
+    .home-making.is-live .home-steps { @apply mt-10 h-auto space-y-7; }
+    .home-making.is-live .home-steps li { position: static; opacity: 1; }
+    .home-steps p { @apply text-cream/90 transition-colors duration-300; }
+    .home-steps li.is-now p { @apply text-cream; }
+  }
+
+  .home-sheets {
+    @apply mt-8 flex flex-wrap items-start justify-center gap-y-3 px-4 sm:mt-10 sm:flex-nowrap;
+  }
+  .home-sheet {
+    @apply h-auto w-[35%] max-w-[17rem] shrink-0 shadow-paper transition-transform duration-300 sm:w-[21%];
+    margin-inline: -2.2%;
+  }
+  .home-sheets:hover .home-sheet:hover { transform: translateY(-14px); }
+}

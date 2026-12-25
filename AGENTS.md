@@ -90,6 +90,20 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 - Tailwind scans ./*.html, ./*.js and ./src/**/*.{html,js}. Classes added
   from JavaScript must be written out in full so Tailwind can find them.
 
+## The home page
+- index.html + home.js. The page is the desk itself: no hero picture, no dark
+  boxes, no step cards. Styles: `.home-*`, `.btn-stamp` (main action, cut like
+  a postage stamp) and `.paper-label` in src/input.css.
+- The note: a sealed envelope that opens on the shared stage. Every sentence in
+  it is copied word for word from about.html; never write new ones.
+- The making (#how): one sample letter is written, decorated, folded and sealed
+  as the page scrolls (GSAP timeline scrubbed by scroll, no plugin). It is built
+  on the first scroll, to keep the first load under 1.5 MB.
+- Reduced motion or no GSAP: quick fade or open note, and a still letter with
+  all four steps listed.
+- assets/ui/papers/*.webp: small copies of the six papers. Remake them if a
+  paper changes.
+
 ## The letter
 - The letter is always 500 x 600 "letter pixels" (#letter-canvas). On small
   screens it is scaled with a CSS transform by sticker-canvas.js

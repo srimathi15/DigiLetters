@@ -36,63 +36,90 @@
     <a href="about.html" class="nav-link">Behind the Letters</a>
   </header>
 
-  <main>
-    <!-- Hero -->
-    <section class="relative mx-auto max-w-6xl overflow-hidden bg-[#1a1009] sm:rounded-3xl">
-      <picture>
-        <source media="(min-width: 768px)" srcset="assets/ui/hero.jpg" width="1600" height="1000">
-        <img src="assets/ui/hero-mobile.jpg" width="800" height="1000" fetchpriority="high" alt="A sealed envelope, a handwritten letter, a quill and a candle on a wooden desk" class="block aspect-[4/5] w-full object-cover md:aspect-[16/10]">
-      </picture>
-      <div class="absolute inset-x-0 top-0 aspect-[4/5] bg-gradient-to-t from-[#1a1009] via-transparent to-transparent md:inset-0 md:aspect-auto md:bg-gradient-to-r md:from-[#1a1009]/95 md:via-[#1a1009]/55 md:to-transparent"></div>
-      <div class="relative -mt-20 px-6 pb-6 sm:px-10 md:absolute md:inset-y-0 md:left-0 md:mt-0 md:flex md:max-w-xl md:flex-col md:justify-center md:p-14">
-        <p class="eyebrow">Letters, the slow way</p>
-        <h1 class="mt-2 text-[2.6rem] leading-[1.05] sm:text-6xl">Write it by hand.<br>Seal it with wax.</h1>
-        <p class="mt-4 max-w-md text-[0.95rem] leading-relaxed text-cream/90">
-          Pick a paper, write in a handwriting you love, tuck in pressed flowers and stamps, then seal it in an envelope.
-          They get a link, break the seal, and read.
-        </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href="templates.html" class="btn btn-primary">Start writing</a>
-          <a href="#how" class="btn">How it works</a>
+  <main class="overflow-x-clip">
+    <!-- 1. the desk, with a sealed letter on it that really opens (home.js) -->
+    <section class="home-desk mx-auto grid max-w-6xl items-center gap-x-10 px-4 pb-16 pt-2 sm:px-6 lg:min-h-[calc(100svh-76px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:pb-10">
+      <div class="lg:pb-16">
+        <h1 class="text-[2.75rem] leading-[1] sm:text-7xl lg:text-[5.25rem]">Write someone a&nbsp;letter.</h1>
+        <p class="mt-4 max-w-[27rem] text-[0.95rem] leading-relaxed text-cream sm:mt-6 sm:text-base">Pick a paper, write it, stick a few things on, then seal it with wax. They get a link, and they have to break the seal to read it.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-8">
+          <a href="templates.html" class="btn-stamp">Start writing</a>
+          <span class="text-sm text-cream/90">You don’t need an account.</span>
         </div>
-        <p class="mt-4 text-xs text-tan">No account. No sign-up. Ever.</p>
+      </div>
+
+      <div class="relative mx-auto mt-6 w-full max-w-[25rem] lg:mt-0 lg:max-w-none">
+        <img src="assets/stickers/botanical/eucalyptus.png" alt="" class="home-loose -right-3 top-[1%] w-[24%] rotate-[38deg]">
+        <img src="assets/stickers/botanical/lavender.png" alt="" class="home-loose -left-1 bottom-[2%] w-[15%] -rotate-[52deg]">
+        <div id="note-frame" class="home-frame">
+          <div id="note-stage" class="home-stage" aria-hidden="true"></div>
+          <button type="button" id="note-open" class="open-btn absolute left-[4.2%] top-[24%] h-[52%] w-[91.6%]" aria-label="Break the seal to read a note from Srimathi"></button>
+        </div>
+        <p id="note-hint" class="paper-label absolute bottom-[8%] right-[6%] rotate-[-4deg]" aria-hidden="true">go on, break the seal</p>
+        <div id="note-after" class="invisible absolute inset-x-0 top-full flex justify-center gap-4">
+          <a href="about.html" class="quiet-link">Read the rest</a>
+          <button type="button" id="note-reseal" class="quiet-link">Seal it again</button>
+        </div>
+        <!-- the same words for screen readers, once the seal is broken -->
+        <div id="note-text" class="sr-only" role="status"></div>
       </div>
     </section>
 
-    <!-- How it works -->
-    <section id="how" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-14 sm:px-6">
-      <p class="eyebrow text-center">How it works</p>
-      <h2 class="mt-2 text-center text-4xl sm:text-5xl">Three quiet steps</h2>
+    <!-- 2. one letter, made from start to finish as the page scrolls (home.js) -->
+    <section id="how" class="home-making" aria-labelledby="how-title">
+      <div class="home-making-pin mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="home-making-words">
+          <h2 id="how-title" class="text-3xl leading-tight sm:text-5xl">How one gets made</h2>
+          <ol id="making-steps" class="home-steps">
+            <li class="is-now">
+              <h3>Write it</h3>
+              <p>Six papers and seven kinds of handwriting to pick from.</p>
+            </li>
+            <li>
+              <h3>Stick things on it</h3>
+              <p>Stamps, pressed flowers, washi tape, your own photos. You can record your voice too.</p>
+            </li>
+            <li>
+              <h3>Seal it</h3>
+              <p>It folds up and goes in the envelope, and you choose the wax.</p>
+            </li>
+            <li>
+              <h3>Send them the link</h3>
+              <p>On WhatsApp, by email, wherever you two talk. It opens for 30 days.</p>
+            </li>
+          </ol>
+        </div>
+        <div class="home-making-stage">
+          <div id="making-frame" class="home-frame">
+            <div id="making-stage" class="home-stage" aria-hidden="true"></div>
+          </div>
+          <p id="making-link" class="paper-label invisible absolute bottom-[12%] left-[8%] rotate-[-3deg]" aria-hidden="true">a link, ready to send</p>
+        </div>
+      </div>
+    </section>
 
-      <ol class="mt-10 grid gap-6 md:grid-cols-3">
-        <li class="panel text-center">
-          <div class="mx-auto flex h-36 items-center justify-center">
-            <div class="h-32 w-28 rotate-[-4deg] bg-cover bg-center p-3 text-left font-caveat text-lg leading-tight text-ink shadow-paper" style="background-image: url('assets/templates/Paper-floral.jpg')">Dear Meera,<br>the fern is still in my book…</div>
-          </div>
-          <p class="eyebrow mt-4">Step 1</p>
-          <h3 class="mt-1 text-3xl">Write</h3>
-          <p class="mt-2 text-sm leading-relaxed text-cream/85">Choose a paper and one of seven handwriting styles. Decorate it with pressed flowers, stamps and washi tape.</p>
-        </li>
-        <li class="panel text-center">
-          <div class="mx-auto flex h-36 items-center justify-center">
-            <img src="assets/seal/seal-red-floral-whole.png" alt="" class="h-28 w-28 rotate-[-8deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">
-          </div>
-          <p class="eyebrow mt-4">Step 2</p>
-          <h3 class="mt-1 text-3xl">Seal</h3>
-          <p class="mt-2 text-sm leading-relaxed text-cream/85">Fold it into a kraft, ivory or sage envelope and press a wax seal of your choice.</p>
-        </li>
-        <li class="panel text-center">
-          <div class="mx-auto flex h-36 items-center justify-center">
-            <img src="assets/stickers/postage/stamp-bird.png" alt="" class="h-32 rotate-[5deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">
-          </div>
-          <p class="eyebrow mt-4">Step 3</p>
-          <h3 class="mt-1 text-3xl">Send</h3>
-          <p class="mt-2 text-sm leading-relaxed text-cream/85">Share the link on WhatsApp or anywhere. They break the seal, and the letter slides out.</p>
-        </li>
-      </ol>
+    <!-- 3. the papers, spread out -->
+    <section class="pt-20 sm:pt-28" aria-labelledby="papers-title">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-8 gap-y-2 px-4 sm:px-6">
+        <h2 id="papers-title" class="text-4xl sm:text-6xl">Which paper?</h2>
+        <a href="templates.html" class="quiet-link px-0 text-base text-cream">See all six up close</a>
+      </div>
+      <a href="templates.html" class="home-sheets" tabindex="-1" aria-hidden="true">
+        <img src="assets/ui/papers/plain.webp" alt="" width="400" height="480" loading="lazy" class="home-sheet -rotate-6 mt-6">
+        <img src="assets/ui/papers/floral.webp" alt="" width="400" height="480" loading="lazy" class="home-sheet rotate-3">
+        <img src="assets/ui/papers/ornate.webp" alt="" width="400" height="480" loading="lazy" class="home-sheet -rotate-2 mt-8">
+        <img src="assets/ui/papers/speckled.webp" alt="" width="400" height="480" loading="lazy" class="home-sheet rotate-6 mt-2">
+        <img src="assets/ui/papers/blotchy.webp" alt="" width="400" height="480" loading="lazy" class="home-sheet -rotate-3 mt-7">
+        <img src="assets/ui/papers/crumpled.webp" alt="" width="400" height="480" loading="lazy" class="home-sheet rotate-2 mt-3">
+      </a>
+    </section>
 
-      <div class="mt-12 text-center">
-        <a href="templates.html" class="btn btn-primary">Write your first letter</a>
+    <!-- 4. the last word: a line from Behind the Letters -->
+    <section class="mx-auto max-w-6xl px-4 pb-10 pt-20 sm:px-6 sm:pt-28">
+      <p class="max-w-[46rem] font-display text-3xl font-semibold leading-tight text-parch sm:text-5xl">Sometimes you have something to say, and you just want to sit down and write it.</p>
+      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <a href="templates.html" class="btn-stamp">Start writing</a>
+        <a href="about.html" class="quiet-link px-0 text-cream">Why I made this</a>
       </div>
     </section>
   </main>
@@ -106,5 +133,10 @@
       <a href="mailto:srimathiravichandran115@gmail.com">Email</a>
     </nav>
   </footer>
+
+  <script src="letter-render.js"></script>
+  <script src="stage-common.js"></script>
+  <script src="assets/vendor/gsap/gsap.min.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>
