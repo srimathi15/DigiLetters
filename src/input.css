@@ -479,6 +479,7 @@ meter::-moz-meter-bar { background: #861419; }
   .piece-tag .piece-body { @apply inline-block rounded-full py-4 pl-14 pr-8; background: #d9ab54; box-shadow: inset 0 0 0 2px #a87a2c, 0 2px 3px rgba(80, 45, 25, 0.4); }
   .piece-tag .piece-body::before { content: ""; @apply absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper; box-shadow: inset 0 0 0 2px #a87a2c; }
   .stop .piece-tag .piece-body p { @apply font-type text-base uppercase leading-tight; color: #3a2205; }
+  .piece-flip .piece-body { @apply overflow-hidden; }
   .stop .piece-flip .piece-body p { transform: rotate(180deg); transition: transform 0.45s ease-in-out; }
   .stop .piece-flip.is-done .piece-body p { transform: none; }
   .piece-film .piece-body { @apply max-w-[17rem] py-6; background: #241c18; }
