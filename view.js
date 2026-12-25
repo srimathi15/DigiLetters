@@ -44,6 +44,22 @@ let currentLetter = null;
 let fold = {};
 let halves = [];
 let opening = false;
+let face = null;      // the front of the envelope
+let faceUp = false;
+let turning = false;
+
+/* While it waits, the envelope sits in the middle of the stage, and larger
+   than the stage on wide screens. Opening brings it back to the stage's size. */
+const WAIT_SHIFT = -560;
+const waitZoom = () => (window.innerHeight <= 480 ? 1.7 : window.innerWidth >= 1024 ? 1.4 : 1);
+function placeWaiting() {
+  const zoom = waitZoom();
+  if (hasGsap) gsap.set(group, { y: WAIT_SHIFT, scale: zoom, transformOrigin: "600px 1500px" });
+  else group.style.transform = `translateY(${WAIT_SHIFT}px)`;
+  openBtn.style.transform = hasGsap ? `scale(${zoom})` : "";
+  $("view-hint").style.top = `${((940 + 360 * (hasGsap ? zoom : 1) + 50) / S.STAGE_H) * 100}%`;
+}
+window.addEventListener("resize", () => { if (!opening && !turning && currentLetter) placeWaiting(); });
 
 let recipientMediaUrls = [];
 
@@ -204,16 +220,22 @@ function setSealedLook(letter) {
     gsap.set(stageSeal, { autoAlpha: 1, scale: 1 });
     gsap.set([stageSeal, ...halves], { x: S.SEAL_TO.x, y: S.SEAL_TO.y, rotation: -6 });
     gsap.set(halves, { autoAlpha: 0 });
-    gsap.set(group, { y: S.SETTLE_SHIFT });
   } else {
     stageLetter.style.visibility = "hidden";
     flapOpen.style.visibility = "hidden";
     const sealAt = `translate(${S.SEAL_TO.x}px, ${S.SEAL_TO.y}px) rotate(-6deg)`;
     [stageSeal, ...halves].forEach((el) => (el.style.transform = sealAt));
-    group.style.transform = `translateY(${S.SETTLE_SHIFT}px)`;
   }
+  placeWaiting();
   S.setFaces(fold, false);
-  stageSeal.classList.add("seal-invite");
+  // it arrives face up: their name, a stamp and the date it was sent
+  face = S.buildFace(group, letter, letter.createdAt);
+  face.style.visibility = "visible";
+  faceUp = true;
+  const name = S.addressee(letter.text);
+  openBtn.setAttribute("aria-label", `An envelope${name === "For you" ? " for you" : ` addressed to ${name}`}. Turn it over`);
+  $("view-hint-text").textContent = "Turn it over";
+  stageSeal.classList.remove("seal-invite");
   opening = false;
   openBtn.disabled = false;
   openBtn.removeAttribute("aria-hidden");
@@ -290,7 +312,7 @@ function openTimeline() {
 
   // 2. the envelope moves down to make room, and the flap opens
   tl.addLabel("flap", "crack+=0.75");
-  tl.to(group, { y: 0, duration: 0.8, ease: "power2.inOut" }, "flap");
+  tl.to(group, { y: 0, scale: 1, duration: 0.8, ease: "power2.inOut" }, "flap");
   tl.to(flapClosed, { rotationX: 90, duration: 0.4, ease: "power1.in" }, "flap");
   tl.set(flapClosed, { autoAlpha: 0 }, "flap+=0.4");
   tl.set(flapOpen, { autoAlpha: 1, rotationX: -90 }, "flap+=0.4");
@@ -332,7 +354,7 @@ function reducedOpenTimeline() {
   tl.call(() => play("crack"), null, 0);
   tl.to(stageSeal, { autoAlpha: 0, duration: 0.25 }, 0);
   tl.to(flapClosed, { autoAlpha: 0, duration: 0.25 }, 0.1);
-  tl.set(group, { y: 0 });
+  tl.set(group, { y: 0, scale: 1 });
   tl.set(flapOpen, { autoAlpha: 1, rotationX: 0 });
   tl.set(fold.foldBottom, { rotationX: 0 });
   tl.set(fold.foldShade, { opacity: 0 });
@@ -500,7 +522,19 @@ function renderReading(letter) {
 
 if (readFrame && window.ResizeObserver) new ResizeObserver(fitReading).observe(readFrame);
 
+/* When it was sent, and how long it can still be opened (30 days, the same
+   limit as firestore.rules and the nightly clean-up). */
+function showDates(letter) {
+  const el = $("read-dates");
+  if (!el || !letter.createdAt) return;
+  const say = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const until = new Date(letter.createdAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+  el.textContent = `Sent on ${say(letter.createdAt)}. You can open it until ${say(until)}.`;
+}
+
 function showReading(from, releaseStage) {
+  document.documentElement.classList.remove("hush");
+  showDates(currentLetter);
   renderReading(currentLetter);
   $("view-eyebrow").textContent = "Someone wrote to you";
   document.title = "A letter for you · DigiLetters";
@@ -513,7 +547,7 @@ function showReading(from, releaseStage) {
   if (!from || !hasGsap || reducedMotion || !from.width) {
     if (releaseStage) releaseStage();
     if (hasGsap && !reducedMotion) {
-      gsap.fromTo(["#read-actions", "#replay-btn"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
+      gsap.fromTo(["#read-actions", "#read-dates", "#replay-btn"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
     }
     return;
   }
@@ -553,7 +587,7 @@ function showReading(from, releaseStage) {
   );
   // fromTo with explicit end values: the controls always finish fully visible
   gsap.fromTo(
-    ["#read-actions", "#read-more", "#replay-btn"],
+    ["#read-actions", "#read-dates", "#read-more", "#replay-btn"],
     { autoAlpha: 0, y: 12 },
     { autoAlpha: 1, y: 0, duration: 0.45, delay: 0.55 + hold, ease: "power1.out", clearProps: "transform" }
   );
@@ -571,7 +605,12 @@ function replayOpening() {
   $("view-eyebrow").textContent = "Someone wrote to you";
   show("envelope");
   $("seal-frame").scrollIntoView({ block: "center", behavior: "auto" });
-  setTimeout(breakSeal, 450);
+  document.documentElement.classList.add("hush");
+  face.fit();
+  setTimeout(async () => {
+    await turnToSeal();
+    setTimeout(breakSeal, 350);
+  }, 900);
 }
 
 replayBtn?.addEventListener("click", replayOpening);
@@ -640,6 +679,7 @@ $("draft-cancel")?.addEventListener("click", hideDraftAsk);
 function breakSeal() {
   if (opening || !currentLetter) return; // plays once
   opening = true;
+  document.documentElement.classList.add("hush");
   openBtn.disabled = true;
   openBtn.setAttribute("aria-hidden", "true");
   stageSeal.classList.remove("seal-invite");
@@ -656,7 +696,21 @@ function breakSeal() {
   tl.play();
 }
 
-openBtn?.addEventListener("click", breakSeal);
+/* First tap: turn the envelope over. Second tap: break the seal. */
+async function turnToSeal() {
+  if (turning || !face) return;
+  turning = true;
+  $("view-hint-text").textContent = "\u00a0";
+  play("slideOut");
+  await S.turnOver(group, face, false);
+  faceUp = false;
+  turning = false;
+  openBtn.setAttribute("aria-label", "Break the seal to open the letter");
+  $("view-hint-text").textContent = "Break the seal";
+  stageSeal.classList.add("seal-invite");
+}
+
+openBtn?.addEventListener("click", () => (faceUp ? turnToSeal() : breakSeal()));
 
 /* ---------- loading ---------- */
 
@@ -703,6 +757,7 @@ async function openLetter() {
     }
     await whenImagesReady();
     show("envelope");
+    face.fit(); // it can only be measured once it is on screen
     document.dispatchEvent(new CustomEvent("letter-ready", { detail: letter }));
   } catch (err) {
     console.warn("DigiLetters: could not open the letter", err);

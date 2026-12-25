@@ -42,7 +42,7 @@
   <main class="mx-auto max-w-3xl overflow-x-clip px-3 pb-16 sm:px-6">
     <div id="view-head" class="pt-1 text-center">
       <p id="view-eyebrow" class="eyebrow">Someone wrote to you</p>
-      <h1 id="view-title" class="mt-1 text-[3.4rem] leading-[1.05] sm:text-[5.5rem]">You've got a letter</h1>
+      <h1 id="view-title" class="text-[3.1rem] leading-[1.1] sm:text-[4.6rem]">You've got a letter</h1>
     </div>
 
     <!-- 1. fetching the letter -->
@@ -72,11 +72,11 @@
             <img id="stage-seal" class="absolute left-[960px] top-[520px] z-[6] w-[190px] drop-shadow-[0_10px_10px_rgba(60,25,15,0.35)]" alt="">
           </div>
         </div>
-        <!-- the whole envelope is the button (stage x 50-1150, y 790-1510), so a tap anywhere on it opens -->
-        <button type="button" id="open-btn" class="open-btn absolute left-[4.2%] top-[41.6%] h-[37.9%] w-[91.6%]" aria-label="Break the seal to open the letter"></button>
-        <!-- just under the envelope (stage y 1590 of 1900) -->
-        <div id="view-hint" class="absolute inset-x-0 top-[83.7%] flex flex-col items-center gap-2">
-          <p class="text-center text-sm text-ink">Tap the seal to open</p>
+        <!-- the whole envelope is the button (stage x 50-1150, y 580-1300), so a tap anywhere on it opens -->
+        <button type="button" id="open-btn" class="open-btn absolute left-[4.2%] top-[30.5%] h-[37.9%] w-[91.6%]" aria-label="Break the seal to open the letter"></button>
+        <!-- just under the envelope; view.js sets the exact height -->
+        <div id="view-hint" class="absolute inset-x-0 top-[71%] flex flex-col items-center gap-2">
+          <p id="view-hint-text" class="text-center text-sm text-ink">Turn it over</p>
           <button type="button" id="sound-btn" class="sound-btn" aria-pressed="true">Sound on</button>
         </div>
       </div>
@@ -96,6 +96,8 @@
         <button type="button" id="replay-btn" class="quiet-link">Replay the opening</button>
         <p id="read-more" class="hidden text-center text-xs text-ink">Scroll inside the letter to read more</p>
       </div>
+
+      <p id="read-dates" class="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-ink"></p>
 
       <div id="read-actions" class="mx-auto mt-4 flex max-w-md">
         <a href="templates.html" class="btn btn-primary flex-1" data-write-back>Write a letter back</a>

@@ -158,7 +158,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 ## The seal page
 - The stage is 1200 x 1900 stage pixels, scaled to fit (seal.js). Letter at
   the top (500 x 600 at 1.3x), envelope art (1200 x 1200) at y 700. Envelope
-  points come from assets/envelope/geometry.json plus 700.
+  points come from assets/envelope/geometry.json plus 700. While it waits on the
+  recipient page the envelope sits higher and larger (WAIT_SHIFT in view.js).
 - GSAP animations: seal (fold, slide in, flap, wax press, settle; about
   4.2 s) and unseal (the same in reverse, about 5 s, then the desk fades in).
   Reduced motion uses quick fades. Sounds play only after a tap.
@@ -166,6 +167,24 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   (red-floral, quill, gold-wheat, green-moon), `letterSealed`, `soundOn`.
 - Any edit on the desk or a new paper removes `letterSealed`
   (markEdited in script.js).
+
+## The name on the envelope
+- DigiStage.addressee(text) reads the greeting in the letter's first line
+  ("Dear Meera," = Meera; also Tamil, Hindi, Spanish, French, German, Italian,
+  Portuguese, Chinese). Anything else is "For you". Never print other words
+  from the letter on the outside. Nothing extra is saved in the database: the
+  seal page and the recipient page both work it out from the text.
+- DigiStage.buildFace() draws the front: name in the letter's handwriting, a
+  real stamp that goes with the wax (STAMPS), and a postmark only when there is
+  a real date (sent time / createdAt). turnOver() turns the envelope.
+- Seal page: "Seal letter" folds and closes, then waits (waitForPress) for the
+  writer to press the wax (envelope or main button, tap or key). It then turns
+  over; sending prints the postmark.
+- Recipient: name first, tap to turn it over, tap to break the seal. Header and
+  footer fade while it opens (`html.hush`). Under the letter: the real sent date
+  and the last day it can be opened (createdAt + 30 days, same as the rules).
+- Paper chooser: each sheet shows the letter's own first line; the tapped sheet
+  is carried to the desk with a view transition named `sheet`.
 
 ## Names people see (artwork redrawn December 2026, saved keys unchanged)
 - The saved keys and file names stay as they are, because firestore.rules lists

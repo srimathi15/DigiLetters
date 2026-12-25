@@ -185,13 +185,44 @@ if (document.fonts && document.fonts.ready) {
 
 const templateCards = document.querySelectorAll('[data-template]');
 
+/* Every sheet shows how the letter really begins, in the chosen handwriting. */
+if (templateCards.length) {
+  const text = localStorage.getItem('letterDraft') || sessionStorage.getItem('homeLine') || '';
+  const line = text.split('\n').find((l) => l.trim());
+  const font = localStorage.getItem('selectedFont');
+  document.querySelectorAll('[data-first-line]').forEach((el) => {
+    if (line) el.textContent = line.trim().slice(0, 120);
+    if (font && /^font-[a-z]+$/.test(font)) el.classList.replace('font-caveat', font);
+  });
+}
+
+/* Fetch what the next page needs before it is asked for, so nothing blinks:
+   the full sheet as soon as a finger lands on it, and on the desk the
+   envelope the letter will go into. */
+const fetchAhead = (urls) => urls.forEach((u) => { new Image().src = u; });
+if (document.getElementById('letter-editor')) {
+  window.addEventListener('load', () => setTimeout(() => {
+    const colour = localStorage.getItem('envelopeColour') || 'kraft';
+    if (!/^(kraft|ivory|sage)$/.test(colour)) return;
+    fetchAhead(['flap-open', 'back', 'front', 'flap-closed'].map((p) => `assets/envelope/${colour}/env-${p}.webp`));
+  }, 1500));
+}
+
 templateCards.forEach(card => {
+  card.addEventListener('pointerdown', () => fetchAhead([
+    card.dataset.template,
+    card.dataset.template.replace('templates/', 'templates/middle/'),
+  ]));
   card.addEventListener('click', () => {
     localStorage.setItem('selectedTemplate', card.dataset.template);
     markEdited();
     // they have committed to a letter, so the last one's link is no longer
     // what they are looking for
     try { sessionStorage.removeItem('showLastLink'); } catch {}
+    // the sheet that was tapped is the one that lands on the desk
+    document.querySelectorAll('.paper-sheet').forEach((s) => (s.style.viewTransitionName = ''));
+    const sheet = card.querySelector('.paper-sheet');
+    if (sheet) sheet.style.viewTransitionName = 'sheet';
     window.location.href = 'write.html';
   });
 });

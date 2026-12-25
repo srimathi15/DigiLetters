@@ -129,7 +129,96 @@
     parts.foldBack.style.visibility = showFront ? "hidden" : "visible";
   }
 
+  /* ---------- the front of the envelope ---------- */
+
+  const GREETING = /^(?:(?:oh[,\s]+)?(?:my\s+)?(?:own\s+)?(?:dear(?:est)?|darling|beloved)|hi+|hey+|hello|querid[oa]|cher|chère|liebe[rs]?|car[oa]|அன்புள்ள|அன்பு|प्रिय|亲爱的|親愛的)(?=[\s,]|(?<=的))/iu;
+
+  /** The name on the envelope: whoever the letter's first line greets.
+      Nothing extra is saved, so sender and reader work it out the same way.
+      A first line that greets nobody by name gives "For you". */
+  function addressee(text) {
+    const line = (String(text || "").split("\n").find((l) => l.trim()) || "").trim();
+    const hello = line.match(GREETING);
+    if (!hello) return "For you";
+    const rest = line.slice(hello[0].length).trim();
+    const cut = rest.search(/[,，:：!;—–?]|(?<!\b(?:Dr|Mr|Mrs|Ms|St|Prof|[A-Z]))\./i);
+    const name = (cut < 0 ? rest : rest.slice(0, cut)).trim();
+    const words = name.split(/\s+/).length;
+    if (!name || name.length > 32 || words > 5) return "For you";
+    if (/^(you|there|again|all|everyone)$/i.test(name)) return "For you";
+    return name.charAt(0).toLocaleUpperCase() + name.slice(1);
+  }
+
+  // one real stamp for each wax seal (assets/CREDITS.md)
+  const STAMPS = { "red-floral": "bay", quill: "pony", "gold-wheat": "ship", "green-moon": "train" };
+
+  function postmarkSvg(date) {
+    const day = date.toLocaleDateString("en-GB", { day: "numeric", month: "short" }).toUpperCase();
+    const waves = [62, 84, 106, 128].map((y) => `<path d="M196 ${y}q22-13 44 0t44 0 44 0 44 0 44 0"/>`).join("");
+    return `<svg viewBox="0 0 430 200" aria-hidden="true"><defs><path id="face-ring" d="M29 100a71 71 0 0 1 142 0"/>
+      <filter id="face-ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.7" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></defs>
+      <g filter="url(#face-ink)" fill="currentColor" font-family="'Special Elite', monospace" text-anchor="middle">
+      <g fill="none" stroke="currentColor" stroke-width="4"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="63" stroke-width="2.5"/>${waves}</g>
+      <text font-size="17" letter-spacing="2"><textPath href="#face-ring" startOffset="50%">DIGILETTERS</textPath></text>
+      <text x="100" y="99" font-size="29">${day}</text><text x="100" y="128" font-size="27">${date.getFullYear()}</text></g></svg>`;
+  }
+
+  /** Put the front of the envelope on the stage. `date` prints the postmark. */
+  function buildFace(group, letter, date) {
+    group.querySelector(".env-face")?.remove();
+    const face = document.createElement("div");
+    face.className = "env-face z-[7]";
+    face.dataset.colour = ENVELOPES[letter.envelope] ? letter.envelope : DEFAULT_ENVELOPE;
+    const mark = document.createElement("div");
+    mark.className = "env-face-mark";
+    if (date) mark.innerHTML = postmarkSvg(date);
+    const stamp = document.createElement("img");
+    stamp.className = "env-face-stamp";
+    stamp.alt = "";
+    stamp.src = `assets/stickers/thumbs/post-stamp-${STAMPS[letter.seal] || STAMPS[DEFAULT_SEAL]}.webp`;
+    const name = document.createElement("div");
+    const font = (window.DigiLetter?.LETTER_FONTS || []).includes(letter.font) ? letter.font : "font-caveat";
+    name.className = `env-face-name ${font}`;
+    const ink = document.createElement("span");
+    ink.dir = "auto";
+    ink.textContent = addressee(letter.text);
+    name.appendChild(ink);
+    face.append(stamp, mark, name);
+    group.appendChild(face);
+    // as large as the name allows, and again once the handwriting has loaded
+    const fit = () => {
+      name.style.fontSize = "150px";
+      const room = name.clientWidth;
+      if (room && ink.offsetWidth > room) name.style.fontSize = `${Math.floor((150 * room) / ink.offsetWidth)}px`;
+    };
+    fit();
+    document.fonts?.load(`40px ${getComputedStyle(name).fontFamily}`, ink.textContent).then(fit, () => {});
+    face.fit = fit;
+    return face;
+  }
+
+  /** Turn the whole envelope over: showFace true = the name, false = the seal. */
+  function turnOver(group, face, showFace) {
+    const show = () => { face.style.visibility = showFace ? "visible" : "hidden"; };
+    const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof gsap === "undefined") { show(); return Promise.resolve(); }
+    return new Promise((done) => {
+      const tl = gsap.timeline({ onComplete: () => { gsap.set(group, { rotationY: 0, opacity: 1, transformPerspective: 0 }); done(); } });
+      if (quick) {
+        tl.to(group, { opacity: 0, duration: 0.2 }).call(show).to(group, { opacity: 1, duration: 0.25 });
+      } else {
+        const side = showFace ? -1 : 1;
+        tl.set(group, { transformPerspective: 3200 })
+          .to(group, { rotationY: 90 * side, duration: 0.4, ease: "power2.in" })
+          .call(show)
+          .set(group, { rotationY: -90 * side })
+          .to(group, { rotationY: 0, duration: 0.5, ease: "power2.out" });
+      }
+    });
+  }
+
   window.DigiStage = {
+    addressee, buildFace, postmarkSvg, turnOver,
     STAGE_W, STAGE_H, ENV_TOP, FOLD_LINE, SEAL_CENTRE, SEAL_REST, SEAL_SIZE,
     LETTER_SCALE, LETTER_IN_POCKET_Y, SETTLE_SHIFT, SEAL_TO,
     ENVELOPES, SEALS, DEFAULT_ENVELOPE, DEFAULT_SEAL, ENVELOPE_PARTS,

@@ -213,7 +213,9 @@ function setButtonsDisabled(disabled) {
 
 function showSealedPanel(scroll) {
   if (sealedSummary) {
-    sealedSummary.textContent = `${ENVELOPES[currentEnvelope]} envelope, ${SEALS[currentSeal].toLowerCase()} wax seal.`;
+    sealedSummary.textContent = theirName() === "For you"
+      ? "Start your letter with “Dear” and a name, and that name goes on the envelope."
+      : "The name comes from the first line of your letter.";
   }
   const title = $("seal-title");
   if (title) title.textContent = "Sealed and ready";
@@ -223,8 +225,14 @@ function showSealedPanel(scroll) {
   sealedPanel?.classList.remove("hidden");
   showSendState();
   if (scroll && window.matchMedia("(max-width: 1023px)").matches) {
-    sealedPanel.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    showEnvelope();
   }
+}
+
+/* Phones: the named envelope at the top of the screen, what to do under it. */
+function showEnvelope() {
+  const top = window.scrollY + frame.getBoundingClientRect().top + (frame.clientWidth / DigiStage.STAGE_W) * 790;
+  window.scrollTo({ top: top - 28, behavior: reducedMotion ? "auto" : "smooth" });
 }
 
 /* On phones the page may be scrolled down to the choices or the sealed
@@ -308,17 +316,20 @@ function sealTimeline() {
 
   // 4. wax: the seal lifts, travels to the flap tip and presses down (0.9 s)
   tl.addLabel("wax", "flap+=0.55");
+  // the envelope rises to the middle at the same time
+  tl.to(group, { y: SETTLE_SHIFT, duration: 0.65, ease: "power2.inOut" }, "wax");
   tl.to(stageSeal, { scale: 1.18, rotation: -16, duration: 0.2, ease: "power1.out" }, "wax");
-  tl.to(stageSeal, { x: SEAL_TO.x, y: SEAL_TO.y, duration: 0.5, ease: "power2.inOut" }, "wax+=0.15");
+  tl.to(stageSeal, { x: SEAL_TO.x, y: SEAL_TO.y - 46, duration: 0.5, ease: "power2.inOut" }, "wax+=0.15");
+  tl.addPause("wax+=0.65", waitForPress); // the writer presses the wax down
+  tl.to(stageSeal, { y: SEAL_TO.y, duration: 0.12, ease: "power3.in" }, "wax+=0.65");
   tl.to(stageSeal, { scale: 0.9, rotation: -4, duration: 0.12, ease: "power3.in" }, "wax+=0.65");
   tl.call(() => play("press"), null, "wax+=0.74");
   tl.to(stageSeal, { scale: 1.03, duration: 0.1, ease: "power2.out" }, "wax+=0.77");
   tl.to(stageSeal, { scale: 1, rotation: -6, duration: 0.18, ease: "back.out(2)" }, "wax+=0.87");
 
-  // 5. settle: the envelope rises to the middle and gives a small bounce
-  tl.addLabel("settle", "wax+=1.05");
-  tl.to(group, { y: SETTLE_SHIFT - 18, duration: 0.5, ease: "power2.inOut" }, "settle");
-  tl.to(group, { y: SETTLE_SHIFT, duration: 0.3, ease: "power2.out" }, "settle+=0.5");
+  // 5. settle: the envelope gives a little under the press
+  tl.to(group, { y: SETTLE_SHIFT + 12, duration: 0.1, ease: "power2.out" }, "wax+=0.74");
+  tl.to(group, { y: SETTLE_SHIFT, duration: 0.35, ease: "power2.out" }, "wax+=0.84");
   return tl;
 }
 
@@ -334,13 +345,65 @@ function reducedTimeline() {
   });
   tl.to(flapClosed, { autoAlpha: 1, duration: 0.25 });
   tl.set(stageSeal, { x: SEAL_TO.x, y: SEAL_TO.y, rotation: -6 });
-  tl.call(() => play("press"));
   tl.set(group, { y: SETTLE_SHIFT });
+  tl.addPause("+=0.05", waitForPress);
+  tl.call(() => play("press"));
   return tl;
 }
 
+/* ---------- the writer presses the wax ---------- */
+
+const pressBtn = $("press-btn");
+let hover = null;
+
+function waitForPress() {
+  const title = $("seal-title");
+  if (title) title.textContent = "Press the wax";
+  const intro = $("seal-intro");
+  if (intro) intro.textContent = "It closes your letter. They will be the one to break it.";
+  sealButtons.forEach((b) => { b.disabled = false; b.textContent = "Press the wax"; });
+  pressBtn?.classList.remove("hidden");
+  pressBtn?.focus({ preventScroll: true });
+  if (!reducedMotion) hover = gsap.to(stageSeal, { y: "-=12", duration: 0.9, ease: "sine.inOut", repeat: -1, yoyo: true });
+}
+
+function pressWax() {
+  if (!pressBtn || pressBtn.classList.contains("hidden")) return false;
+  pressBtn.classList.add("hidden");
+  sealButtons.forEach((b) => (b.disabled = true));
+  hover?.kill();
+  try { navigator.vibrate?.(25); } catch { /* a buzz is only a nicety */ }
+  window.__sealTimeline?.play();
+  return true;
+}
+pressBtn?.addEventListener("pointerdown", pressWax);
+pressBtn?.addEventListener("click", pressWax); // keyboard and screen readers
+
+/* ---------- the front of the envelope ---------- */
+
+let face = null;
+const theirName = () => DigiStage.addressee(letter?.text);
+
+/* date: when it was sent, or nothing while it is only sealed */
+function putFace(date, visible) {
+  face = DigiStage.buildFace(group, { ...letter, envelope: currentEnvelope, seal: currentSeal }, date);
+  face.style.visibility = visible ? "visible" : "hidden";
+  return face;
+}
+
+/* The postmark comes down on the stamp at the moment the letter is sent. */
+function printPostmark(date) {
+  const mark = face?.querySelector(".env-face-mark");
+  if (!mark) return;
+  mark.innerHTML = DigiStage.postmarkSvg(date);
+  play("press");
+  if (!hasGsap || reducedMotion) return;
+  gsap.fromTo(mark, { scale: 1.5, autoAlpha: 0, rotation: -7 }, { scale: 1, autoAlpha: 1, rotation: -3, duration: 0.22, ease: "power3.in" });
+  gsap.fromTo(group, { y: SETTLE_SHIFT }, { y: SETTLE_SHIFT + 9, duration: 0.08, delay: 0.2, repeat: 1, yoyo: true });
+}
+
 async function sealLetter() {
-  if (busy) return;
+  if (pressWax() || busy) return;
   await previewReady;
   if (!letter || DigiLetter.isEmpty(letter, currentMedia)) {
     showMessage('Your letter is empty. <a href="write.html" class="underline underline-offset-4">Write a few words first</a>, then come back to seal it.');
@@ -352,9 +415,16 @@ async function sealLetter() {
   message?.classList.add("hidden");
   bringStageIntoView();
 
-  const finish = () => {
+  const finish = async () => {
     localStorage.setItem("letterSealed", "true");
+    putFace(null, false);
+    face.fit();
+    if (hasGsap) {
+      await new Promise((r) => setTimeout(r, 450)); // a moment to see the seal
+      await DigiStage.turnOver(group, face, true);
+    } else face.style.visibility = "visible";
     showSealedPanel(true);
+    $("sealed-heading")?.focus({ preventScroll: true });
     busy = false;
   };
 
@@ -465,12 +535,14 @@ if (unsealBtn) {
     sessionStorage.setItem("dlArrive", "unseal"); // the desk fades in gently
     const title = $("seal-title");
     if (title) title.textContent = "Opening your envelope";
+    frame.classList.remove("is-sealed");
     bringStageIntoView();
     const go = () => {
       clearPreviewPhotoUrls();
       window.location.href = "write.html";
     };
     if (!hasGsap) return go();
+    if (face) await DigiStage.turnOver(group, face, false);
     const tl = reducedMotion ? reducedUnsealTimeline(go) : unsealTimeline(go);
     window.__unsealTimeline = tl; // lets the automated tests step through it
     tl.play();
@@ -560,9 +632,10 @@ function showSendState() {
   if (copyStatus) copyStatus.textContent = "";
   if (sent) {
     $("sealed-eyebrow").textContent = "Sent";
-    $("sealed-heading").textContent = "Your link is ready";
+    $("sealed-heading").textContent = theirName() === "For you" ? "Your link is ready" : `Now give it to ${theirName()}`;
+    if (sealedSummary) sealedSummary.textContent = "Paste the link into a message. This envelope is what they will see.";
     const title = $("seal-title");
-    if (title) title.textContent = "Ready to share";
+    if (title) title.textContent = "Ready to go";
     sendBtn?.classList.add("hidden");
     linkBox?.classList.remove("hidden");
     unsealNote?.classList.remove("hidden");
@@ -609,6 +682,8 @@ async function sendLetter() {
     // unless the writer unseals it or edits it first (see script.js).
     localStorage.setItem("letterFinished", "1");
     showSendState();
+    if (window.matchMedia("(max-width: 1023px)").matches) showEnvelope();
+    printPostmark(new Date());
     linkField?.focus({ preventScroll: true });
     linkField?.select();
   } catch (err) {
@@ -699,6 +774,9 @@ linkField?.addEventListener("focus", () => linkField.select());
 
 if (localStorage.getItem("letterSealed") === "true" && letter && (!DigiLetter.isEmpty(letter) || localStorage.getItem("mediaRevision"))) {
   setSealedState();
+  frame.classList.add("is-sealed");
+  const sentBefore = readSent();
+  putFace(sentBefore ? new Date(sentBefore.sentAt || Date.now()) : null, true);
   showSealedPanel(false);
 } else {
   localStorage.removeItem("letterSealed");
