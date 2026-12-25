@@ -58,6 +58,9 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - Y2K touches stay few: the mail window at the 1971 stop and the 88 x 31 badges.
 
 ## Styling rules
+- Big screens (1440 x 800 and up): the root font size grows with the window
+  (src/input.css, top), so the site never sits small in the middle. Use rem for
+  sizes, not px, or that part will stay behind.
 - Use Tailwind utility classes in the HTML.
 - A small set of shared classes lives in src/input.css (`.site-header`,
   `.site-logo`, `.nav-link`, `.quiet-link`, `.site-footer`, `.about-letter`, `.panel`, `.eyebrow`, `.btn`, `.btn-primary`,
@@ -106,7 +109,11 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   its place as the page title. Once per visit (sessionStorage `coverOpened`),
   skipped for #links; "Seal this one again" brings it back. home.js layOut()
   sizes the flap, title, seal and seams for any screen; the title must never
-  cross the flap's edge. Reduced motion: a fade.
+  cross the flap's edge. Everything printed on it is sized in `--u`, so the
+  envelope grows and shrinks as one piece; check phone, phone sideways, tablet,
+  laptop and a wide monitor after any change. What fills it has a reason: three
+  real postmarks from 1830s-40s letters (offices stamped the backs of letters
+  that passed through) and S.W.A.K., "sealed with a kiss". No filler. Reduced motion: a fade.
 - The note: every sentence is copied word for word from about.html; never write
   new ones.
 - The visitor's line (#my-line, max 60): written once, shown at every stop the
@@ -127,7 +134,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   paper changes.
 
 ## The letter
-- The letter is always 500 x 600 "letter pixels" (#letter-canvas). On small
+- The letter is always 500 x 600 "letter pixels" (#letter-canvas). On small and big
   screens it is scaled with a CSS transform by sticker-canvas.js
   (canvas.dataset.scale). Any pointer maths must divide screen pixels by
   that scale. Saved sticker positions (localStorage `letterStickers`) are in

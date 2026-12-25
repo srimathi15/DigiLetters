@@ -156,7 +156,7 @@ function getScale(canvas) {
 function fitCanvas(canvas) {
   const frame = canvas.parentElement;
   if (!frame) return;
-  const scale = Math.min(1, frame.clientWidth / LETTER_W) || 1;
+  const scale = frame.clientWidth / LETTER_W || 1;
   canvas.dataset.scale = String(scale);
   canvas.style.transform = `scale(${scale})`;
   canvas.style.setProperty("--inv", String(1 / scale));

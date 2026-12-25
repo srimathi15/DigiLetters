@@ -48,14 +48,14 @@ function injectStyles() {
     }
     @media (min-width: 1024px) {
       .dl-tabs { flex-wrap: wrap; overflow-x: visible; }
-      .dl-tab { min-height: 30px !important; padding: 3px 1px !important; }
+      .dl-tab { min-height: 1.875rem !important; padding: 3px 1px !important; }
     }
     .dl-tab {
       flex: 0 0 auto;
       min-height: 40px;
       min-width: 0;
       padding: 6px 1px;
-      font-size: 13px;
+      font-size: 0.8125rem;
       border: 0;
       border-bottom: 2px solid transparent;
       background: none;
@@ -87,8 +87,8 @@ function injectStyles() {
         grid-template-rows: none;
         grid-auto-columns: auto;
         grid-template-columns: repeat(3, 1fr);
-        grid-auto-rows: 88px;
-        max-height: max(180px, calc(100vh - 556px));
+        grid-auto-rows: 5.5rem;
+        max-height: max(180px, calc(100vh - 34.75rem));
         overflow: hidden auto;
       }
     }

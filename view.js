@@ -48,16 +48,18 @@ let face = null;      // the front of the envelope
 let faceUp = false;
 let turning = false;
 
-/* While it waits, the envelope sits in the middle of the stage, and larger
-   than the stage on wide screens. Opening brings it back to the stage's size. */
-const WAIT_SHIFT = -560;
+/* While it waits, the envelope sits just under its title, and larger than the
+   stage on wide screens. Opening brings it back to its place in the stage. */
 const waitZoom = () => (window.innerHeight <= 480 ? 1.7 : window.innerWidth >= 1024 ? 1.4 : 1);
+const waitShift = () => (window.innerHeight <= 480 ? -560 : window.innerWidth >= 1024 ? -660 : -740);
 function placeWaiting() {
-  const zoom = waitZoom();
-  if (hasGsap) gsap.set(group, { y: WAIT_SHIFT, scale: zoom, transformOrigin: "600px 1500px" });
-  else group.style.transform = `translateY(${WAIT_SHIFT}px)`;
-  openBtn.style.transform = hasGsap ? `scale(${zoom})` : "";
-  $("view-hint").style.top = `${((940 + 360 * (hasGsap ? zoom : 1) + 50) / S.STAGE_H) * 100}%`;
+  const zoom = hasGsap ? waitZoom() : 1;
+  const shift = waitShift();
+  if (hasGsap) gsap.set(group, { y: shift, scale: zoom, transformOrigin: "600px 1500px" });
+  else group.style.transform = `translateY(${shift}px)`;
+  // the button is 720 stage pixels tall and made for a shift of -560
+  openBtn.style.transform = `translateY(${((shift + 560) / 720) * 100}%) scale(${zoom})`;
+  $("view-hint").style.top = `${((1500 + shift + 360 * zoom + 50) / S.STAGE_H) * 100}%`;
 }
 window.addEventListener("resize", () => { if (!opening && !turning && currentLetter) placeWaiting(); });
 

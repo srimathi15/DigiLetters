@@ -44,7 +44,12 @@
     <div id="cover-pocket" class="cover-pocket" aria-hidden="true"><div class="cover-shade">
       <div id="cover-pocket-paper"></div>
       <svg id="cover-seams" fill="none"></svg>
-      <img src="assets/ui/cover/kiss.webp" alt="" class="absolute bottom-[13%] left-[5%] w-[min(26vw,13rem)] rotate-[-9deg] opacity-60 mix-blend-multiply">
+      <!-- what the back of a posted letter collects: the marks of the offices it went through, and S.W.A.K. -->
+      <img src="assets/stickers/marks/mark-galveston.png" alt="" class="cover-back is-galveston">
+      <img src="assets/stickers/marks/mark-new-york.png" alt="" class="cover-back is-first">
+      <img src="assets/stickers/marks/mark-washington.png" alt="" class="cover-back is-second">
+      <img src="assets/ui/cover/kiss.webp" alt="" class="cover-kiss">
+      <p class="cover-swak">S.W.A.K.</p>
       <p class="cover-foot left-[6%]">made for<br>slow, kind words</p>
       <p class="cover-foot right-[6%] text-right">no account<br>needed</p>
     </div></div>
@@ -53,10 +58,10 @@
         <div class="cover-words">
           <p class="cover-corner left-[6%]">From:<br>you, with something<br>to say</p>
           <p class="cover-corner right-[6%] text-right">To:<br>someone who’d like<br>to hear from you</p>
-          <svg id="cover-mark" class="absolute left-[6%] w-[min(33vw,13rem)] text-rouge" viewBox="0 0 330 200" fill="none"></svg>
-          <img id="cover-stamp" src="assets/ui/cover/stamp-bay.webp" alt="" class="absolute right-[6%] w-[min(21vw,8.5rem)]">
+          <svg id="cover-mark" class="absolute left-[6%] text-rouge" viewBox="0 0 330 200" fill="none"></svg>
+          <img id="cover-stamp" src="assets/ui/cover/stamp-bay.webp" alt="" class="absolute right-[6%]">
           <p id="cover-title" class="cover-title">DigiLetters</p>
-          <p id="cover-line" class="cover-line max-w-[17rem] sm:max-w-none">write it, seal it with wax,<br class="sm:hidden"> send it as a link</p>
+          <p id="cover-line" class="cover-line">write it, seal it with wax,<br class="landscape:hidden"> send it as a link</p>
         </div>
       </div>
     </div></div>

@@ -6,6 +6,13 @@
    matches; everything else stays as Tailwind utilities in the HTML. */
 
 @layer base {
+  /* Big screens: every size on the site is in rem, so the whole page grows with
+     the window instead of sitting small in the middle. Laptops, phones and the
+     reader's own text size are left alone. */
+  @media (min-width: 1440px) and (min-height: 800px) {
+    html { font-size: max(100%, min(100vw / 90, 100svh / 50, 1.75em)); }
+    .read-frame { width: min(100%, 40rem, calc((100svh - 8rem) * 0.714)) !important; } /* the whole letter in view */
+  }
   body {
     @apply min-h-screen bg-paper font-body text-[0.95rem] text-ink antialiased;
     background-image: url("../assets/ui/print/paper-grain.webp");
@@ -154,6 +161,7 @@
   .letter-ink.font-cedarville.text-size-large { font-size: 24px; line-height: 1.65; }
   .letter-ink.font-aurore.text-size-large     { font-size: 24px; line-height: 1.7;  }
   /* font picker buttons, each written in its own font */
+  .font-choice:last-child:nth-child(odd) { @apply col-span-2; }
   .font-choice {
     @apply min-h-[48px] truncate border border-ink/25 bg-leaf px-2 text-2xl leading-tight text-ink transition-colors hover:border-rouge aria-pressed:border-rouge aria-pressed:text-rouge aria-pressed:ring-1 aria-pressed:ring-rouge;
   }
@@ -182,8 +190,8 @@
 @layer components {
   /* recipient page: the envelope stage, as big as the screen allows */
   .view-frame {
-    width: min(100%, 26rem, calc((100vh - 190px) * 0.6316));
-    width: min(100%, 26rem, calc((100svh - 190px) * 0.6316));
+    width: min(100%, 26rem, calc((100vh - 11.9rem) * 0.6316));
+    width: min(100%, 26rem, calc((100svh - 11.9rem) * 0.6316));
   }
   /* Both envelope stages (this page and the seal page) are 1200 x 1900 inside,
      scaled down to fit. Clipping stops that full size from widening the page:
@@ -355,7 +363,7 @@
   .desk { @apply mt-2 lg:mt-4 lg:grid lg:items-start lg:justify-center lg:gap-7; }
   @media (min-width: 1024px) {
     /* the paper is as tall as the window allows, so the whole sheet is in view */
-    .desk { --sheet: clamp(24rem, calc((100vh - 215px) * 0.714), 31.25rem); grid-template-columns: 14.5rem calc(var(--sheet) + 2.5rem) minmax(17rem, 20rem); }
+    .desk { --sheet: clamp(24rem, calc((100vh - 13.5rem) * 0.714), 31.25rem); grid-template-columns: 14.5rem calc(var(--sheet) + 2.5rem) minmax(17rem, 20rem); }
   }
   /* a phone turned sideways: the room goes to the paper */
   @media (max-height: 480px) {
@@ -481,11 +489,32 @@ meter::-moz-meter-bar { background: #861419; }
     background-blend-mode: multiply;
   }
   .cover-words { @apply absolute inset-0 font-type text-rouge; }
-  .cover-corner { @apply absolute top-[4.5%] max-w-[46%] text-[0.68rem] uppercase min-[380px]:text-[0.8rem] leading-[1.55] tracking-wide sm:text-base; }
+  /* everything printed on the cover is sized in --u, so the envelope grows and
+     shrinks as one piece: 1 is a 390 x 800 phone, or a 1366 x 768 laptop */
+  .cover { --u: min(100vw / 390, 100svh / 800); }
+  .cover-corner { @apply absolute top-[4.5%] uppercase leading-[1.5] tracking-wide; font-size: max(11px, 13 * var(--u)); }
   .cover-title { @apply absolute inset-x-0 whitespace-nowrap text-center font-script leading-none; }
-  .cover-line { @apply absolute inset-x-0 mx-auto text-center text-[0.95rem] leading-relaxed sm:text-lg; }
-  .cover-foot { @apply absolute bottom-[3.5%] font-type text-[0.75rem] leading-[1.5] text-rouge sm:text-base; }
-  .cover-hint { @apply absolute inset-x-0 text-center font-aurore text-2xl leading-none text-rouge sm:text-3xl; }
+  .cover-line { @apply absolute inset-x-0 text-center leading-[1.6]; font-size: max(13px, 16.5 * var(--u)); }
+  .cover-foot { @apply absolute bottom-[3.5%] font-type leading-[1.5] text-rouge; font-size: max(11.5px, 13 * var(--u)); }
+  .cover-hint { @apply absolute inset-x-0 text-center font-aurore leading-none text-rouge; font-size: max(20px, 26 * var(--u)); }
+  .cover-kiss { @apply absolute bottom-[20.5%] left-[4%] rotate-[-9deg] opacity-60 mix-blend-multiply; width: calc(98 * var(--u)); }
+  .cover-swak { @apply absolute bottom-[17%] left-[7%] rotate-[-4deg] font-aurore leading-none text-rouge; font-size: calc(21 * var(--u)); }
+  .cover-back { @apply absolute opacity-70 mix-blend-multiply; }
+  .cover-back.is-first { @apply right-[-6%] top-[59%] rotate-[14deg]; width: calc(98 * var(--u)); }
+  .cover-back.is-second { @apply bottom-[13%] right-[3%] rotate-[-8deg]; width: calc(80 * var(--u)); }
+  .cover-back.is-galveston { @apply left-[-7%] top-[54%] rotate-[8deg]; width: calc(96 * var(--u)); }
+  @media (orientation: landscape) {
+    .cover { --u: min(100vw / 1366, 100svh / 768); }
+    .cover-corner { font-size: max(11px, 18 * var(--u)); }
+    .cover-line { font-size: max(12px, 23 * var(--u)); }
+    .cover-foot { font-size: max(11px, 18 * var(--u)); }
+    .cover-hint { font-size: max(18px, 34 * var(--u)); }
+    .cover-kiss { @apply bottom-[18%] left-[6%]; width: calc(215 * var(--u)); }
+    .cover-swak { @apply bottom-[25%] left-[calc(6%+232*var(--u))]; font-size: calc(40 * var(--u)); }
+    .cover-back.is-first { @apply right-[13%] top-[50%]; width: calc(190 * var(--u)); }
+    .cover-back.is-second { @apply bottom-[15%] right-[4.5%]; width: calc(170 * var(--u)); }
+    .cover-back.is-galveston { @apply left-[3%] top-[45%]; width: calc(180 * var(--u)); }
+  }
   .cover-wax { @apply absolute left-1/2 rounded-full bg-transparent p-0; }
   .cover-wax img { @apply absolute inset-0 h-full w-full; filter: drop-shadow(0 7px 7px rgba(80, 25, 15, 0.45)); }
   .cover-wax:hover img { filter: drop-shadow(0 10px 10px rgba(80, 25, 15, 0.5)) brightness(1.06); }

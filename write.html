@@ -105,7 +105,7 @@
       <!-- the letter, on its mat -->
       <section aria-label="Your letter" class="desk-mid">
         <!-- inspiration card, hidden until asked -->
-        <div id="prompt-card" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf px-4 py-3">
+        <div id="prompt-card" class="mx-auto mt-3 hidden max-w-[31.25rem] border border-rouge/50 bg-leaf px-4 py-3">
           <div class="flex items-center gap-4">
             <img src="assets/ui/desk/bird.webp" alt="" width="200" height="200" class="h-16 w-auto shrink-0">
             <p id="prompt-display" class="font-display text-xl italic sm:text-2xl leading-snug text-rouge"></p>
@@ -117,7 +117,7 @@
         </div>
 
         <!-- the link to the letter that was just sent, offered once -->
-        <div id="last-link-note" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf px-4 py-3">
+        <div id="last-link-note" class="mx-auto mt-3 hidden max-w-[31.25rem] border border-rouge/50 bg-leaf px-4 py-3">
           <p class="text-sm text-ink">Your last letter was sent, so the desk is clear for a new one.</p>
           <div class="mt-2 flex justify-end gap-4 text-sm">
             <button type="button" id="last-link-copy" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Copy its link</button>
@@ -127,7 +127,7 @@
         </div>
 
         <!-- asked before the desk is cleared, because this cannot be undone -->
-        <div id="start-over-card" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf px-4 py-3">
+        <div id="start-over-card" class="mx-auto mt-3 hidden max-w-[31.25rem] border border-rouge/50 bg-leaf px-4 py-3">
           <p class="text-sm text-ink">Clear this letter and start a new one? The writing, stickers, photos and voice note are all removed, and this cannot be undone.</p>
           <div class="mt-2 flex justify-end gap-4 text-sm">
             <button type="button" id="start-over-yes" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Clear it</button>
@@ -180,7 +180,7 @@
         <p id="voice-unavailable" class="mt-1 hidden text-xs text-ink" role="note"></p>
 
         <!-- how much room the photos and voice note take, and the limits -->
-        <div class="mx-auto mt-1 max-w-[500px] font-type text-xs text-ink">
+        <div class="mx-auto mt-1 max-w-[31.25rem] font-type text-xs text-ink">
           <div id="media-usage" class="hidden items-center justify-between gap-3">
             <label for="media-meter" id="media-size">Checking your photos…</label>
             <meter id="media-meter" min="0" max="7000000" value="0" class="h-1.5 w-24 shrink-0" aria-label="Room used by photos and voice">0 / 7 MB</meter>

@@ -141,7 +141,7 @@
     if (!w || !h) return;
     const wide = w > h;
     const tip = h * 0.76;                               // where the two sides would meet
-    const side = Math.max(h * (wide ? 0.3 : 0.5), tip - w * 0.52); // where they start
+    const side = Math.max(h * (wide ? 0.36 : 0.5), tip - w * 0.52); // where they start
     const half = w / 2;
     const len = Math.hypot(half, tip - side);
     const r = Math.min(80, w * 0.11);
@@ -162,7 +162,7 @@
         `<path d="M${half} ${up - i}L${x} ${end - i * 1.4}" stroke="#7a4420" stroke-width="2" stroke-opacity="${(0.2 * (1 - i / 14) ** 2).toFixed(3)}"/>`).join("") +
         `<path d="M${half} ${up + 1}L${x} ${end + 1}" stroke="#fff3df" stroke-width="1.5" stroke-opacity=".8"/>`).join("");
 
-    const waxSize = Math.min(w * 0.36, h * 0.21, 190);
+    const waxSize = Math.min(w * 0.36, h * (h < 480 ? 0.2 : wide ? 0.25 : 0.21), 300);
     const waxTop = tip - r * 0.45 - waxSize * 0.55;
     Object.assign(wax.style, { width: `${waxSize}px`, height: `${waxSize}px`, marginLeft: `${-waxSize / 2}px`, top: `${waxTop}px` });
     $("cover-hint").style.top = `${Math.min(waxTop + waxSize + h * 0.022, h * 0.93)}px`;
@@ -172,14 +172,15 @@
     const under = $("cover-line");
     const mark = $("cover-mark");
     const stamp = $("cover-stamp");
-    const size = wide ? Math.min(w * 0.135, h * 0.27) : Math.min(w * 0.205, h * 0.2);
+    const size = wide ? Math.min(w * 0.138, h * 0.28) : Math.min(w * 0.205, h * 0.2);
     const titleTop = wide ? h * 0.15 : h * 0.32;
     title.style.fontSize = `${size}px`;
     title.style.top = `${titleTop}px`;
-    under.style.top = `${titleTop + size * 1.32}px`;
+    title.style.left = wide ? `${w * 0.02}px` : ""; // the postmark is wider than the stamp
+    under.style.top = `${titleTop + size * (wide ? 1.22 : 1.36)}px`;
     mark.style.top = stamp.style.top = `${h * (wide ? 0.21 : 0.17)}px`;
-    mark.style.width = `${wide ? Math.min(w * 0.145, 208) : Math.min(w * 0.33, 250)}px`;
-    stamp.style.width = `${wide ? Math.min(w * 0.09, 130) : Math.min(w * 0.21, 160)}px`;
+    mark.style.width = `${wide ? Math.min(w * 0.135, h * 0.25) : Math.min(w * 0.33, 250)}px`;
+    stamp.style.width = `${wide ? Math.min(w * 0.09, h * 0.17) : Math.min(w * 0.21, 160)}px`;
   }
 
   function seal() {

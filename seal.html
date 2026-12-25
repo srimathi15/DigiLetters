@@ -37,7 +37,7 @@
     <div class="mt-5 lg:flex lg:items-start lg:justify-center lg:gap-14">
 
       <!-- the envelope stage: 1200 x 1900 inside, scaled to fit (seal.js) -->
-      <div id="seal-frame" data-carry class="relative mx-auto aspect-[12/19] w-full max-w-[17rem] sm:max-w-[24rem] lg:mx-0 lg:w-[calc((100vh-265px)*0.63)] lg:max-w-[24rem] lg:shrink-0">
+      <div id="seal-frame" data-carry class="relative mx-auto aspect-[12/19] w-full max-w-[17rem] sm:max-w-[24rem] lg:mx-0 lg:w-[calc((100vh-16.6rem)*0.63)] lg:max-w-[24rem] lg:shrink-0">
         <div id="seal-stage" class="absolute left-0 top-0 h-[1900px] w-[1200px] origin-top-left">
           <!-- everything that moves together when the envelope settles -->
           <div id="env-group" class="absolute inset-0">
@@ -55,7 +55,7 @@
       </div>
 
       <!-- choices -->
-      <section id="choose-panel" class="panel mt-6 lg:mt-0 lg:w-[380px]" aria-label="Envelope and seal">
+      <section id="choose-panel" class="panel mt-6 lg:mt-0 lg:w-[23.75rem]" aria-label="Envelope and seal">
         <div class="flex items-center justify-between gap-3">
           <h2 class="text-3xl">Envelope</h2>
           <button type="button" id="sound-btn" class="sound-btn" aria-pressed="true">Sound on</button>
@@ -102,7 +102,7 @@
       </section>
 
       <!-- shown once the letter is sealed -->
-      <section id="sealed-panel" class="panel mt-6 hidden lg:mt-0 lg:w-[380px] lg:self-center" aria-label="Sealed">
+      <section id="sealed-panel" class="panel mt-6 hidden lg:mt-0 lg:w-[23.75rem] lg:self-center" aria-label="Sealed">
         <p id="sealed-eyebrow" class="eyebrow">Sealed</p>
         <h2 id="sealed-heading" tabindex="-1" class="outline-none mt-1 text-4xl">Your letter is sealed</h2>
         <p id="sealed-summary" class="mt-2 text-sm leading-relaxed text-ink"></p>
