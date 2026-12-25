@@ -63,10 +63,10 @@ function injectStyles() {
       cursor: pointer;
       white-space: nowrap;
     }
-    .dl-tab:hover { color: #a5121d; }
+    .dl-tab:hover { color: #861419; }
     .dl-tab.active {
-      color: #a5121d;
-      border-color: #a5121d;
+      color: #861419;
+      border-color: #861419;
     }
     .dl-grid {
       display: grid;
@@ -85,12 +85,12 @@ function injectStyles() {
       justify-content: center;
       height: 100px;
       padding: 8px;
-      background: #f2eadc;
-      border: 1px solid #fbf6eb;
+      background: #F8DEBF;
+      border: 1px solid #FEF1DE;
       cursor: grab;
       touch-action: none;
     }
-    .dl-thumb:hover { border-color: #a5121d; }
+    .dl-thumb:hover { border-color: #861419; }
     .dl-thumb img {
       max-height: 100%;
       max-width: 100%;

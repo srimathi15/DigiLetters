@@ -9,12 +9,13 @@
   body {
     @apply min-h-screen bg-paper font-body text-[0.95rem] text-ink antialiased;
     background-image: url("../assets/ui/print/paper-grain.webp");
-    background-size: 512px;
+    background-size: 500px;
   }
   /* page titles are written, everything under them is printed */
   h1 {
     @apply font-script font-normal text-rouge;
   }
+  h1, h2, h3 { text-wrap: balance; }
   h2, h3 {
     @apply font-display font-normal text-rouge;
   }
@@ -25,7 +26,7 @@
     background: #f3b9b4;
   }
   :focus-visible {
-    outline: 2px solid #A5121D;
+    outline: 2px solid #861419;
     outline-offset: 3px;
   }
 }
@@ -61,7 +62,7 @@
      (not a fixed 500 x 600 sheet) so it stays readable at any width. */
   .about-letter {
     @apply relative mx-auto w-full max-w-[40rem] text-ink shadow-paper;
-    background: #f3ead8 url("../assets/templates/Paper-plain.jpg") center top / cover;
+    background: #feefdc url("../assets/templates/Paper-plain.jpg") center top / cover;
     padding: 2.5rem 1.5rem 3rem;
   }
   @media (min-width: 640px) {
@@ -92,15 +93,15 @@
 
   /* buttons: printed labels */
   .btn {
-    @apply inline-flex min-h-[46px] items-center justify-center gap-2 border border-rouge bg-leaf px-5 py-2 font-type text-base leading-tight text-rouge no-underline transition-colors duration-150 hover:bg-[#f7dcd6] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[46px] items-center justify-center gap-2 border border-rouge bg-leaf px-5 py-2 font-type text-base leading-tight text-rouge no-underline transition-colors duration-150 hover:bg-[#f6cdb9] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-rouge text-parch hover:bg-[#860d17];
-    box-shadow: inset 0 0 0 3px #A5121D, inset 0 0 0 4px rgba(253, 246, 232, 0.75);
+    @apply bg-rouge text-parch hover:bg-[#6b0e13];
+    box-shadow: inset 0 0 0 3px #861419, inset 0 0 0 4px rgba(253, 246, 232, 0.75);
   }
   /* one tool in the strip above the letter */
   .tool-btn {
-    @apply inline-flex min-h-[44px] flex-auto items-center justify-center gap-1.5 bg-leaf px-2.5 py-2 font-type text-sm text-ink transition-colors hover:bg-[#f7dcd6] hover:text-rouge aria-expanded:bg-rouge aria-expanded:text-parch disabled:text-ink/50;
+    @apply inline-flex min-h-[44px] flex-auto items-center justify-center gap-1.5 bg-leaf px-2.5 py-2 font-type text-sm text-ink transition-colors hover:bg-[#f6cdb9] hover:text-rouge aria-expanded:bg-rouge aria-expanded:text-parch disabled:text-ink/50;
   }
 
   /* The handwriting on the letter. Each font gets its own size and
@@ -228,7 +229,7 @@
   }
   /* calm problem message (sending failed) */
   .send-error {
-    @apply border-l-4 border-rouge bg-[#f7dcd6] px-4 py-3 text-sm leading-relaxed text-ink;
+    @apply border-l-4 border-rouge bg-[#f6cdb9] px-4 py-3 text-sm leading-relaxed text-ink;
   }
   .sound-btn {
     @apply min-h-[36px] px-2 font-type text-xs text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-rouge;
@@ -307,16 +308,16 @@
 /* frame choices in the desk's photo frame panel: a tiny photo inside each frame */
 .frame-choice { position:relative;display:block;width:30px;height:39px;border-radius:4px;outline-offset:2px;opacity:.7;transition:opacity .15s,transform .15s; }
 .frame-choice:hover { opacity:1; }
-.frame-choice[aria-pressed="true"] { opacity:1;outline:2px solid #A5121D; }
+.frame-choice[aria-pressed="true"] { opacity:1;outline:2px solid #861419; }
 .frame-choice:focus-visible { outline:2px solid #2B1D14; }
 .frame-choice-photo { position:absolute;background:linear-gradient(#9fb9cc 55%,#6f8f6a 55%); }
 .dl-photo-read { position:absolute; }
 .media-tools audio { width:100%;height:44px; }
-meter { height:6px; border-radius:9999px; accent-color:#A5121D; }
+meter { height:6px; border-radius:9999px; accent-color:#861419; }
 meter::-webkit-meter-bar { background: rgba(43,29,20,0.18); border-radius: 0; border: none; }
-meter::-webkit-meter-optimum-value { background: #A5121D; }
-meter::-moz-meter-bar { background: #A5121D; }
-.voice-letter { margin:1rem auto;max-width:40rem;padding:1rem;border:1px solid rgba(165,18,29,.6);background:#FBF6EB; }
+meter::-webkit-meter-optimum-value { background: #861419; }
+meter::-moz-meter-bar { background: #861419; }
+.voice-letter { margin:1rem auto;max-width:40rem;padding:1rem;border:1px solid rgba(134,20,25,.6);background:#FEF1DE; }
 .voice-letter audio { width:100%;height:44px; }
 
 /* Voice tag placed on the letter paper */
@@ -331,88 +332,137 @@ meter::-moz-meter-bar { background: #A5121D; }
 .dl-voice-delete { top:calc(-11px * var(--inv, 1));right:calc(-11px * var(--inv, 1));background:#7A1F2B;color:#FDF6E8;border:calc(2px * var(--inv, 1)) solid #FDF6E8;cursor:pointer; }
 
 
-/* ---------- home page: a letter you can walk into ---------- */
+/* ---------- home page ---------- */
+/* The front door: the back of a sealed envelope, as big as the screen.
+   home.js sizes the flap and removes all of this once the seal is broken.
+   html.sealed is set in the page head, so nobody sees the page flash first. */
 @layer components {
-  /* 1. the first screen is the back of a big envelope */
-  .home-envelope {
-    @apply relative isolate overflow-hidden;
-    --flap: min(58vw, 78svh);
+  .cover { @apply hidden; }
+  .sealed .cover {
+    @apply fixed inset-0 z-50 block cursor-pointer select-none overflow-hidden;
+    background: #f8debf;
   }
-  @media (min-width: 640px) { .home-envelope { --flap: min(74vw, 78svh); min-height: calc(var(--flap) + 2.5rem); } }
-  .home-flap {
-    @apply pointer-events-none absolute left-0 top-0 -z-10 block w-full;
-    height: var(--flap);
-    filter: drop-shadow(0 2px 2px rgba(80, 45, 25, 0.3)) drop-shadow(0 10px 16px rgba(80, 45, 25, 0.22));
+  .sealed, .sealed body { overflow: hidden; }
+  .cover-inside {
+    @apply absolute inset-0;
+    background: linear-gradient(rgba(60, 20, 15, 0.45), rgba(60, 20, 15, 0.1) 45%), url("../assets/ui/cover/lining.webp") center top / min(130vw, 860px);
   }
-  .home-title {
-    @apply whitespace-nowrap text-center leading-[0.8];
-    font-size: min(22vw, 34svh);
+  .cover-sheet {
+    @apply absolute inset-x-[7%] bottom-0 top-[10%] pt-[9vh] text-center font-script text-rouge;
+    font-size: min(17vw, 18svh);
+    line-height: 1;
   }
-  .home-corner {
-    @apply font-type text-xs leading-relaxed text-ink sm:text-sm;
+  .cover-page {
+    @apply absolute inset-0;
+    background: #feefdc url("../assets/templates/Paper-plain.jpg") center / cover;
+    box-shadow: 0 -4px 24px rgba(60, 25, 15, 0.35);
   }
-  .home-corner b { @apply font-normal text-rouge; }
-  .home-below { @apply grid grid-cols-2 items-start gap-x-4; }
-  .home-centre { @apply order-first col-span-2; }
-  .home-left { @apply mt-9 max-w-[15rem]; }
-  .home-right { @apply mt-9 justify-self-end; }
-  .home-wax { @apply mx-auto block w-[6.5rem] sm:w-[8.5rem]; }
-  .home-wax img { @apply block h-auto w-full; filter: drop-shadow(0 6px 6px rgba(80, 25, 15, 0.4)); }
-  @media (min-width: 900px) {
-    .home-below { @apply grid-cols-[1fr_24rem_1fr] gap-x-10; }
-    .home-centre { @apply order-none col-span-1; }
-    .home-left { @apply mt-24 max-w-[19rem]; }
-    .home-right { @apply mt-20; }
+  .cover-pocket, .cover-flap { @apply absolute inset-0; }
+  .cover-pocket { filter: drop-shadow(0 -3px 6px rgba(80, 40, 20, 0.35)); }
+  .cover-pocket > div {
+    @apply absolute inset-0;
+    background: url("../assets/ui/cover/paper-sand.webp") 0 0 / 500px;
   }
-  .home-scrap { @apply block h-auto select-none; }
+  .cover-pocket svg { @apply absolute inset-0 h-full w-full; }
+  .cover-flap {
+    transform-origin: 50% 0;
+    filter: drop-shadow(0 2px 2px rgba(90, 45, 20, 0.35)) drop-shadow(0 14px 22px rgba(90, 45, 20, 0.38));
+  }
+  .cover-paper {
+    @apply absolute inset-0;
+    background: #fff3e6 url("../assets/ui/print/paper-grain.webp") 0 0 / 500px;
+    background-blend-mode: multiply;
+  }
+  .cover-words { @apply absolute inset-0 font-type text-rouge; }
+  .cover-corner { @apply absolute top-[4.5%] max-w-[46%] text-[0.68rem] uppercase min-[380px]:text-[0.8rem] leading-[1.55] tracking-wide sm:text-base; }
+  .cover-title { @apply absolute inset-x-0 whitespace-nowrap text-center font-script leading-none; }
+  .cover-line { @apply absolute inset-x-0 mx-auto text-center text-[0.95rem] leading-relaxed sm:text-lg; }
+  .cover-foot { @apply absolute bottom-[3.5%] font-type text-[0.75rem] leading-[1.5] text-rouge sm:text-base; }
+  .cover-hint { @apply absolute inset-x-0 text-center font-aurore text-2xl leading-none text-rouge sm:text-3xl; }
+  .cover-wax { @apply absolute left-1/2 rounded-full bg-transparent p-0; }
+  .cover-wax img { @apply absolute inset-0 h-full w-full; filter: drop-shadow(0 7px 7px rgba(80, 25, 15, 0.45)); }
+  .cover-wax:hover img { filter: drop-shadow(0 10px 10px rgba(80, 25, 15, 0.5)) brightness(1.06); }
 
-  /* 2. the note arrives in a little window, the way mail used to */
-  .mail-window {
-    @apply border-2 border-rouge bg-leaf;
-    box-shadow: 5px 5px 0 rgba(165, 18, 29, 0.18);
+  /* the letter that was inside */
+  .note-sheet {
+    @apply relative mx-auto w-full max-w-[34rem] px-7 pb-9 pt-8 text-ink shadow-paper sm:px-12 sm:pb-12 sm:pt-11;
+    background: #feefdc url("../assets/templates/Paper-plain.jpg") center / cover;
   }
-  .mail-bar {
-    @apply flex items-center justify-between gap-3 bg-rouge px-3 py-1.5 font-type text-sm text-parch;
-  }
-  .mail-buttons { @apply flex gap-1; }
-  .mail-buttons i {
-    @apply flex h-[18px] w-[18px] items-center justify-center bg-leaf font-type text-xs not-italic leading-none text-rouge;
-  }
-  .mail-status {
-    @apply grid min-h-[46px] items-center border-t border-rouge/50 px-3 font-type text-xs text-ink;
-  }
-  /* window onto the 1200 px envelope stage: 1200 x 1400 of it is shown */
-  .home-frame {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 1200 / 1400;
-  }
-  .home-stage {
-    @apply absolute left-0 top-0 h-[1900px] w-[1200px] origin-top-left;
-  }
+  .note-sheet .words p { @apply font-aurore text-[1.35rem] leading-[1.65] sm:text-[1.55rem]; }
+  .note-sheet .words p + p { @apply mt-4; }
 
-  /* 3. the magazine page */
+  /* the magazine page */
   .mag-photo { @apply block h-full w-full object-cover; }
-  .mag-caption { @apply mt-1.5 font-display text-sm italic leading-snug text-ink; }
+  .mag-caption { @apply mt-2 font-display text-base italic leading-snug text-ink; }
   .mag-step h3 { @apply text-[1.65rem] leading-tight; }
-  .mag-step h3 span, .mark-pink {
-    background: linear-gradient(transparent 12%, #f6c6c0 12%, #f6c6c0 88%, transparent 88%);
+  .mag-step h3 span {
+    background: linear-gradient(transparent 12%, #f3bfa9 12%, #f3bfa9 88%, transparent 88%);
     @apply box-decoration-clone px-1 text-rouge;
   }
   .mag-step p { @apply mt-2 leading-relaxed; }
 
-  /* 4. six papers in a row, straight, like a sample card */
-  .home-sheets {
-    @apply grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6 sm:gap-x-4;
-  }
+  /* six papers in a row, straight, like a sample card */
+  .home-sheets { @apply grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6 sm:gap-x-4; }
   .home-sheets img { @apply block h-auto w-full shadow-paper; }
-  .home-sheets span { @apply mt-2 block font-type text-xs text-ink; }
+  .home-sheets span { @apply mt-2 block font-type text-xs text-ink sm:text-sm; }
   .home-sheets a { @apply no-underline; }
   .home-sheets a:hover span { @apply text-rouge underline underline-offset-4; }
+
+  /* the long way round: a route with a postmark at every stop */
+  .route { @apply relative; }
+  .route::before {
+    content: "";
+    @apply absolute bottom-0 right-[3.4rem] top-0 border-l-2 border-dashed border-rouge/50 lg:left-1/2 lg:right-auto;
+  }
+  .stop {
+    @apply relative grid grid-cols-[minmax(0,1fr)_6.8rem] items-start gap-x-4 gap-y-5 py-9 sm:py-12 lg:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)] lg:items-center lg:gap-x-10;
+  }
+  .stop h3 { @apply text-[2.1rem] leading-[1] sm:text-[2.9rem]; }
+  .stop p { @apply mt-3 max-w-[27rem] text-[1.02rem] leading-relaxed; }
+  .stop figure { @apply col-span-1 lg:col-span-1; }
+  .stop figure img { @apply block h-auto w-full max-w-[30rem]; }
+  .stop figcaption { @apply mag-caption max-w-[27rem]; }
+  .stop .scrap { filter: drop-shadow(0 2px 3px rgba(80, 45, 25, 0.35)) drop-shadow(0 8px 12px rgba(80, 45, 25, 0.18)); }
+  @media (min-width: 1024px) {
+    .stop:nth-child(even) .stop-words { order: 3; }
+    .stop:nth-child(even) .stop-mark { order: 2; }
+    .stop:nth-child(even) figure { order: 1; justify-self: end; }
+  }
+  @media (max-width: 1023px) {
+    .stop figure { @apply relative col-span-2 row-start-2 w-fit bg-paper pb-2; }
+    .stop-mark { @apply col-start-2 row-start-1; }
+  }
+  .stop-mark {
+    @apply relative block h-[6.8rem] w-[6.8rem] justify-self-center rounded-full bg-paper p-1.5 text-rouge lg:h-40 lg:w-40;
+  }
+  .stop-mark svg { @apply block h-full w-full opacity-40 transition-opacity duration-200; }
+  .stop-mark:hover svg { @apply opacity-70; }
+  .stop-mark[aria-pressed="true"] svg { opacity: 1; animation: dl-stamp 0.28s ease-out; }
+  @keyframes dl-stamp { from { transform: scale(1.35); opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) { .stop-mark[aria-pressed="true"] svg { animation: none; } }
+
+  /* the Y2K one: mail arriving in a window */
+  .mail-window { @apply w-full max-w-[25rem] border-2 border-rouge bg-leaf; box-shadow: 5px 5px 0 rgba(134, 20, 25, 0.2); }
+  .mail-bar { @apply flex items-center justify-between gap-3 bg-rouge px-3 py-1.5 font-type text-sm text-parch; }
+  .mail-buttons { @apply flex gap-1; }
+  .mail-buttons i { @apply flex h-[18px] w-[18px] items-center justify-center bg-leaf font-type text-xs not-italic leading-none text-rouge; }
+
+  /* the envelope at the end that collects the postmarks */
+  .sent-envelope {
+    @apply relative mx-auto w-full max-w-[52rem] overflow-hidden bg-leaf p-5 shadow-paper sm:p-9;
+    background: #fdeedb url("../assets/ui/cover/paper-sand.webp") 0 0 / 500px;
+    background-blend-mode: soft-light;
+    border: 10px solid;
+    border-image: repeating-linear-gradient(115deg, #861419 0 16px, #fdeedb 16px 30px, #cf7f6f 30px 46px, #fdeedb 46px 60px) 10;
+  }
+  .sent-marks { @apply grid grid-cols-4 gap-2 sm:grid-cols-8; }
+  .sent-marks span { @apply block aspect-square rounded-full border border-dashed border-rouge/40; }
+  .sent-marks span.inked { @apply border-transparent text-rouge; }
+  .sent-marks svg { @apply block h-full w-full scale-110; }
 
   /* tiny web buttons, 88 x 31 like the old days */
   .web-badge {
     @apply inline-flex h-[31px] w-[88px] items-center justify-center border text-center font-type text-[10px] leading-[1.15] no-underline;
-    border-color: #d98a86 #7d0a13 #7d0a13 #d98a86;
+    border-color: #d98a86 #6b0e13 #6b0e13 #d98a86;
   }
 }

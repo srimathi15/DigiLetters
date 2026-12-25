@@ -54,3 +54,27 @@ given newspaper dots. Search the image ID at https://www.si.edu/openaccess
 | stickers/trims/trim-ribbon-green.png | Ribbon | 1840s 1860s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-4A607ECD49E52-000001 |
 | stickers/trims/trim-ribbon-pink.png | Ribbon | 1890s 1870s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-00581C8B617C2-000001 |
 | stickers/trims/trim-ribbon-stripe.png | Ribbon | 1840s 1860s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-B45D47D8C4832-000001 |
+| ui/history/tablet.webp | Replica of a Babylonian Clay Tablet - Plimpton 322 | 1950s | National Museum of American History | NMAH-AHB2017q018232 |
+| ui/history/folded.webp | Folded letter by US Navy Surgeon David Shelton Edwards | 1830s 1840s | National Postal Museum | NPM-1978_0652_25a |
+| ui/history/mulready.webp | 1p Mulready first day cover | 1840s | National Postal Museum | NPM-0_205561_2a |
+| ui/history/pigeon.webp | Pigeon post microfilm | 1870s | National Postal Museum | NPM-0_260305_10_36_2_001 |
+| ui/history/owney.webp | Photograph of Owney the dog | 1900s 1890s | National Postal Museum | NPM-a.2008-42 |
+| ui/history/jenny.webp | 24c Curtiss Jenny invert single | 1910s | National Postal Museum | NPM-0_217665_1c |
+| ui/history/vmail.webp | V-Mail Letter Sheet | 1940s 1939-1945 | National Postal Museum | NPM-2002_2013_34 |
+| envelope/kraft (lining) | Sidewall | 1910s 1900s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-1979-91-1084MattFlynn |
+| envelope/ivory (lining), ui/cover/lining.webp | Sidewall | 1880s 1870s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-1970-26-4-cbMattFlynn |
+| envelope/sage (lining) | Sidewall | 1900s 1880s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-CHP7330 |
+
+Made for DigiLetters (not museum objects): the wax seals, the envelopes, the lip
+print, the ribbon and gingham papers and the round red postmarks. The paper grain
+under all of them is from the folded letter listed above.
+
+## Where the history facts come from
+
+- Clay letters and envelopes: https://halshs.archives-ouvertes.fr/halshs-02996202v1/file/Michel_2020_KIM3_Chap10.pdf
+- Paying to receive, the extra sheet, the Penny Black: https://postalmuseum.si.edu/exhibition/the-queen%E2%80%99s-own-postal-reforms-that-transformed-the-mail/mulready-stationery
+- Pigeon post: https://postalmuseum.si.edu/exhibition/victory-mail-introducing-v-mail/microfilm-models-precursors-of-v-mail
+- Owney: https://postalmuseum.si.edu/owney
+- V-Mail sacks: https://postalmuseum.si.edu/exhibition/victory-mail-introducing-v-mail/how-did-v-mail-stack-up
+- First email: https://en.wikipedia.org/wiki/Ray_Tomlinson
+- Not looked up again, from general knowledge: breaking the clay to read the letter, the upside-down plane sheet

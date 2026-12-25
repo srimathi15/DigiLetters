@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F2EADC">
+  <meta name="theme-color" content="#F8DEBF">
   <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
   <meta property="og:title" content="DigiLetters · Write someone a letter">
   <meta property="og:description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://digiletters-by-skye.netlify.app/assets/ui/og-letter.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The back of a cream envelope with a red wax seal and DigiLetters written across it">
+  <meta property="og:image:alt" content="The back of a peach envelope with a red wax seal and DigiLetters written across the flap">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="DigiLetters · Write someone a letter">
   <meta name="twitter:description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
@@ -22,81 +22,85 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
   <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
+  <script>
+    // show the sealed envelope first, once per visit (home.js opens it)
+    try { if (!location.hash && !sessionStorage.getItem("coverOpened")) document.documentElement.classList.add("sealed"); } catch {}
+  </script>
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="src/output.css">
   <title>DigiLetters · Write someone a letter</title>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d342647fb53b456bb65bd0e53c5219f2"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
+  <!-- the front door: a sealed envelope (home.js). Gone once it is opened. -->
+  <div id="cover" class="cover">
+    <div class="cover-inside"></div>
+    <div id="cover-sheet" class="cover-sheet" aria-hidden="true"><div id="cover-page" class="cover-page"></div><span id="cover-dear" class="relative inline-block">Dear you,</span></div>
+    <div id="cover-pocket" class="cover-pocket" aria-hidden="true">
+      <div id="cover-pocket-paper"></div>
+      <svg id="cover-seams" fill="none"></svg>
+      <img src="assets/ui/cover/kiss.webp" alt="" class="absolute bottom-[13%] left-[5%] w-[min(26vw,13rem)] rotate-[-9deg] opacity-60 mix-blend-multiply">
+      <p class="cover-foot left-[6%]">made for<br>slow, kind words</p>
+      <p class="cover-foot right-[6%] text-right">no account<br>needed</p>
+    </div>
+    <div id="cover-flap" class="cover-flap" aria-hidden="true">
+      <div id="cover-paper" class="cover-paper">
+        <div class="cover-words">
+          <p class="cover-corner left-[6%]">From:<br>you, with something<br>to say</p>
+          <p class="cover-corner right-[6%] text-right">To:<br>someone who’d like<br>to hear from you</p>
+          <svg id="cover-mark" class="absolute left-[6%] w-[min(33vw,13rem)] text-rouge" viewBox="0 0 330 200" fill="none"></svg>
+          <img id="cover-stamp" src="assets/stickers/post/post-stamp-bay.png" alt="" class="absolute right-[6%] w-[min(21vw,8.5rem)]">
+          <p id="cover-title" class="cover-title">DigiLetters</p>
+          <p id="cover-line" class="cover-line max-w-[17rem] sm:max-w-none">write it, seal it with wax,<br class="sm:hidden"> send it as a link</p>
+        </div>
+      </div>
+    </div>
+    <button type="button" id="cover-wax" class="cover-wax" aria-label="Break the seal to open DigiLetters">
+      <img id="wax-whole" src="assets/ui/cover/seal-red-floral-whole.webp" alt="">
+      <img id="wax-left" src="assets/ui/cover/seal-red-floral-half-left.webp" alt="" class="invisible">
+      <img id="wax-right" src="assets/ui/cover/seal-red-floral-half-right.webp" alt="" class="invisible">
+    </button>
+    <p id="cover-hint" class="cover-hint" aria-hidden="true">break the seal</p>
+  </div>
+
+  <div id="inside">
+  <header class="site-header">
+    <a href="index.html" class="site-logo">DigiLetters</a>
+    <nav aria-label="Main" class="flex gap-x-6">
+      <a href="#history" class="nav-link hidden sm:inline-flex">The long way round</a>
+      <a href="about.html" class="nav-link">Behind the Letters</a>
+    </nav>
+  </header>
+
   <main class="overflow-x-clip">
-    <!-- 1. the back of a big envelope, sealed at the point of the flap -->
-    <section class="home-envelope pb-14 sm:pb-20" aria-labelledby="home-title">
-      <svg class="home-flap" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-10 -10 H1010 L522 488 Q500 510 478 488 Z" fill="#FBF6EB"/>
-      </svg>
-
-      <header class="mx-auto flex w-full max-w-[88rem] items-start justify-between px-4 pt-3 sm:px-8 sm:pt-5">
-        <p class="home-corner pt-3"><b>From:</b> you</p>
-        <a href="about.html" class="nav-link">Behind the Letters</a>
-      </header>
-
-      <h1 id="home-title" class="home-title">DigiLetters</h1>
-
-      <div class="home-below mx-auto max-w-[88rem] px-4 sm:px-8">
-        <figure class="home-left" aria-hidden="true">
-          <img src="assets/ui/print/cover-new-york.webp" alt="" width="640" height="422" class="home-scrap w-full">
-        </figure>
-
-        <div class="home-centre text-center">
-          <a href="#note" class="home-wax" aria-label="Go to the sealed letter"><img src="assets/seal/seal-red-floral-whole.png" alt="" width="190" height="190"></a>
-          <p class="mx-auto mt-3 max-w-[23rem] text-[1.05rem] leading-relaxed sm:mt-4">Write someone a letter, put it in an envelope and seal it with wax. They get a link, and they have to break the seal to read it.</p>
-          <a href="templates.html" class="btn btn-primary mt-5 px-8 text-lg">Start writing</a>
-          <p class="mt-3 font-type text-xs">You don’t need an account.</p>
-        </div>
-
-        <figure class="home-right" aria-hidden="true">
-          <p class="home-corner"><b>To:</b> someone who’d<br>like to hear from you</p>
-          <span class="relative mt-3 block w-[7.5rem] sm:w-[9.5rem]">
-            <img src="assets/stickers/post/post-stamp-bay.png" alt="" width="300" height="262" class="home-scrap w-full">
-            <img src="assets/stickers/marks/mark-may.png" alt="" width="290" height="300" class="home-scrap absolute -left-[42%] top-[34%] w-[82%] mix-blend-multiply">
-          </span>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 2. a sealed letter that really opens (home.js) -->
-    <section id="note" class="border-t border-dashed border-rouge/60" aria-labelledby="note-title">
-      <div class="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-7 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)]">
-        <div>
-          <h2 id="note-title" class="font-script text-[3.6rem] leading-[0.95] sm:text-[6.2rem]">There’s one here for&nbsp;you</h2>
-          <p class="mt-7 max-w-[25rem] text-[1.05rem] leading-relaxed">Go on, open it. Theirs will open the same way: the wax cracks, the flap lifts and the paper unfolds.</p>
-        </div>
-
-        <div class="mail-window mx-auto w-full max-w-[31rem]">
-          <div class="mail-bar">
-            <span>1 new letter</span>
-            <span class="mail-buttons" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
-          </div>
-          <div id="note-frame" class="home-frame">
-            <div id="note-stage" class="home-stage" aria-hidden="true"></div>
-            <button type="button" id="note-open" class="open-btn absolute left-[4.2%] top-[24%] h-[52%] w-[91.6%]" aria-label="Break the seal to read a note from Srimathi"></button>
-          </div>
-          <div class="mail-status">
-            <span id="note-hint" class="col-start-1 row-start-1" aria-hidden="true">Tap the wax to break the seal</span>
-            <span id="note-after" class="invisible col-start-1 row-start-1 flex justify-self-end">
-              <a href="about.html" class="quiet-link text-xs">Read the rest</a>
-              <button type="button" id="note-reseal" class="quiet-link text-xs">Seal it again</button>
-            </span>
-          </div>
-          <!-- the same words for screen readers, once the seal is broken -->
-          <div id="note-text" class="sr-only" role="status"></div>
+    <!-- 1. what was in the envelope -->
+    <section class="mx-auto grid max-w-6xl items-center gap-x-12 gap-y-12 px-4 pb-16 pt-6 sm:px-6 sm:pb-24 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]" aria-labelledby="home-title">
+      <div>
+        <h1 id="home-title" tabindex="-1" class="text-[5.4rem] leading-[0.9] outline-none sm:text-[8.5rem]">Dear you,</h1>
+        <p class="mt-6 max-w-[27rem] text-[1.12rem] leading-relaxed sm:text-xl sm:leading-relaxed">Write someone a letter, put it in an envelope and seal it with wax. They get a link, and they have to break the seal to read it.</p>
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href="templates.html" class="btn btn-primary px-8 text-lg">Start writing</a>
+          <button type="button" id="reseal" class="quiet-link px-0">Seal this one again</button>
         </div>
       </div>
+
+      <article class="note-sheet" aria-label="A note from Srimathi">
+        <img src="assets/stickers/marks/mark-may.png" alt="" class="absolute right-24 top-8 w-24 mix-blend-multiply sm:right-32 sm:w-28">
+        <img src="assets/stickers/post/post-stamp-pony.png" alt="" class="absolute right-7 top-6 w-20 sm:right-9 sm:w-24">
+        <p class="font-type text-sm">Who made this</p>
+        <div class="words mt-16 sm:mt-20">
+          <p>Honestly, this started as a random idea.</p>
+          <p>I didn’t just want somewhere to type a message and send it. I wanted the whole thing.</p>
+          <p>I know it’s still a website. But I wanted to see how close I could get to that feeling.</p>
+          <p class="text-right">— Srimathi</p>
+        </div>
+        <a href="about.html" class="quiet-link mt-5 px-0">Read the rest of the letter</a>
+      </article>
     </section>
 
-    <!-- 3. a magazine page -->
+    <!-- 2. a magazine page -->
     <section id="how" class="border-y border-rouge/60 bg-leaf" aria-labelledby="how-title">
-      <div class="mx-auto grid max-w-6xl gap-x-10 gap-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
+      <div class="mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-4 py-12 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
         <figure>
           <img src="assets/ui/print/porch.webp" alt="A letter carrier hands a letter to a woman on her front porch" width="720" height="988" loading="lazy" class="mag-photo max-h-[30rem] lg:max-h-none">
           <figcaption class="mag-caption">A letter arriving, some time around 1900.</figcaption>
@@ -107,7 +111,7 @@
           <ol class="mt-8 grid gap-x-8 gap-y-8 sm:mt-10 sm:grid-cols-2">
             <li class="mag-step">
               <h3><span>Write it</span></h3>
-              <p>Six papers and seven kinds of handwriting to pick from.</p>
+              <p>Pick from six papers and seven kinds of handwriting.</p>
             </li>
             <li class="mag-step sm:border-l sm:border-rouge/50 sm:pl-8">
               <h3><span>Stick things on it</span></h3>
@@ -122,39 +126,105 @@
               <p>On WhatsApp, by email, wherever you two talk. It opens for 30 days.</p>
             </li>
           </ol>
-
-          <figure class="mt-10 max-w-[30rem]">
-            <img src="assets/ui/print/true-love.webp" alt="The last lines of an old handwritten letter: I close yours in true love, Rachel, to her companion" width="700" height="374" loading="lazy" class="block h-auto w-full shadow-paper">
-            <figcaption class="mag-caption">How Rachel Walters ended a letter to her husband David in the 1860s.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. the papers, like a sample card -->
-    <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20" aria-labelledby="papers-title">
-      <h2 id="papers-title" class="text-4xl sm:text-5xl">Pick a paper to start</h2>
-      <div class="home-sheets mt-6">
-        <a href="templates.html"><img src="assets/ui/papers/plain.webp" alt="" width="400" height="480" loading="lazy"><span>Plain</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/floral.webp" alt="" width="400" height="480" loading="lazy"><span>Floral</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/ornate.webp" alt="" width="400" height="480" loading="lazy"><span>Ornate</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/speckled.webp" alt="" width="400" height="480" loading="lazy"><span>Speckled</span></a>
+          <h3 id="papers-title" class="mt-12 text-3xl sm:text-4xl">Pick a paper to start</h3>
+          <div class="home-sheets mt-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-3">
+        <a href="templates.html"><img src="assets/ui/papers/plain.webp" alt="" width="400" height="480" loading="lazy"><span>Peach</span></a>
+        <a href="templates.html"><img src="assets/ui/papers/floral.webp" alt="" width="400" height="480" loading="lazy"><span>Roses</span></a>
+        <a href="templates.html"><img src="assets/ui/papers/ornate.webp" alt="" width="400" height="480" loading="lazy"><span>Ribbon</span></a>
+        <a href="templates.html"><img src="assets/ui/papers/speckled.webp" alt="" width="400" height="480" loading="lazy"><span>Gingham</span></a>
         <a href="templates.html"><img src="assets/ui/papers/blotchy.webp" alt="" width="400" height="480" loading="lazy"><span>Tea-stained</span></a>
-        <a href="templates.html"><img src="assets/ui/papers/crumpled.webp" alt="" width="400" height="480" loading="lazy"><span>Crumpled</span></a>
-      </div>
-    </section>
-
-    <!-- 5. the last word: a line from Behind the Letters -->
-    <section class="bg-rouge text-parch">
-      <div class="mx-auto grid max-w-6xl items-stretch sm:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] sm:px-6">
-        <div class="px-4 py-12 sm:py-16 sm:pl-0 sm:pr-10">
-          <p class="font-display text-[2.6rem] leading-[1.02] sm:text-[4rem]">Sometimes you have something to say, and you just want to sit down and write&nbsp;it.</p>
-          <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-            <a href="templates.html" class="btn px-8 text-lg">Start writing</a>
-            <a href="about.html" class="inline-flex min-h-[44px] items-center font-type text-sm text-parch underline underline-offset-4">Why I made this</a>
+        <a href="templates.html"><img src="assets/ui/papers/crumpled.webp" alt="" width="400" height="480" loading="lazy"><span>Kissed</span></a>
           </div>
         </div>
-        <img src="assets/ui/print/bicycle.webp" alt="" width="760" height="917" loading="lazy" class="hidden h-full w-full object-cover sm:block">
+      </div>
+    </section>
+
+    <!-- 3. a short history, for fun -->
+    <section id="history" class="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24" aria-labelledby="history-title">
+      <div class="text-center">
+        <h2 id="history-title" class="font-script text-[4rem] leading-[0.95] sm:text-[7rem]">The long way round</h2>
+        <p class="mx-auto mt-6 max-w-[42rem] text-[1.08rem] leading-relaxed sm:text-lg">People have been going to a lot of trouble to send each other letters for about four thousand years. Here are eight stops. Tap each postmark as you pass and it lands on the envelope at the end.</p>
+      </div>
+      <ol class="route mt-8 sm:mt-12">
+          <li class="stop">
+            <div class="stop-words"><h3>Clay, inside a clay envelope</h3><p>Traders at Kanesh, in today’s Turkey, got their letters on small clay tablets. Each one was wrapped in a second layer of clay with the sender’s seal rolled across it. You cracked the envelope open to read it.</p></div>
+            <button type="button" class="stop-mark" data-place="KANESH" data-year="1900 BC" aria-pressed="false" aria-label="Collect the postmark: Kanesh, 1900 BC"></button>
+            <figure>
+            <img src="assets/ui/history/tablet.webp" alt="A clay tablet covered in rows of wedge-shaped writing" width="640" height="419" loading="lazy" class="scrap">
+            <figcaption>A copy of a Babylonian tablet. This one is sums, not a letter, but the writing is the same kind.</figcaption>
+            </figure>
+          </li>
+          <li class="stop">
+            <div class="stop-words"><h3>Folded, and you paid to get it</h3><p>An envelope counted as an extra sheet and cost more. So people folded the letter up and wrote the address on its back. Whoever received it usually paid, and some people sent theirs away.</p></div>
+            <button type="button" class="stop-mark" data-place="PENSACOLA" data-year="1830s" aria-pressed="false" aria-label="Collect the postmark: Pensacola, 1830s"></button>
+            <figure>
+            <img src="assets/ui/history/folded.webp" alt="A folded letter with a round postmark, addressed by hand to Mrs D S Edwards, Brooklyn" width="720" height="483" loading="lazy" class="scrap">
+            <figcaption>From Pensacola to Mrs D. S. Edwards in Brooklyn. No envelope, no stamp.</figcaption>
+            </figure>
+          </li>
+          <li class="stop">
+            <div class="stop-words"><h3>One penny, any distance</h3><p>Britain turned it round: the sender paid, and it cost a penny to anywhere in the country. The first stamp, the Penny Black, came out that May.</p></div>
+            <button type="button" class="stop-mark" data-place="LONDON" data-year="1840" aria-pressed="false" aria-label="Collect the postmark: London, 1840"></button>
+            <figure>
+            <img src="assets/ui/history/mulready.webp" alt="An 1840 cover with a drawing of Britannia sending out letters, addressed to Miss Crowfoot, Beccles, Suffolk" width="720" height="457" loading="lazy" class="scrap">
+            <figcaption>The penny envelope sold beside it. People found the drawing so silly that they printed joke versions.</figcaption>
+            </figure>
+          </li>
+          <li class="stop">
+            <div class="stop-words"><h3>Carried in by pigeon</h3><p>Paris was surrounded and no post could get in. So letters were photographed down to almost nothing, rolled into a quill and tied to a pigeon.</p></div>
+            <button type="button" class="stop-mark" data-place="PARIS" data-year="1870" aria-pressed="false" aria-label="Collect the postmark: Paris, 1870"></button>
+            <figure>
+            <img src="assets/ui/history/pigeon.webp" alt="A sheet of tiny photographed columns of text" width="560" height="388" loading="lazy">
+            <figcaption>Whole pages of letters, shrunk to fit on a bird.</figcaption>
+            </figure>
+          </li>
+          <li class="stop">
+            <div class="stop-words"><h3>Owney, who liked mailbags</h3><p>A stray dog moved into the Albany post office and started riding the mail trains. He did it for nine years. Clerks along the way hung tags on him to show where he’d been.</p></div>
+            <button type="button" class="stop-mark" data-place="ALBANY" data-year="1888" aria-pressed="false" aria-label="Collect the postmark: Albany, 1888"></button>
+            <figure>
+            <img src="assets/ui/history/owney.webp" alt="A scruffy terrier lying on a patterned cloth, wearing a harness covered in metal tags" width="760" height="496" loading="lazy">
+            <figcaption>Owney in the 1890s, wearing his tags.</figcaption>
+            </figure>
+          </li>
+          <li class="stop">
+            <div class="stop-words"><h3>The upside-down plane</h3><p>America’s first airmail stamp had a plane on it. One sheet of a hundred was printed with the plane flying upside down, and got sold over the counter anyway.</p></div>
+            <button type="button" class="stop-mark" data-place="WASHINGTON" data-year="1918" aria-pressed="false" aria-label="Collect the postmark: Washington, 1918"></button>
+            <figure>
+            <img src="assets/ui/history/jenny.webp" alt="A red and blue 24 cent stamp with its biplane printed upside down" width="460" height="416" loading="lazy" class="scrap" style="max-width:19rem">
+            <figcaption>One of the hundred.</figcaption>
+            </figure>
+          </li>
+          <li class="stop">
+            <div class="stop-words"><h3>Thirty-seven sacks into one</h3><p>In the war, letters home were photographed onto film, flown over and printed again on the other side. 150,000 letters went from 37 mail sacks to one.</p></div>
+            <button type="button" class="stop-mark" data-place="AT SEA" data-year="1942" aria-pressed="false" aria-label="Collect the postmark: At Sea, 1942"></button>
+            <figure>
+            <img src="assets/ui/history/vmail.webp" alt="A cartoon form letter with tick boxes such as: I’m hoping you’re well and happy, thinking of me, coming back soon" width="620" height="614" loading="lazy" style="max-width:25rem">
+            <figcaption>For anyone stuck for words: a tick-box V-Mail.</figcaption>
+            </figure>
+          </li>
+          <li class="stop">
+            <div class="stop-words"><h3>Then the @</h3><p>Ray Tomlinson sent the first email between two computers in the same room. He said later that the message was so forgettable, he’d forgotten it.</p></div>
+            <button type="button" class="stop-mark" data-place="CAMBRIDGE" data-year="1971" aria-pressed="false" aria-label="Collect the postmark: Cambridge, 1971"></button>
+            <figure>
+            <div class="mail-window" role="img" aria-label="An old mail window: one new message, no envelope, no wax, no paper">
+              <div class="mail-bar"><span>1 new message</span><span class="mail-buttons" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+              <dl class="grid grid-cols-[5.5rem_1fr] gap-y-1.5 p-4 font-type text-sm text-ink" aria-hidden="true"><dt>Envelope:</dt><dd>none</dd><dt>Wax:</dt><dd>none</dd><dt>Paper:</dt><dd>none</dd><dt>Arrived:</dt><dd>before you could change your mind</dd></dl>
+            </div>
+            </figure>
+          </li>
+      </ol>
+    </section>
+
+    <!-- 4. the ninth stop is yours -->
+    <section class="px-4 pt-4 sm:px-6" aria-labelledby="yours-title">
+      <div class="sent-envelope">
+        <div id="sent-marks" class="sent-marks" aria-hidden="true"></div>
+        <p id="sent-count" class="mt-3 font-type text-sm" role="status">No postmarks yet.</p>
+        <div class="mt-9 sm:mt-12 sm:pl-[22%]">
+          <h2 id="yours-title" class="font-script text-[3.4rem] leading-[0.95] sm:text-[5.6rem]">And then, yours</h2>
+          <p class="mt-5 max-w-[26rem] text-[1.05rem] leading-relaxed">Sometimes you have something to say, and you just want to sit down and write&nbsp;it.</p>
+          <a href="templates.html" class="btn btn-primary mt-7 px-8 text-lg">Start writing</a>
+        </div>
       </div>
     </section>
   </main>
@@ -171,12 +241,11 @@
       <span class="web-badge bg-rouge text-parch">best read<br>slowly</span>
       <span class="web-badge bg-leaf text-rouge">no sign-up<br>needed</span>
     </p>
-    <p class="mt-4 text-[0.7rem]">Old photographs and letters: Smithsonian Open Access</p>
+    <p class="mt-4 text-[0.7rem]">Old photographs, letters and stamps: Smithsonian Open Access</p>
   </footer>
+  </div>
 
-  <script src="letter-render.js"></script>
-  <script src="stage-common.js"></script>
   <script src="assets/vendor/gsap/gsap.min.js"></script>
-  <script src="home.js"></script>
+  <script src="home.js" onerror="document.documentElement.classList.remove('sealed')"></script>
 </body>
 </html>

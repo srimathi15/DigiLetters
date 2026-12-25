@@ -41,8 +41,8 @@ The repository is private for now. The owner plans to make it public after their
 checks are done; only the owner changes this. No public source-code link until then.
 
 ## Aesthetic
-A real old letter and an old magazine page, with a small Y2K wink. Flat cream
-paper and one red printing ink (rouge). Big red script titles, small typewriter
+A real old letter and an old magazine page, with a small Y2K wink. Warm peach
+paper and one dark red printing ink (rouge), like the back of a sealed envelope. Big red script titles, small typewriter
 labels, straight columns, thin rules, plenty of empty paper. The owner rejected
 the earlier dark wood look as "AI": no glowing wood, no glass cards, no pills or
 rounded corners, no tilted papers, no scroll-pinned animation, no invented
@@ -55,7 +55,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   Dancing Script, Cedarville Cursive, La Belle Aurore
 - Colours live in tailwind.config.js. Page: paper, leaf (lighter sheet), rouge,
   ink, parch (text on rouge). The rest belong to letters and older parts.
-- Y2K touches stay few: the mail window and the 88 x 31 badges on the home page.
+- Y2K touches stay few: the mail window at the 1971 stop and the 88 x 31 badges.
 
 ## Styling rules
 - Use Tailwind utility classes in the HTML.
@@ -67,8 +67,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - All fonts are self-hosted in assets/fonts and loaded by
   assets/fonts/fonts.css. Do not add Google Fonts links.
 - Every page has the same <head> block (viewport, favicon, fonts.css,
-  src/output.css), the same site header and the same footer. The home page has
-  its own top line instead of the header, because its title is the logo.
+  src/output.css), the same site header and the same footer. The home page
+  header also links to #history.
 - Header: logo (home) on the left, "Behind the Letters" (about.html,
   `.nav-link`, aria-current="page" on the about page) on the right. There is
   no header "Write a letter" button; each page has its own main action.
@@ -99,14 +99,20 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   from JavaScript must be written out in full so Tailwind can find them.
 
 ## The home page
-- index.html + home.js. Styles: `.home-*`, `.mail-*`, `.mag-*`, `.web-badge` in
-  src/input.css.
-- First screen: the back of a big envelope (SVG flap), the name in script, the
-  wax seal, one button.
-- The note: a sealed envelope inside a small mail window. It opens on the shared
-  stage. Every sentence in it is copied word for word from about.html; never
-  write new ones. Reduced motion: quick fade. No GSAP: already open.
-- "How a letter gets made": a magazine page with a dotted photograph.
+- index.html + home.js. Styles: `.cover*`, `.note-sheet`, `.mag-*`, `.stop*`,
+  `.sent-*`, `.mail-*`, `.web-badge` in src/input.css.
+- The cover: the back of a sealed envelope over the whole screen (`html.sealed`,
+  set in the page head). Breaking the seal opens it and "Dear you," moves into
+  its place as the page title. Once per visit (sessionStorage `coverOpened`),
+  skipped for #links; "Seal this one again" brings it back. home.js layOut()
+  sizes the flap, title, seal and seams for any screen; the title must never
+  cross the flap's edge. Reduced motion: a fade.
+- The note: every sentence is copied word for word from about.html; never write
+  new ones.
+- "The long way round": eight stops in the history of letters, each with a real
+  object and a postmark to tap. Tapped postmarks are printed on the last
+  envelope; nothing is saved. Facts and sources: assets/CREDITS.md. Check a
+  source before changing a date or number.
 - assets/ui/papers/*.webp: small copies of the six papers. Remake them if a
   paper changes.
 
@@ -136,6 +142,15 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   (red-floral, quill, gold-wheat, green-moon), `letterSealed`, `soundOn`.
 - Any edit on the desk or a new paper removes `letterSealed`
   (markEdited in script.js).
+
+## Names people see (artwork redrawn December 2026, saved keys unchanged)
+- The saved keys and file names stay as they are, because firestore.rules lists
+  them. Only the pictures and the names on screen changed.
+- Papers: plain = Peach, floral = Roses, ornate = Ribbon, speckled = Gingham,
+  blotchy = Tea-stained, crumpled = Kissed. 1000 x 1200, and the middle third
+  (assets/templates/middle) must repeat without a visible join.
+- Envelopes: kraft = Peach, ivory = Cream, sage = Cherry.
+- Seals: red-floral = Bow, quill = Quill, gold-wheat = Heart, green-moon = Moon.
 
 ## Shared envelope stage
 - stage-common.js (window.DigiStage) holds the stage numbers, envelope and
@@ -223,7 +238,9 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   sticker-picker.js). thumbs/ holds a small webp per listed sticker for the
   drawer; add one for every new sticker. Folders no longer listed (postage,
   botanical, doodles, ephemera) must stay: letters already sent use them.
-- assets/ui/print: dotted photographs, old covers and the paper grain
+- assets/ui/cover, assets/ui/history: pictures for the home page only
+- assets/ui/print: the dotted porch photograph and the paper grain (true-love,
+  cover-new-york and bicycle are no longer used)
 - assets/ui/frames: tiny frame previews for the desk only
 - assets/CREDITS.md: where every real object came from (all CC0)
 - assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json

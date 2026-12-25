@@ -29,12 +29,14 @@
     y: SEAL_CENTRE.y - SEAL_SIZE / 2 - SEAL_REST.top,
   };
 
-  const ENVELOPES = { kraft: "Kraft", ivory: "Ivory", sage: "Sage" };
+  // The keys are what is saved with a letter (firestore.rules). The names are
+  // what people read; the artwork was redrawn in December 2026.
+  const ENVELOPES = { kraft: "Peach", ivory: "Cream", sage: "Cherry" };
   const SEALS = {
-    "red-floral": "Red floral",
+    "red-floral": "Bow",
     quill: "Quill",
-    "gold-wheat": "Gold wheat",
-    "green-moon": "Green moon",
+    "gold-wheat": "Heart",
+    "green-moon": "Moon",
   };
   const DEFAULT_ENVELOPE = "kraft";
   const DEFAULT_SEAL = "red-floral";
@@ -105,7 +107,7 @@
     const foldBack = document.createElement("div");
     foldBack.style.cssText =
       "position:absolute;inset:0;visibility:hidden;background-size:500px 600px;" +
-      "background-position:center bottom;filter:brightness(0.93) saturate(0.9);" +
+      "background-position:center bottom;filter:brightness(0.96) saturate(1.15);" +
       "transform:scaleY(-1);";
     foldBack.style.backgroundImage = "url('assets/templates/Paper-plain.jpg')";
 

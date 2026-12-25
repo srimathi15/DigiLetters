@@ -1,101 +1,18 @@
 /**
  * DigiLetters — home page
  *
- * The note: a real sealed envelope. Breaking the seal opens it and shows a
- * short letter from Srimathi. Every sentence in it is copied word for word
- * from about.html; do not write new ones here.
- *
- * It uses the shared envelope stage (stage-common.js). The home page shows a
- * 1200 x 1400 window onto it, so the envelope group is moved up to fit.
- *
- * Reduced motion: the note opens with a quick fade. No GSAP: it is already open.
- * Saves nothing. Reads soundOn, so a muted visitor stays muted.
+ * 1. The cover: the back of a sealed envelope over the whole screen. Breaking
+ *    the seal opens the flap, the sheet inside comes up and becomes the page.
+ *    Shown once per visit (sessionStorage coverOpened), never for #links.
+ *    Reduced motion or no GSAP: it fades or goes straight away.
+ * 2. Postmarks: every stop in the history has one. A tapped postmark is also
+ *    printed on the envelope at the end. Nothing is saved.
  */
 (function () {
-  const S = window.DigiStage;
   const $ = (id) => document.getElementById(id);
-  if (!S || !window.DigiLetter) return;
-
+  const root = document.documentElement;
   const hasGsap = typeof gsap !== "undefined";
-  const moving = hasGsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const SEALED_Y = -800;   // group position with the closed envelope centred
-  const OPEN_Y = -620;     // and with the flap up
-  const OUT_Y = S.FOLD_LINE - 300 * S.LETTER_SCALE; // folded letter just clear of the pocket
-  // the open letter, large enough to read
-  const BIG = { scale: 2.1, x: -200, y: 690 };
-
-  const STICKERS = "assets/stickers/";
-  const NOTE = {
-    text:
-      "Honestly, this started as a random idea.\n\n" +
-      "I didn’t just want somewhere to type a message and send it. I wanted the whole thing.\n\n" +
-      "I know it’s still a website. But I wanted to see how close I could get to that feeling.\n\n" +
-      "— Srimathi",
-    font: "font-aurore", textSize: "large",
-    paper: "assets/templates/Paper-plain.jpg",
-    stickers: [
-      { file: STICKERS + "flowers/flower-carnation.png", x: 345, y: 425, width: 112, height: 126, rotation: 0 },
-    ],
-  };
-
-  /* ---------- building a stage ---------- */
-
-  function buildStage(stage, letter, envelope, seal) {
-    const group = document.createElement("div");
-    group.className = "absolute inset-0";
-    const image = (src, className) => {
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = "";
-      img.className = className;
-      return img;
-    };
-    const layer = (part, z) => image(S.envelopeSrc(envelope, part), `env-layer ${z}`);
-    const wax = (kind) => image(S.sealSrc(seal, kind),
-      "absolute left-[960px] top-[520px] z-[6] w-[190px] drop-shadow-[0_10px_10px_rgba(60,25,15,0.35)]");
-
-    const sheet = document.createElement("div");
-    sheet.className = "absolute left-[275px] top-0 z-[3] h-[600px] w-[500px] origin-top-left drop-shadow-[0_6px_10px_rgba(20,12,6,0.45)]";
-
-    const parts = {
-      group, sheet,
-      flapOpen: layer("flap-open", "z-[1]"),
-      back: layer("back", "z-[2]"),
-      front: layer("front", "z-[4]"),
-      flapClosed: layer("flap-closed", "z-[5]"),
-      seal: wax("whole"),
-    };
-    group.append(parts.flapOpen, parts.back, sheet, parts.front, parts.flapClosed, parts.seal);
-    stage.appendChild(group);
-    parts.fold = S.buildFoldingLetter(sheet, letter, null);
-    parts.halves = (withHalves) => {
-      const halves = withHalves.map(wax);
-      group.append(...halves);
-      return halves;
-    };
-    if (hasGsap) {
-      gsap.set([parts.flapOpen, parts.flapClosed], { transformOrigin: S.flapOrigin(), transformPerspective: 1800 });
-      gsap.set(parts.fold.foldBottom, { transformPerspective: 1600, transformOrigin: "50% 0%" });
-    }
-    return parts;
-  }
-
-  /* Show the printed or the plain side, whichever way the page is moving. */
-  function syncFaces(fold) {
-    S.setFaces(fold, gsap.getProperty(fold.foldBottom, "rotationX") < 90);
-  }
-
-  /* The large open letter on its own, without animation. */
-  function showStill(parts) {
-    [parts.flapOpen, parts.back, parts.front, parts.flapClosed, parts.seal].forEach((el) => (el.style.visibility = "hidden"));
-    parts.group.style.transform = `translateY(${OPEN_Y}px)`;
-    parts.sheet.style.transform = `translate(${BIG.x}px, ${BIG.y}px) scale(${BIG.scale})`;
-    parts.fold.foldBottom.style.transform = "none";
-    S.setFaces(parts.fold, true);
-  }
-
-  /* ---------- the note ---------- */
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const sounds = {};
   function play(name) {
@@ -105,100 +22,182 @@
       sounds[name].currentTime = 0;
       sounds[name].play()?.catch(() => {});
     } catch {
-      /* a sound must never break the opening */
+      /* a sound must never break the page */
     }
   }
 
-  function setUpNote() {
-    const stage = $("note-stage");
-    const openBtn = $("note-open");
-    const reseal = $("note-reseal");
-    const hint = $("note-hint");
-    const after = $("note-after");
-    const words = $("note-text");
-    S.fitStage($("note-frame"), stage);
-    const p = buildStage(stage, NOTE, "ivory", "red-floral");
+  /* ---------- a postmark, drawn as SVG ---------- */
 
-    if (!hasGsap) {
-      showStill(p);
-      openBtn.hidden = true;
-      hint.hidden = true;
-      reseal.hidden = true;
-      after.classList.remove("invisible");
-      words.textContent = NOTE.text;
-      return;
-    }
+  let markId = 0;
+  function ring(place, date, cx, cy) {
+    const id = `ring-${++markId}`;
+    return `
+      <defs>
+        <path id="${id}-a" d="M${cx - 62} ${cy}a62 62 0 0 1 124 0"/>
+        <path id="${id}-b" d="M${cx - 75} ${cy}a75 75 0 0 0 150 0"/>
+        <filter id="${id}-f" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="${markId}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.7" result="g"/><feComposite in="d" in2="g" operator="in"/></filter>
+      </defs>
+      <g filter="url(#${id}-f)" fill="currentColor" font-family="'Special Elite', monospace" text-anchor="middle">
+        <circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="currentColor" stroke-width="4"/>
+        <circle cx="${cx}" cy="${cy}" r="54" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <text font-size="22" letter-spacing="2"><textPath href="#${id}-a" startOffset="50%">${place}</textPath></text>
+        <text font-size="15" letter-spacing="3"><textPath href="#${id}-b" startOffset="50%">LETTERS</textPath></text>
+        ${date}
+      </g>`;
+  }
+  const postmark = (place, year) =>
+    `<svg viewBox="0 0 200 200" aria-hidden="true">${ring(place, `<text x="100" y="109" font-size="${year.length > 5 ? 21 : 29}">${year}</text>`, 100, 100)}</svg>`;
 
-    const { flapOpen, flapClosed, back, front, sheet, seal, group, fold } = p;
-    const halves = p.halves(["half-left", "half-right"]);
-    gsap.set([seal, ...halves], { x: S.SEAL_TO.x, y: S.SEAL_TO.y, rotation: -6 });
-    gsap.set([...halves, flapOpen, sheet], { autoAlpha: 0 });
-    gsap.set(group, { y: SEALED_Y });
-    gsap.set(sheet, { y: S.LETTER_IN_POCKET_Y, scale: S.LETTER_SCALE });
-    gsap.set(fold.foldBottom, { rotationX: 180 });
-    gsap.set(fold.foldShade, { opacity: 0.25 });
-    S.setFaces(fold, false);
+  /* ---------- the history: collect the postmarks ---------- */
 
-    const tl = gsap.timeline({ paused: true, onUpdate: () => syncFaces(fold) });
-    if (moving) {
-      tl.to(hint, { autoAlpha: 0, duration: 0.3 }, 0);
-      tl.to(seal, { scale: 0.94, duration: 0.12, ease: "power1.in" }, 0);
-      tl.set(seal, { autoAlpha: 0 }, 0.12);
-      tl.set(halves, { autoAlpha: 1 }, 0.12);
-      tl.to(halves[0], { x: "-=40", y: "-=6", rotation: -24, duration: 0.35, ease: "power2.out" }, 0.12);
-      tl.to(halves[1], { x: "+=40", y: "-=4", rotation: 14, duration: 0.35, ease: "power2.out" }, 0.12);
-      tl.to(halves[0], { x: "-=70", y: "+=400", rotation: -70, autoAlpha: 0, duration: 0.7, ease: "power2.in" }, 0.55);
-      tl.to(halves[1], { x: "+=60", y: "+=420", rotation: 55, autoAlpha: 0, duration: 0.7, ease: "power2.in" }, 0.62);
-      tl.addLabel("flap", 0.85);
-      tl.to(group, { y: OPEN_Y, duration: 0.8, ease: "power2.inOut" }, "flap");
-      tl.to(flapClosed, { rotationX: 90, duration: 0.4, ease: "power1.in" }, "flap");
-      tl.set(flapClosed, { autoAlpha: 0 }, "flap+=0.4");
-      tl.set(sheet, { autoAlpha: 1 }, "flap+=0.4");
-      tl.fromTo(flapOpen, { rotationX: -90 }, { rotationX: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, "flap+=0.4");
-      tl.set(flapOpen, { autoAlpha: 1 }, "flap+=0.4");
-      tl.to(sheet, { y: OUT_Y, duration: 0.8, ease: "power2.inOut" }, "flap+=0.8");
-      tl.addLabel("unfold", "flap+=1.6");
-      tl.set(sheet, { zIndex: 7 }, "unfold");
-      tl.to(fold.foldBottom, { rotationX: 0, duration: 0.8, ease: "power2.inOut" }, "unfold");
-      tl.to(fold.foldShade, { opacity: 0, duration: 0.8 }, "unfold");
-      tl.to([flapOpen, back, front], { autoAlpha: 0, duration: 0.6 }, "unfold+=0.6");
-      tl.to(sheet, { ...BIG, duration: 0.9, ease: "power2.inOut" }, "unfold+=0.6");
-      tl.fromTo(after, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, "unfold+=1.3");
-    } else {
-      tl.to([seal, flapClosed, back, front, hint], { autoAlpha: 0, duration: 0.25 }, 0);
-      tl.set(group, { y: OPEN_Y }, 0.25);
-      tl.set(sheet, { ...BIG }, 0.25);
-      tl.set(fold.foldBottom, { rotationX: 0 }, 0.25);
-      tl.set(fold.foldShade, { opacity: 0 }, 0.25);
-      tl.to(sheet, { autoAlpha: 1, duration: 0.25 }, 0.26);
-      tl.fromTo(after, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, 0.4);
-    }
-
-    openBtn.addEventListener("click", () => {
-      openBtn.hidden = true;
-      play("wax-crack");
-      // on a phone the envelope can sit half below the screen: bring it up
-      const frame = $("note-frame");
-      if (frame.getBoundingClientRect().bottom > window.innerHeight) {
-        frame.scrollIntoView({ behavior: moving ? "smooth" : "auto", block: "center" });
-      }
-      if (moving) gsap.delayedCall(1.6, play, ["paper-slide-out"]);
-      tl.timeScale(1).play();
-      tl.eventCallback("onComplete", () => {
-        words.textContent = NOTE.text;
-        reseal.focus({ preventScroll: true });
-      });
+  const stops = [...document.querySelectorAll(".stop-mark")];
+  const marks = $("sent-marks");
+  const count = $("sent-count");
+  stops.forEach((button, i) => {
+    const { place, year } = button.dataset;
+    button.innerHTML = postmark(place, year);
+    const slot = marks.appendChild(document.createElement("span"));
+    button.addEventListener("click", () => {
+      if (button.getAttribute("aria-pressed") === "true") return;
+      button.setAttribute("aria-pressed", "true");
+      play("wax-press");
+      slot.className = "inked";
+      slot.style.transform = `rotate(${[-9, 6, -4, 11, -12, 5, -7, 9][i % 8]}deg)`;
+      slot.innerHTML = postmark(place, year);
+      const n = marks.querySelectorAll(".inked").length;
+      count.textContent = n === stops.length
+        ? "All eight postmarks. This one has been everywhere."
+        : `${n} of ${stops.length} postmarks collected.`;
     });
-    reseal.addEventListener("click", () => {
-      words.textContent = "";
-      play("paper-slide-in");
-      tl.eventCallback("onReverseComplete", () => {
-        openBtn.hidden = false;
-        openBtn.focus({ preventScroll: true });
-      });
-      tl.timeScale(1.5).reverse();
-    });
+  });
+
+  /* ---------- the cover ---------- */
+
+  const cover = $("cover");
+  const inside = $("inside");
+  const wax = $("cover-wax");
+  const flap = $("cover-flap");
+  const pocket = $("cover-pocket");
+  const sheet = $("cover-sheet");
+  let opening = false;
+
+  $("cover-mark").innerHTML =
+    ring("DIGILETTERS", `<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(56 52) scale(.11)"><g stroke-width="26"><path d="M372 372C300 262 190 238 168 292C146 350 240 420 372 404M428 372C500 262 610 238 632 292C654 350 560 420 428 404"/><rect x="364" y="354" width="72" height="70" rx="22"/><path d="M378 424C352 500 312 560 268 604L334 640C376 580 396 506 400 432M422 424C448 500 488 560 532 604L466 640C424 580 404 506 400 432"/></g></g>`, 100, 100) +
+    `<g stroke="currentColor" stroke-width="3" stroke-linecap="round">${[52, 74, 96, 118, 140].map((y) => `<path d="M${200 - Math.abs(y - 96) * 0.25} ${y}q16 -10 32 0t32 0t32 0t26 -3"/>`).join("")}</g>`;
+
+  /* The flap: straight down both sides, then to a softly rounded point. */
+  function layOut() {
+    const w = cover.clientWidth;
+    const h = cover.clientHeight;
+    if (!w || !h) return;
+    const wide = w > h;
+    const tip = h * 0.76;                               // where the two sides would meet
+    const side = Math.max(h * (wide ? 0.3 : 0.5), tip - w * 0.52); // where they start
+    const half = w / 2;
+    const len = Math.hypot(half, tip - side);
+    const r = Math.min(80, w * 0.11);
+    const dx = (half / len) * r;
+    const dy = ((tip - side) / len) * r;
+    $("cover-paper").style.clipPath =
+      `path("M0 0H${w}V${side}L${half + dx} ${tip - dy}Q${half} ${tip} ${half - dx} ${tip - dy}L0 ${side}Z")`;
+    const low = tip - h * 0.03;
+    $("cover-pocket-paper").style.clipPath = `path("M0 ${side - 6}L${half} ${low}L${w} ${side - 6}V${h}H0Z")`;
+    // the seams where the lower flap is folded up over the sides
+    const seams = $("cover-seams");
+    const up = tip - h * 0.1;
+    const end = h * (wide ? 1.12 : 0.86); // where they leave the screen, clear of the corner text
+    seams.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    seams.innerHTML =
+      [0, w].map((x) => Array.from({ length: 14 }, (_, i) =>
+        `<path d="M${half} ${up - i}L${x} ${end - i * 1.4}" stroke="#7a4420" stroke-width="2" stroke-opacity="${(0.2 * (1 - i / 14) ** 2).toFixed(3)}"/>`).join("") +
+        `<path d="M${half} ${up + 1}L${x} ${end + 1}" stroke="#fff3df" stroke-width="1.5" stroke-opacity=".8"/>`).join("");
+
+    const waxSize = Math.min(w * 0.36, h * 0.21, 190);
+    const waxTop = tip - r * 0.45 - waxSize * 0.55;
+    Object.assign(wax.style, { width: `${waxSize}px`, height: `${waxSize}px`, marginLeft: `${-waxSize / 2}px`, top: `${waxTop}px` });
+    $("cover-hint").style.top = `${Math.min(waxTop + waxSize + h * 0.022, h * 0.93)}px`;
+
+    // the name, kept well inside the flap: never across its edge or the stamp
+    const title = $("cover-title");
+    const line = $("cover-line");
+    const mark = $("cover-mark");
+    const stamp = $("cover-stamp");
+    const size = wide ? Math.min(w * 0.135, h * 0.27) : Math.min(w * 0.205, h * 0.2);
+    const titleTop = wide ? h * 0.15 : h * 0.32;
+    title.style.fontSize = `${size}px`;
+    title.style.top = `${titleTop}px`;
+    line.style.top = `${titleTop + size * 1.32}px`;
+    mark.style.top = stamp.style.top = `${h * (wide ? 0.21 : 0.17)}px`;
+    mark.style.width = `${wide ? Math.min(w * 0.145, 208) : Math.min(w * 0.33, 250)}px`;
+    stamp.style.width = `${wide ? Math.min(w * 0.09, 130) : Math.min(w * 0.21, 160)}px`;
   }
 
-  setUpNote();
+  function seal() {
+    root.classList.add("sealed");
+    inside.inert = true;
+    window.scrollTo(0, 0);
+    layOut();
+  }
+
+  function finish() {
+    root.classList.remove("sealed");
+    inside.inert = false;
+    opening = false;
+    cover.style.opacity = "";
+    if (hasGsap) gsap.set([cover, flap, pocket, sheet, wax, $("cover-hint"), $("wax-whole"), $("wax-left"), $("wax-right"), $("cover-dear"), $("cover-page")], { clearProps: "transform,opacity,visibility,filter" });
+    layOut();
+    $("home-title").focus({ preventScroll: true });
+  }
+
+  function open() {
+    if (opening) return;
+    opening = true;
+    try { sessionStorage.setItem("coverOpened", "1"); } catch { /* private window */ }
+    play("wax-crack");
+    if (!hasGsap) return finish();
+    if (calm) return void gsap.to(cover, { autoAlpha: 0, duration: 0.3, onComplete: finish });
+
+    const h = cover.clientHeight;
+    const left = $("wax-left");
+    const right = $("wax-right");
+    gsap.delayedCall(1.15, play, ["paper-slide-out"]);
+    gsap.set(flap, { transformPerspective: 2200 });
+    // where "Dear you," is on the sheet, and where it belongs on the page
+    const dear = $("cover-dear");
+    const title = $("home-title");
+    const from = dear.getBoundingClientRect();
+    const to = title.getBoundingClientRect();
+    const grow = parseFloat(getComputedStyle(title).fontSize) / parseFloat(getComputedStyle(dear).fontSize);
+    const home = {
+      x: to.left - from.left,
+      y: to.top + to.height / 2 - (from.top + (from.height * grow) / 2),
+      scale: grow,
+    };
+    gsap.set(sheet, { y: h * 0.2 });
+    gsap.timeline({ onComplete: finish })
+      .to($("cover-hint"), { autoAlpha: 0, duration: 0.2 }, 0)
+      .to(wax, { scale: 0.93, duration: 0.11, ease: "power1.in" }, 0)
+      .set($("wax-whole"), { autoAlpha: 0 }, 0.11)
+      .set([left, right], { autoAlpha: 1 }, 0.11)
+      .to(left, { x: -26, rotation: -13, duration: 0.3, ease: "power2.out" }, 0.11)
+      .to(right, { x: 26, rotation: 10, duration: 0.3, ease: "power2.out" }, 0.11)
+      .to(left, { x: -90, y: h * 0.5, rotation: -60, duration: 0.65, ease: "power2.in" }, 0.45)
+      .to(right, { x: 80, y: h * 0.5, rotation: 48, duration: 0.65, ease: "power2.in" }, 0.5)
+      .to(flap, { rotationX: 100, duration: 0.95, ease: "power2.in" }, 0.62)
+      .set(flap, { autoAlpha: 0 }, 1.57)
+      .to(sheet, { y: 0, duration: 0.8, ease: "power2.out" }, 1.25)
+      .to(pocket, { y: h * 0.75, duration: 0.9, ease: "power2.inOut" }, 1.75)
+      .to($("cover-page"), { scale: 1.5, duration: 0.9, ease: "power2.inOut" }, 1.8)
+      .to(dear, { ...home, transformOrigin: "0 0", duration: 0.9, ease: "power2.inOut" }, 1.8)
+      .to(cover, { autoAlpha: 0, duration: 0.45, ease: "power1.inOut" }, 2.65);
+  }
+
+  cover.addEventListener("click", open);
+  window.addEventListener("resize", layOut);
+  $("reseal").addEventListener("click", () => {
+    play("paper-slide-in");
+    seal();
+    wax.focus({ preventScroll: true });
+  });
+  if (root.classList.contains("sealed")) seal();
 })();

@@ -8,9 +8,9 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: "#F2EADC",   // the page itself (assets/ui/print/paper-grain.webp)
-        leaf: "#FBF6EB",    // a lighter sheet lying on the page
-        rouge: "#A5121D",   // the one printing ink: titles, lines, buttons
+        paper: "#F8DEBF",   // the page itself (assets/ui/print/paper-grain.webp)
+        leaf: "#FEF1DE",    // a lighter sheet lying on the page
+        rouge: "#861419",   // the one printing ink: titles, lines, buttons
         parch: "#FDF6E8",   // light text on rouge
         cream: "#F3E7D0",
         tan: "#C9A876",
@@ -37,7 +37,7 @@ module.exports = {
         aurore: ["'La Belle Aurore'", "cursive"],
       },
       boxShadow: {
-        paper: "0 1px 3px rgba(60,35,20,.35), 0 7px 20px rgba(60,35,20,.2)",
+        paper: "0 0 0 1px rgba(120,60,25,.10), 0 2px 4px rgba(90,45,20,.28), 0 10px 26px rgba(90,45,20,.22)",
       },
     },
   },
