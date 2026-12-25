@@ -21,7 +21,7 @@
   function play(name) {
     if (localStorage.getItem("soundOn") === "false") return;
     try {
-      sounds[name] = sounds[name] || new Audio(`assets/sounds/${name}.mp3`);
+      sounds[name] = sounds[name] || new Audio(assetUrl(`assets/sounds/${name}.mp3`));
       sounds[name].currentTime = 0;
       sounds[name].play()?.catch(() => {});
     } catch {

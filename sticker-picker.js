@@ -91,6 +91,8 @@ function injectStyles() {
         max-height: max(180px, calc(100vh - 34.75rem));
         overflow: hidden auto;
       }
+      /* a selected photo opens the frame strip: the stickers make room for it */
+      body:has(#photo-frame-panel:not(.hidden)) .dl-grid { max-height: max(6rem, calc(100vh - 40.25rem)); }
     }
     .dl-thumb {
       display: flex;
@@ -130,7 +132,7 @@ function injectStyles() {
 }
 
 async function loadStickerData() {
-  const res = await fetch(STICKER_JSON_PATH);
+  const res = await fetch(assetUrl(STICKER_JSON_PATH));
   if (!res.ok) throw new Error(`Failed to load stickers.json: ${res.status}`);
   return res.json();
 }
@@ -264,8 +266,8 @@ function buildStickerThumb(sticker, categoryKey) {
 
   const img = document.createElement("img");
   // the drawer shows a small copy; the letter gets the full sticker
-  img.onerror = () => { img.onerror = null; img.src = sticker.file; };
-  img.src = `assets/stickers/thumbs/${sticker.name}.webp`;
+  img.onerror = () => { img.onerror = null; img.src = assetUrl(sticker.file); };
+  img.src = assetUrl(`assets/stickers/thumbs/${sticker.name}.webp`);
   img.alt = label;
   img.draggable = true;
   img.dataset.stickerName = sticker.name;

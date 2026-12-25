@@ -65,9 +65,9 @@ function injectStyles() {
       transform: translate(-50%, -50%);
       width: max(100%, calc(44px * var(--inv, 1)));
       height: max(100%, calc(44px * var(--inv, 1)));
-      outline: calc(2px * var(--inv, 1)) dashed #7A1F2B;
+      outline: calc(2px * var(--inv, 1)) dashed #861419;
       outline-offset: calc(3px * var(--inv, 1));
-      border-radius: calc(3px * var(--inv, 1));
+      
       pointer-events: auto;
       touch-action: none;
       cursor: grab;
@@ -82,7 +82,7 @@ function injectStyles() {
       position: absolute;
       width: calc(24px * var(--inv, 1));
       height: calc(24px * var(--inv, 1));
-      border-radius: 50%;
+      border-radius: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -103,7 +103,7 @@ function injectStyles() {
       transform: translate(-50%, -50%);
       width: calc(44px * var(--inv, 1));
       height: calc(44px * var(--inv, 1));
-      border-radius: 50%;
+      border-radius: 0;
       pointer-events: auto;
       box-sizing: border-box;
     }
@@ -111,7 +111,7 @@ function injectStyles() {
       right: 0;
       bottom: 0;
       transform: translate(50%, 50%);
-      background: #6B4423;
+      background: #861419;
       border: calc(2px * var(--inv, 1)) solid #FDF6E8;
       cursor: nwse-resize;
     }
@@ -120,8 +120,8 @@ function injectStyles() {
       left: 50%;
       transform: translate(-50%, -50%);
       background: #FDF6E8;
-      border: calc(2px * var(--inv, 1)) solid #6B4423;
-      color: #6B4423;
+      border: calc(2px * var(--inv, 1)) solid #861419;
+      color: #861419;
       cursor: grab;
     }
     .dl-rotate-stem {
@@ -130,7 +130,7 @@ function injectStyles() {
       top: calc(-46px * var(--inv, 1));
       height: calc(46px * var(--inv, 1));
       width: calc(1.5px * var(--inv, 1));
-      background: #7A1F2B;
+      background: #861419;
       transform: translateX(-50%);
       pointer-events: none;
     }
@@ -138,7 +138,7 @@ function injectStyles() {
       top: 0;
       left: 0;
       transform: translate(-50%, -50%);
-      background: #7A1F2B;
+      background: #861419;
       color: #FDF6E8;
       border: calc(2px * var(--inv, 1)) solid #FDF6E8;
       cursor: pointer;
@@ -767,7 +767,7 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   wrap.dataset.opacity = String(opacity);
 
   const img = document.createElement("img");
-  img.src = sticker.file;
+  img.src = assetUrl(sticker.file);
   img.alt = sticker.name || "";
   img.draggable = false;
   img.dataset.stickerFile = sticker.file;
@@ -784,7 +784,7 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   if (sticker.photoId) {
     img.classList.add('dl-photo-image');
     const frame = document.createElement('img');
-    frame.src = 'assets/ui/frame-polaroid.png'; frame.alt = ''; frame.className = 'dl-photo-frame';
+    frame.src = assetUrl('assets/ui/frame-polaroid.png'); frame.alt = ''; frame.className = 'dl-photo-frame';
     frame.draggable = false; wrap.appendChild(frame);
     window.DigiFrames?.apply(wrap, sticker.frame);
   }

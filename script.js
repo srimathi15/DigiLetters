@@ -199,7 +199,7 @@ if (templateCards.length) {
 /* Fetch what the next page needs before it is asked for, so nothing blinks:
    the full sheet as soon as a finger lands on it, and on the desk the
    envelope the letter will go into. */
-const fetchAhead = (urls) => urls.forEach((u) => { new Image().src = u; });
+const fetchAhead = (urls) => urls.forEach((u) => { new Image().src = assetUrl(u); });
 if (document.getElementById('letter-editor')) {
   window.addEventListener('load', () => setTimeout(() => {
     const colour = localStorage.getItem('envelopeColour') || 'kraft';
@@ -247,12 +247,12 @@ function applyTemplate(paperUrl) {
     // letter-render.js does the same thing for the person reading the letter.
     const cut = template.lastIndexOf('/');
     const middle = cut < 0 ? template : `${template.slice(0, cut)}/middle${template.slice(cut)}`;
-    surface.style.backgroundImage = `url('${middle}')`;
+    surface.style.backgroundImage = `url('${assetUrl(middle)}')`;
     surface.style.backgroundRepeat = 'repeat-y';
     surface.style.backgroundSize = '500px 200px';
     surface.style.backgroundPosition = 'center 300px';
     surface.querySelectorAll('.dl-paper-top, .dl-paper-bottom').forEach((piece) => {
-      piece.style.backgroundImage = `url('${template}')`;
+      piece.style.backgroundImage = `url('${assetUrl(template)}')`;
     });
   }
   if (editor) {

@@ -44,13 +44,13 @@
 
   function envelopeSrc(colour, part) {
     if (!ENVELOPES[colour]) colour = DEFAULT_ENVELOPE;
-    return `assets/envelope/${colour}/env-${part}.webp`;
+    return assetUrl(`assets/envelope/${colour}/env-${part}.webp`);
   }
 
   /** kind: "whole", "half-left" or "half-right" */
   function sealSrc(design, kind) {
     if (!SEALS[design]) design = DEFAULT_SEAL;
-    return `assets/seal/seal-${design}-${kind || "whole"}.png`;
+    return assetUrl(`assets/seal/seal-${design}-${kind || "whole"}.png`);
   }
 
   /** Scale the 1200 px stage to the frame's width, now and on resize. */
@@ -93,7 +93,7 @@
     drawn.style.left = "0";
     // the back of a sheet has no printed corners, only the paper itself
     const stained = String(letter.paper || "").endsWith("Paper-blotchy.jpg");
-    const backing = `url('assets/templates/${stained ? "middle/Paper-blotchy" : "Paper-plain"}.jpg')`;
+    const backing = `url('${assetUrl(`assets/templates/${stained ? "middle/Paper-blotchy" : "Paper-plain"}.jpg`)}')`;
 
     const make = (className, parent) => {
       const el = document.createElement("div");
@@ -286,7 +286,7 @@
     const stamp = document.createElement("img");
     stamp.className = "env-face-stamp";
     stamp.alt = "";
-    stamp.src = `assets/stickers/thumbs/post-stamp-${STAMPS[letter.seal] || STAMPS[DEFAULT_SEAL]}.webp`;
+    stamp.src = assetUrl(`assets/stickers/thumbs/post-stamp-${STAMPS[letter.seal] || STAMPS[DEFAULT_SEAL]}.webp`);
     const font = (window.DigiLetter?.LETTER_FONTS || []).includes(letter.font) ? letter.font : "font-caveat";
     const line = (place, label, words, size) => {
       const el = document.createElement("div");

@@ -52,7 +52,7 @@
 
   /* Paint the three parts onto a surface that can grow. */
   function paintPaper(surface, paper) {
-    surface.style.backgroundImage = `url('${middlePaper(paper)}')`;
+    surface.style.backgroundImage = `url('${assetUrl(middlePaper(paper))}')`;
     surface.style.backgroundRepeat = "repeat-y";
     surface.style.backgroundSize = `${LETTER_W}px 200px`;
     surface.style.backgroundPosition = `center ${PAPER_PIECE}px`;
@@ -61,7 +61,7 @@
       const piece = document.createElement("div");
       piece.className = `dl-paper-${place}`;
       piece.setAttribute("aria-hidden", "true");
-      piece.style.backgroundImage = `url('${paper}')`;
+      piece.style.backgroundImage = `url('${assetUrl(paper)}')`;
       piece.style.backgroundPosition = `center ${place}`;
       surface.appendChild(piece);
     }
@@ -153,7 +153,7 @@
     } else {
       container.classList.remove("dl-scroll-paper");
       container.style.overflow = "hidden";
-      container.style.backgroundImage = `url('${letter.paper}')`;
+      container.style.backgroundImage = `url('${assetUrl(letter.paper)}')`;
       container.style.backgroundSize = "cover";
       container.style.backgroundPosition = "center";
     }
@@ -193,7 +193,7 @@
     letter.stickers.forEach((s, i) => {
       if (!s || !s.file) return;
       const img = document.createElement("img");
-      img.src = s.file;
+      img.src = assetUrl(s.file);
       img.alt = s.name || "";
       img.draggable = false;
       img.style.position = "absolute";
@@ -253,7 +253,7 @@
         wrap.appendChild(img);
 
         const frame = document.createElement("img");
-        frame.src = "assets/ui/frame-polaroid.png";
+        frame.src = assetUrl("assets/ui/frame-polaroid.png");
         frame.alt = "";
         frame.className = "dl-photo-frame";
         frame.draggable = false;
@@ -292,7 +292,7 @@
       if (rot) wrap.style.transform = `rotate(${rot}deg)`;
 
       const tagImg = document.createElement("img");
-      tagImg.src = "assets/ui/voice-tag.png";
+      tagImg.src = assetUrl("assets/ui/voice-tag.png");
       tagImg.alt = "";
       tagImg.className = "pointer-events-none block h-full w-full select-none";
       tagImg.draggable = false;
@@ -321,16 +321,16 @@
 
       const playBtnMarkup = isInteractive
         ? `<button type="button" class="dl-voice-play pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:scale-105 active:scale-95" aria-label="Play voice note">
-             <img src="assets/ui/icons/icon-play.png" alt="" class="dl-voice-play-icon h-6 w-6" draggable="false" style="width:1.5rem;height:1.5rem;display:block;">
+             <img src="${assetUrl("assets/ui/icons/icon-play.png")}" alt="" class="dl-voice-play-icon h-6 w-6" draggable="false" style="width:1.5rem;height:1.5rem;display:block;">
            </button>`
         : `<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style="display:flex;width:2.25rem;height:2.25rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;">
-             <img src="assets/ui/icons/icon-play.png" alt="" class="h-6 w-6" draggable="false" style="width:1.5rem;height:1.5rem;display:block;">
+             <img src="${assetUrl("assets/ui/icons/icon-play.png")}" alt="" class="h-6 w-6" draggable="false" style="width:1.5rem;height:1.5rem;display:block;">
            </div>`;
 
       overlay.innerHTML = `
         <div class="flex w-full items-center justify-between gap-1" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:0.25rem;">
           <div class="flex min-w-0 flex-col" style="display:flex;min-width:0;flex-direction:column;">
-            <span class="truncate font-display text-xs font-semibold leading-tight text-ink sm:text-sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.25;color:#2B1D14;">Voice note</span>
+            <span class="truncate font-display text-base leading-tight text-rouge" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Libre Caslon Condensed',Georgia,serif;font-weight:400;font-size:1rem;line-height:1.25;color:#861419;">Voice note</span>
             <span class="dl-voice-time truncate font-type text-[10px] text-ink/70 sm:text-xs" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Special Elite','Courier New',monospace;font-size:10px;color:rgba(43,29,20,0.7);">${timeStr}</span>
           </div>
           ${playBtnMarkup}
@@ -357,7 +357,7 @@
         };
 
         const setPlayState = (playing) => {
-          if (playIcon) playIcon.src = playing ? "assets/ui/icons/icon-pause.png" : "assets/ui/icons/icon-play.png";
+          if (playIcon) playIcon.src = assetUrl(playing ? "assets/ui/icons/icon-pause.png" : "assets/ui/icons/icon-play.png");
           if (playBtn) playBtn.setAttribute("aria-label", playing ? "Pause voice note" : "Play voice note");
         };
 

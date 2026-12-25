@@ -5,6 +5,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "dist");
@@ -13,7 +14,7 @@ const FILES = [
   // pages
   "index.html", "about.html", "templates.html", "write.html", "seal.html", "view.html", "404.html",
   // browser scripts
-  "home.js", "script.js", "sticker-canvas.js", "sticker-picker.js", "letter-render.js", "stage-common.js",
+  "asset-url.js", "home.js", "script.js", "sticker-canvas.js", "sticker-picker.js", "letter-render.js", "stage-common.js",
   "seal.js", "view.js", "letter-store.js", "firebase.js", "media-draft.js", "media-tools.js",
   "photo-frames.js",
   // styles and indexing
@@ -31,4 +32,29 @@ for (const file of FILES) {
 for (const folder of FOLDERS) {
   fs.cpSync(path.join(ROOT, folder), path.join(OUT, folder), { recursive: true });
 }
+/* Every address of a file in assets/ gets this release's version, so a browser
+   never mixes art it kept from an earlier release with the new pages. */
+const listFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true })
+  .flatMap((e) => (e.isDirectory() ? listFiles(path.join(dir, e.name)) : [path.join(dir, e.name)])).sort();
+const hash = crypto.createHash("sha1");
+for (const folder of FOLDERS) {
+  for (const file of listFiles(path.join(ROOT, folder))) hash.update(path.relative(ROOT, file)).update(fs.readFileSync(file));
+}
+const version = hash.digest("hex").slice(0, 8);
+const rewrite = (file, change) => {
+  const at = path.join(OUT, file);
+  const before = fs.readFileSync(at, "utf8");
+  const after = change(before);
+  if (after === before) throw new Error(`No version was added to ${file}`);
+  fs.writeFileSync(at, after);
+};
+const cssUrls = (s) => s.replace(/url\((["']?)(?!data:|#|https?:)([^"')?#]+)\1\)/g, `url($1$2?v=${version}$1)`);
+for (const page of FILES.filter((f) => f.endsWith(".html"))) {
+  rewrite(page, (s) => cssUrls(s).replace(/\b(src|href)="(\/?assets\/[^"?#]+)"/g, `$1="$2?v=${version}"`));
+}
+rewrite("src/output.css", cssUrls);
+rewrite("assets/fonts/fonts.css", cssUrls);
+rewrite("asset-url.js", (s) => s.replace('VERSION = ""', `VERSION = "${version}"`));
+
+console.log(`dist/ version ${version}`);
 console.log(`dist/ ready: ${FILES.length} files + ${FOLDERS.join(", ")}`);

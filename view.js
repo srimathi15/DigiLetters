@@ -261,8 +261,8 @@ function whenImagesReady() {
 
 let soundOn = localStorage.getItem("soundOn") !== "false"; // on unless turned off
 const sounds = {
-  crack: new Audio("assets/sounds/wax-crack.mp3"),
-  slideOut: new Audio("assets/sounds/paper-slide-out.mp3"),
+  crack: new Audio(assetUrl("assets/sounds/wax-crack.mp3")),
+  slideOut: new Audio(assetUrl("assets/sounds/paper-slide-out.mp3")),
 };
 Object.values(sounds).forEach((a) => (a.preload = "auto"));
 
@@ -418,7 +418,7 @@ function preloadReadingImages(letter) {
     keptImages.push(img);
     img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(done);
     img.onerror = done;
-    img.src = u;
+    img.src = assetUrl(u);
   }));
   return Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 6000))]);
 }

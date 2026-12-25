@@ -4,7 +4,7 @@ A whimsical web app: write a digital letter, decorate it with stickers,
 seal it, get a shareable link. Recipient opens an animated vintage
 envelope. No login, ever.
 Built and live: photos (four frames: polaroid, old print, photo corners,
-taped), one voice recording per letter, and deletion of letters 30 days after
+ribbon), one voice recording per letter, and deletion of letters 30 days after
 sending (nightly job). Keep any wording about these in line with what the
 code and rules really do.
 
@@ -36,6 +36,13 @@ code and rules really do.
 - npm run build       Finite build for Netlify: minified CSS, then
   scripts/copy-public.js copies the public files into dist/ (published).
   A new page or browser script must be added to the FILES list there.
+- Asset versions: browsers keep /assets/* for a day, so the build adds ?v=<hash
+  of assets> to every asset address in the pages, output.css, fonts.css and
+  asset-url.js. In browser scripts every asset address that is shown must go
+  through assetUrl() (asset-url.js, loaded first). Never put the version in
+  saved letters, localStorage or comparisons: those keep the plain path.
+  Test a release as a returning visitor (old site first, then the new one, same
+  browser): in Dec 2026 old papers and wax were mixed with new pages.
 Always test through Live Server (http://), never by opening files directly.
 The repository is private for now. The owner plans to make it public after their
 checks are done; only the owner changes this. No public source-code link until then.
@@ -308,7 +315,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - assets/ui/cover, assets/ui/history: pictures for the home page only
 - assets/ui/print: the dotted porch photograph and the paper grain (true-love,
   cover-new-york and bicycle are no longer used)
-- assets/ui/frames: tiny frame previews for the desk only
+- assets/ui/frames: tiny frame previews for the desk only (photo.webp is the
+  picture inside them, from assets/ui/history/owney.webp)
 - assets/CREDITS.md: where every real object came from (all CC0)
 - assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json
 - assets/seal: 4 wax seals, each whole + two cracked halves

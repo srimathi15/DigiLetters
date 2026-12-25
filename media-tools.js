@@ -52,7 +52,7 @@
   buttonStates();
   function fmtTime(s) { s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
   function setPlayIcon(playing) {
-    $('voice-play-icon').src = playing ? 'assets/ui/icons/icon-pause.png' : 'assets/ui/icons/icon-play.png';
+    $('voice-play-icon').src = assetUrl(playing ? 'assets/ui/icons/icon-pause.png' : 'assets/ui/icons/icon-play.png');
     $('voice-play-btn').setAttribute('aria-label', playing ? 'Pause voice note' : 'Play voice note');
   }
   function showTime(cur, total) { $('voice-time').textContent = fmtTime(cur) + ' / ' + fmtTime(total); }

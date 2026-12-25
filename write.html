@@ -151,7 +151,7 @@
                 <div class="pointer-events-none absolute inset-y-0 left-[36%] right-[5%] flex items-center">
                   <div class="flex w-full items-center justify-between gap-1">
                     <div class="flex min-w-0 flex-col">
-                      <span class="truncate font-display text-xs font-semibold leading-tight text-ink sm:text-sm">Voice note</span>
+                      <span class="truncate font-display text-base leading-tight text-rouge">Voice note</span>
                       <span id="voice-time" class="truncate font-type text-[10px] text-ink/70 sm:text-xs">0:00 / 0:00</span>
                     </div>
                     <button type="button" id="voice-play-btn" class="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:scale-105 active:scale-95" aria-label="Play voice note">
@@ -219,9 +219,9 @@
             </div>
 
             <!-- photo frame panel: shown over media tools when a photo is selected -->
-            <div id="photo-frame-panel" class="desk-panel hidden items-center gap-3" role="group" aria-label="Photo frame">
+            <div id="photo-frame-panel" class="desk-panel hidden items-center gap-3 py-2.5" role="group" aria-label="Photo frame">
               <span class="font-type text-xs text-ink select-none">Frame</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-3">
                 <button type="button" data-frame-choice="polaroid" aria-pressed="false" aria-label="Polaroid frame" title="Polaroid" class="frame-choice">
                   <span class="frame-choice-photo" style="left:11.2%;top:9.2%;width:78.2%;height:67.7%"></span>
                   <img src="assets/ui/frames/polaroid.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
@@ -234,7 +234,7 @@
                   <span class="frame-choice-photo" style="left:2.47%;top:1.89%;width:95.06%;height:96.21%"></span>
                   <img src="assets/ui/frames/corners.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
                 </button>
-                <button type="button" data-frame-choice="tape" aria-pressed="false" aria-label="Taped frame" title="Taped" class="frame-choice">
+                <button type="button" data-frame-choice="tape" aria-pressed="false" aria-label="Ribbon frame" title="Ribbon" class="frame-choice">
                   <span class="frame-choice-photo" style="left:6.79%;top:7.57%;width:86.42%;height:87.1%"></span>
                   <img src="assets/ui/frames/tape.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
                 </button>
@@ -272,6 +272,7 @@
     </nav>
   </footer>
 
+  <script src="asset-url.js"></script>
   <script src="media-draft.js"></script>
   <script src="script.js"></script>
   <script type="module" src="sticker-picker.js"></script>

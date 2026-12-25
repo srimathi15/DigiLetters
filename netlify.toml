@@ -45,7 +45,8 @@
   [headers.values]
     X-Robots-Tag = "noindex"
 
-# Images, fonts, sounds and libraries change rarely: cache them for a day.
+# Images, fonts, sounds and libraries: cached for a day. The build adds the
+# release's version to every address (?v=), so a new release is seen at once.
 [[headers]]
   for = "/assets/*"
   [headers.values]

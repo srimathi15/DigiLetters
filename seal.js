@@ -163,9 +163,9 @@ applySeal(localStorage.getItem("sealDesign") || DEFAULT_SEAL);
 
 let soundOn = localStorage.getItem("soundOn") !== "false"; // on unless turned off
 const sounds = {
-  slide: new Audio("assets/sounds/paper-slide-in.mp3"),
-  press: new Audio("assets/sounds/wax-press.mp3"),
-  slideOut: new Audio("assets/sounds/paper-slide-out.mp3"),
+  slide: new Audio(assetUrl("assets/sounds/paper-slide-in.mp3")),
+  press: new Audio(assetUrl("assets/sounds/wax-press.mp3")),
+  slideOut: new Audio(assetUrl("assets/sounds/paper-slide-out.mp3")),
 };
 Object.values(sounds).forEach((a) => {
   a.preload = "auto";
