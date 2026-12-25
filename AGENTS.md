@@ -100,9 +100,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   (noindex only works if the page can be read). Never put letter text in
   titles, descriptions or previews.
 - Metadata: every page except 404 (description only) has description, og:title,
-  og:description, og:type, og:site_name, og:image. index, about and view use the
-  full https og:image address; write, seal and templates still use a relative
-  path. index and about have canonical links. robots.txt has the sitemap line.
+  og:description, og:type, og:site_name, og:image. og:image is always the
+  full https address. index and about have canonical links. robots.txt has the sitemap line.
 
 ## Rules
 - No accounts/auth anywhere, ever.
@@ -366,7 +365,9 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - assets/CREDITS.md: where every real object came from (all CC0)
 - assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json
 - assets/seal: 4 wax seals (webp), each whole + two cracked halves
-- assets/ui: og-letter.jpg (link preview), icons/ (128 px), photo frame, photo corner, voice tag (kept for the planned photos and
+- assets/ui: link-home.jpg and link-letter.jpg (link previews: the site, a letter; 1200 x 630).
+  Chat apps remember a preview by its address, so a changed picture needs a new file name
+  (og-letter.jpg is the old name). Also: , icons/ (128 px), photo frame, photo corner, voice tag (kept for the planned photos and
   voice note), hero,
   favicons, link previews, "letter not found" envelopes
 - assets/sounds: wax-crack, wax-press, paper-in/out/fold/turn, gymnopedie (CREDITS.md)
