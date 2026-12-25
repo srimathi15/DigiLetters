@@ -207,8 +207,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   #names-box has a To and a From line (max 40), filled in from the letter. They
   appear on the envelope as they are typed (face.write()). Either may be empty.
   Only a name that differs from the letter's text is kept (localStorage
-  `envelopeNames`) and saved as the optional record fields `to` and `from`, so
-  untouched letters look the same in the database as before. After sending,
+  `envelopeNames`). The optional record fields `to` and `from` hold the names. After sending,
   "Change the names" makes a new letter and a new link.
 - DigiStage.buildFace() draws the front: "From" and "To" in red script, each on one
   line with its name in the same red-label script, Pinyon, in ink (the owner did not
@@ -304,6 +303,20 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   seal.js) asks first; otherwise it clears letterDraft, letterStickers,
   letterSealed, sentLetter, selectedTemplate and opens templates.html.
   Font, envelope, seal and sound choices are kept.
+
+## The picture in a chat (names preview)
+- netlify/edge-functions/letter-link.js: only for chat apps (by user agent), points the
+  preview picture of view.html?id=... at /preview/<id>.jpg. People get the page untouched;
+  on any failure Netlify serves the page as it is (onError bypass).
+- netlify/functions/letter-picture.mjs draws that picture: envelope colour, stamp, To and
+  From. It asks Firestore for four fields only (envelope, seal, to, from), never the text,
+  under the same rules as everyone. Anything unexpected = the plain "For you" picture.
+- So seal.js saves the names with every letter, also when they are only read from the text.
+  Letters sent before this show "For you" or only the names that were typed.
+- HarfBuzz shapes the names (Tamil and Hindi must join correctly), Resvg paints. Latin,
+  Tamil and Hindi are covered; other alphabets show "For you". Emoji are left out.
+  Fonts and empty envelopes: netlify/preview (its README.md). Never log a letter's ID.
+- The writer is told on the seal page that the names show in the chat; keep that true.
 
 ## Firebase
 - Project `digiletters-ed886`, Firestore database in `asia-south1` (Mumbai).

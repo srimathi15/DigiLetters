@@ -10,6 +10,12 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# The picture of the envelope for a letter's link (netlify/functions/letter-picture.mjs).
+[functions]
+  directory = "netlify/functions"
+[functions."letter-picture"]
+  included_files = ["netlify/preview/*", "assets/ui/link-letter.jpg", "node_modules/@resvg/resvg-wasm/index_bg.wasm", "node_modules/harfbuzzjs/hb.wasm"]
+
 # Security and privacy headers for every page.
 [[headers]]
   for = "/*"

@@ -635,7 +635,7 @@ function showSendState() {
   } else {
     $("sealed-eyebrow").textContent = "Sealed";
     $("sealed-heading").textContent = "Write the names on it";
-    if (sealedSummary) sealedSummary.textContent = "You can leave either one empty.";
+    if (sealedSummary) sealedSummary.textContent = "They show in the chat too, on the picture of your link. You can leave either one empty.";
     if (namesOpen && $("seal-title")) $("seal-title").textContent = "Sealed and ready";
     sendBtn?.classList.remove("hidden");
     linkBox?.classList.add("hidden");
@@ -667,7 +667,12 @@ async function sendLetter() {
       await DigiMedia.settled();
     }
     const store = await getStore();
-    const id = await store.saveLetter(await store.readSendable());
+    const record = await store.readSendable();
+    // the names on the envelope go along even when they are only read from the
+    // letter: the link's picture shows them without ever reading the letter
+    const outside = DigiStage.names(record);
+    for (const key of ["to", "from"]) if (record[key] === undefined && outside[key]) record[key] = outside[key];
+    const id = await store.saveLetter(record);
     localStorage.setItem(SENT_KEY, JSON.stringify({ id, fingerprint, sentAt: Date.now() }));
     // This letter is done. The desk clears itself next time it is opened,
     // unless the writer unseals it or edits it first (see script.js).
