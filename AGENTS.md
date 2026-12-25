@@ -113,7 +113,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   envelope grows and shrinks as one piece; check phone, phone sideways, tablet,
   laptop and a wide monitor after any change. What fills it has a reason: three
   real postmarks from 1830s-40s letters (offices stamped the backs of letters
-  that passed through) and S.W.A.K., "sealed with a kiss". No filler. Reduced motion: a fade.
+  that passed through) and one lipstick kiss. No filler, and no S.W.A.K. (the
+  owner found it odd). Reduced motion: a fade.
 - The note: every sentence is copied word for word from about.html; never write
   new ones.
 - The visitor's line (#my-line, max 60): written once, shown at every stop the
@@ -166,7 +167,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - The stage is 1200 x 1900 stage pixels, scaled to fit (seal.js). Letter at
   the top (500 x 600 at 1.3x), envelope art (1200 x 1200) at y 700. Envelope
   points come from assets/envelope/geometry.json plus 700. While it waits on the
-  recipient page the envelope sits higher and larger (WAIT_SHIFT in view.js).
+  recipient page the envelope sits higher and larger (waitShift in view.js).
 - GSAP animations: seal (fold in thirds, slide in, flap, wax press, settle;
   about 4.2 s) and unseal (the same in reverse, about 5 s, then the desk fades in).
   Reduced motion uses quick fades. Sounds play only after a tap.
@@ -211,8 +212,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 
 ## Shared envelope stage
 - stage-common.js (window.DigiStage) holds the stage numbers, envelope and
-  seal names, image paths, fitStage(), flapOrigin(), buildFoldingLetter()
-  and setFaces(). seal.js and view.js both use it; never copy these numbers
+  seal names, image paths, fitStage(), flapOrigin(), buildFoldingLetter(),
+  addressee(), sender() and buildFace(). seal.js and view.js both use it; never copy these numbers
   into a page script.
 
 - The letter folds in thirds (buildFoldingLetter): bottom up, then top down.

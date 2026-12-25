@@ -498,7 +498,6 @@ meter::-moz-meter-bar { background: #861419; }
   .cover-foot { @apply absolute bottom-[3.5%] font-type leading-[1.5] text-rouge; font-size: max(11.5px, 13 * var(--u)); }
   .cover-hint { @apply absolute inset-x-0 text-center font-aurore leading-none text-rouge; font-size: max(20px, 26 * var(--u)); }
   .cover-kiss { @apply absolute bottom-[20.5%] left-[4%] rotate-[-9deg] opacity-60 mix-blend-multiply; width: calc(98 * var(--u)); }
-  .cover-swak { @apply absolute bottom-[17%] left-[7%] rotate-[-4deg] font-aurore leading-none text-rouge; font-size: calc(21 * var(--u)); }
   .cover-back { @apply absolute opacity-70 mix-blend-multiply; }
   .cover-back.is-first { @apply right-[-6%] top-[59%] rotate-[14deg]; width: calc(98 * var(--u)); }
   .cover-back.is-second { @apply bottom-[13%] right-[3%] rotate-[-8deg]; width: calc(80 * var(--u)); }
@@ -510,7 +509,6 @@ meter::-moz-meter-bar { background: #861419; }
     .cover-foot { font-size: max(11px, 18 * var(--u)); }
     .cover-hint { font-size: max(18px, 34 * var(--u)); }
     .cover-kiss { @apply bottom-[18%] left-[6%]; width: calc(215 * var(--u)); }
-    .cover-swak { @apply bottom-[25%] left-[calc(6%+232*var(--u))]; font-size: calc(40 * var(--u)); }
     .cover-back.is-first { @apply right-[13%] top-[50%]; width: calc(190 * var(--u)); }
     .cover-back.is-second { @apply bottom-[15%] right-[4.5%]; width: calc(170 * var(--u)); }
     .cover-back.is-galveston { @apply left-[3%] top-[45%]; width: calc(180 * var(--u)); }
