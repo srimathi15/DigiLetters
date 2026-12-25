@@ -64,6 +64,11 @@ given newspaper dots. Search the image ID at https://www.si.edu/openaccess
 | envelope/kraft (lining) | Sidewall | 1910s 1900s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-1979-91-1084MattFlynn |
 | envelope/ivory (lining), ui/cover/lining.webp | Sidewall | 1880s 1870s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-1970-26-4-cbMattFlynn |
 | envelope/sage (lining) | Sidewall | 1900s 1880s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-CHP7330 |
+| ui/desk/quill.webp | Quill Pen | 1750s | National Museum of American History | NMAH-JN2014-3979 |
+| ui/desk/stamp-box.webp | French brass stamp box | 1910s 1890s | National Postal Museum | NPM-2012_2007_18a |
+| ui/desk/gramophone.webp | Victor Talking Machine |  | National Museum of American History | NMAH-AHB2012q25121 |
+| ui/desk/bird.webp | French carved bird stamp box and inkwell |  | National Postal Museum | NPM-2012_2007_40a |
+| ui/desk/photo.webp | Owney (as ui/history/owney.webp) in the site’s polaroid frame | | | NPM-a.2008-42 |
 
 Made for DigiLetters (not museum objects): the wax seals, the envelopes, the lip
 print, the ribbon and gingham papers and the round red postmarks. The paper grain

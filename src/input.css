@@ -159,6 +159,7 @@
   }
   .font-choice.font-apple { @apply text-base; }
   .font-choice.font-kalam { @apply text-xl; }
+  .font-choice.font-cedarville, .font-choice.font-aurore { @apply px-1 text-lg; }
   .letter-ink::placeholder { color: rgba(43, 29, 20, 0.45); }
 }
 
@@ -300,6 +301,50 @@
     transition: opacity 0.2s ease;
     z-index: 25;
   }
+}
+
+/* ---------- the desk (write.html) ---------- */
+@layer components {
+  .desk { @apply mt-2 lg:mt-4 lg:grid lg:items-start lg:justify-center lg:gap-7; }
+  @media (min-width: 1024px) {
+    /* the paper is as tall as the window allows, so the whole sheet is in view */
+    .desk { --sheet: clamp(24rem, calc((100vh - 215px) * 0.714), 31.25rem); grid-template-columns: 14.5rem calc(var(--sheet) + 2.5rem) minmax(17rem, 20rem); }
+  }
+  /* a phone turned sideways: the room goes to the paper */
+  @media (max-height: 480px) {
+    .desk-title { @apply sr-only; }
+    .dock-btn img, .dock-seal img { height: 24px !important; width: auto !important; }
+  }
+  /* the mat: the same old wallpaper that lines the envelopes */
+  .desk-mat {
+    @apply mx-auto w-full max-w-[33.75rem] p-2.5 sm:p-5;
+    background: #8d2027 url("../assets/ui/cover/lining.webp") center top / 420px;
+    box-shadow: inset 0 0 0 1px rgba(80, 15, 15, 0.5), inset 0 0 26px rgba(70, 10, 12, 0.35), 0 2px 3px rgba(80, 45, 25, 0.35), 0 12px 22px rgba(80, 45, 25, 0.2);
+  }
+  .desk-mat #letter-canvas { box-shadow: 0 1px 2px rgba(50, 5, 8, 0.6), 0 5px 14px rgba(50, 5, 8, 0.45); }
+  .desk-mid { @apply mx-auto w-full max-w-[33.75rem]; }
+  .desk-right { @apply lg:flex lg:flex-col lg:gap-2; }
+  .desk-head { @apply mb-2 items-center gap-3; }
+  .desk-head img { @apply h-12 w-auto max-w-[5.5rem] object-contain lg:h-14 lg:max-w-[7.5rem]; }
+  .desk-head h2 { @apply text-[1.7rem] leading-none; }
+  /* drawers come up from the bottom on phones and lie open on the desk otherwise */
+  .desk-drawer { @apply border-rouge/50 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t max-lg:bg-leaf max-lg:px-3 max-lg:pt-2 max-lg:shadow-paper; }
+  @media (max-width: 1023px) {
+    .desk-drawer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); max-height: 70svh; overflow-y: auto; }
+  }
+  .dock { @apply font-type text-ink max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:border-rouge/50 max-lg:bg-leaf; }
+  @media (max-width: 1023px) { .dock { padding-bottom: env(safe-area-inset-bottom); } }
+  .dock-status { @apply max-lg:px-3; }
+  .dock-status p:not(:empty) { @apply py-1.5; }
+  .dock-row { @apply mx-auto flex max-w-xl items-stretch lg:grid lg:grid-cols-3 lg:gap-2; }
+  .dock-btn { @apply flex min-w-0 flex-1 flex-col items-center justify-end gap-1 px-0.5 pb-1.5 pt-2 font-type text-[length:min(0.72rem,3.1vw)] leading-none text-ink underline-offset-4 hover:text-rouge hover:underline aria-expanded:text-rouge aria-expanded:underline disabled:opacity-45 sm:text-[length:min(0.875rem,2.6vw)] lg:py-2; }
+  .dock-btn img { @apply h-[36px] w-auto max-w-full object-contain lg:h-12; }
+  .dock-btn:hover img { transform: translateY(-2px); }
+  #voice-record:has(+ #voice-stop:not(.hidden)) { display: none; }
+  .dock-seal { @apply flex min-w-0 flex-[1.15] flex-col items-center justify-end gap-1 bg-rouge px-1 pb-1.5 pt-2 font-type text-[length:min(0.72rem,3.1vw)] leading-none text-parch no-underline hover:bg-[#6b0e13] sm:text-sm lg:col-span-3 lg:mt-1 lg:flex-row lg:justify-center lg:gap-3 lg:py-1 lg:text-lg; }
+  .dock-seal img { @apply h-[36px] w-[36px] lg:h-11 lg:w-11; }
+  /* what can be done with the sticker or photo that is selected */
+  .desk-panel { @apply min-h-[46px] border border-rouge bg-leaf px-3 text-xs text-ink max-lg:absolute max-lg:inset-x-0 max-lg:bottom-full max-lg:border-x-0 lg:mb-2; }
 }
 
 /* Photos reuse the existing polaroid artwork. Its window is transparent. */

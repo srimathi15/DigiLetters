@@ -334,7 +334,6 @@ function setStickerOpacity(wrap, opacity) {
 
 function updateOpacityPanel(wrap) {
   const panel = document.getElementById("sticker-opacity-panel");
-  const mediaRow = document.getElementById("media-tools-row");
   if (!panel) return;
   const isRecording = !document.getElementById("voice-stop")?.classList.contains("hidden");
   // A selected photo gets the frame panel instead of the opacity panel.
@@ -344,13 +343,11 @@ function updateOpacityPanel(wrap) {
     currentSelectedSticker = null;
     panel.classList.add("hidden");
     panel.classList.remove("flex");
-    if (!currentFramePhoto) mediaRow?.classList.remove("invisible", "pointer-events-none");
     return;
   }
   currentSelectedSticker = wrap;
   panel.classList.remove("hidden");
   panel.classList.add("flex");
-  mediaRow?.classList.add("invisible", "pointer-events-none");
   const opacity = parseOpacity(wrap);
   const percent = Math.round(opacity * 100);
   const slider = document.getElementById("sticker-opacity-slider");
@@ -364,7 +361,6 @@ var currentFramePhoto = null; // var: read by updateOpacityPanel, which is defin
 
 function updateFramePanel(wrap) {
   const panel = document.getElementById("photo-frame-panel");
-  const mediaRow = document.getElementById("media-tools-row");
   if (!panel) return;
   currentFramePhoto = wrap || null;
   if (!wrap) {
@@ -374,7 +370,6 @@ function updateFramePanel(wrap) {
   }
   panel.classList.remove("hidden");
   panel.classList.add("flex");
-  mediaRow?.classList.add("invisible", "pointer-events-none");
   const current = wrap.dataset.frame || "polaroid";
   panel.querySelectorAll("[data-frame-choice]").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.frameChoice === current));
@@ -723,7 +718,13 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
 
 /* ---------- placing ---------- */
 
+const MAX_STICKERS = 30; // the same limit as letter-store.js and firestore.rules
+
 function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
+  if (canvas.querySelectorAll(".dl-sticker-wrap:not([data-photo-id])").length >= MAX_STICKERS) {
+    document.dispatchEvent(new CustomEvent("media-error", { detail: "That’s 30 stickers, the most one letter can hold. Take one off to add another." }));
+    return;
+  }
   const displayW = Math.min(sticker.w || 90, 90);
   const ratio = (sticker.h || displayW) / (sticker.w || displayW);
   const displayH = displayW * ratio;
@@ -786,6 +787,7 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
     window.DigiFrames?.apply(wrap, sticker.frame);
   }
 
+  const thing = sticker.photoId ? "photo" : "sticker";
   const controlFrame = document.createElement("div");
   controlFrame.className = "dl-control-frame";
 
@@ -796,22 +798,22 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   const resizeHandle = document.createElement("div");
   resizeHandle.className = "dl-handle dl-resize-handle";
   resizeHandle.title = "Resize";
-  if (sticker.photoId) { resizeHandle.setAttribute('role','slider'); resizeHandle.tabIndex=0; resizeHandle.setAttribute('aria-label','Resize photo'); }
+  resizeHandle.setAttribute('role','slider'); resizeHandle.tabIndex=0; resizeHandle.setAttribute('aria-label',`Resize ${thing}`);
   controlFrame.appendChild(resizeHandle);
 
   const rotateHandle = document.createElement("div");
   rotateHandle.className = "dl-handle dl-rotate-handle";
   rotateHandle.title = "Rotate";
-  if (sticker.photoId) { rotateHandle.setAttribute('role','slider'); rotateHandle.tabIndex=0; rotateHandle.setAttribute('aria-label','Rotate photo'); }
+  rotateHandle.setAttribute('role','slider'); rotateHandle.tabIndex=0; rotateHandle.setAttribute('aria-label',`Turn ${thing}`);
   rotateHandle.textContent = "↻";
   controlFrame.appendChild(rotateHandle);
 
   const deleteBtn = document.createElement("div");
   deleteBtn.className = "dl-handle dl-delete-btn";
-  deleteBtn.title = "Remove sticker";
+  deleteBtn.title = `Remove ${thing}`;
   deleteBtn.setAttribute("role", "button");
   deleteBtn.textContent = "×";
-  if (sticker.photoId) { deleteBtn.tabIndex=0; deleteBtn.setAttribute('aria-label','Delete photo'); }
+  deleteBtn.tabIndex=0; deleteBtn.setAttribute('aria-label',`Remove ${thing}`);
   controlFrame.appendChild(deleteBtn);
 
   wrap.appendChild(controlFrame);
@@ -832,11 +834,15 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
     if (wasSelected) updateOpacityPanel(null);
   });
 
-  if (sticker.photoId) {
-    wrap.tabIndex = 0; wrap.setAttribute('role','group'); wrap.setAttribute('aria-label','Photo: use arrow keys to move; handles to resize, rotate or delete');
+  // stickers and photos can both be moved, sized, turned and removed by keyboard
+  {
+    wrap.tabIndex = 0; wrap.setAttribute('role','group');
+    wrap.setAttribute('aria-label', `${sticker.photoId ? 'Photo' : `Sticker, ${(sticker.name || '').replace(/-/g, ' ')}`}: arrow keys move it, Delete removes it, Tab for size and turning`);
     wrap.addEventListener('focus', () => selectSticker(canvas, wrap));
     wrap.addEventListener('keydown', e => {
-      if (e.target !== wrap || !e.key.startsWith('Arrow')) return;
+      if (e.target !== wrap) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteBtn.click(); document.getElementById('letter-editor')?.focus({ preventScroll: true }); return; }
+      if (!e.key.startsWith('Arrow')) return;
       e.preventDefault();
       const step=e.shiftKey?10:2;
       const p=clampPosition(Number(wrap.dataset.x)+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0),Number(wrap.dataset.y)+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0),parseFloat(wrap.style.width),parseFloat(wrap.style.height),canvas);
@@ -923,10 +929,19 @@ document.addEventListener("DOMContentLoaded", () => {
     placeStickerOnCanvas(canvas, sticker, p.x, p.y);
   });
 
-  // Tap a thumbnail: the sticker lands in the middle of the visible letter
+  // Tap a thumbnail: the sticker lands on the letter
   document.addEventListener("sticker-selected", (e) => {
     if (!e.detail) return;
-    placeStickerOnCanvas(canvas, e.detail, LETTER_W / 2, (canvas.scrollTop || 0) + VIEW_H / 2);
+    // the middle of the part that can be seen, not hidden under the bar on phones
+    const sheet = canvas.getBoundingClientRect();
+    const dock = document.querySelector(".dock");
+    const floor = dock && getComputedStyle(dock).position === "fixed" ? dock.getBoundingClientRect().top - 50 : window.innerHeight;
+    const top = Math.max(sheet.top, 0);
+    const bottom = Math.min(sheet.bottom, floor);
+    const middle = bottom - top > 80 ? (top + bottom) / 2 : (sheet.top + sheet.bottom) / 2;
+    // several taps in a row spread out instead of landing on top of each other
+    const n = canvas.querySelectorAll(".dl-sticker-wrap").length;
+    placeStickerOnCanvas(canvas, e.detail, LETTER_W / 2 + [90, -60, 150, 20, -130][n % 5], toLetterPoint(canvas, 0, middle).y + [0, 60, -60][n % 3]);
   });
 
   // Tap anywhere else on the letter: deselect

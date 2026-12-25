@@ -26,91 +26,30 @@
     <a href="about.html" class="nav-link">Behind the Letters</a>
   </header>
 
-  <main class="mx-auto max-w-6xl px-3 pb-28 sm:px-6 lg:pb-16">
-    <div class="pt-1 text-center">
+  <main class="mx-auto max-w-6xl px-2 pb-28 sm:px-6 lg:pb-12">
+    <div class="desk-title text-center lg:flex lg:items-baseline lg:justify-center lg:gap-5">
       <p class="eyebrow">Step 2 of 3</p>
-      <h1 class="mt-1 text-[3.4rem] leading-[1.05] sm:text-[5.5rem]">Write your letter</h1>
+      <h1 class="text-[2.9rem] leading-[1.1] sm:text-[3.6rem]">Write your letter</h1>
     </div>
 
-    <div class="mt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+    <div class="desk">
 
-      <!-- left: toolbar + letter -->
-      <section aria-label="Your letter">
-        <div class="mx-auto max-w-[500px]">
-          <div class="flex gap-px border border-ink/25 bg-ink/25">
-            <button type="button" class="tool-btn" id="font-btn" aria-expanded="false" aria-controls="font-tray">
-              Handwriting
-            </button>
-            <button type="button" class="tool-btn" id="inspire-btn">
-              Ideas
-            </button>
-            <button type="button" class="tool-btn lg:hidden" id="stickers-btn" aria-expanded="false" aria-controls="sticker-drawer">
-              Stickers
-            </button>
-          </div>
-
-          <div class="relative">
-            <div id="media-tools-row" class="media-tools -mt-px flex gap-px border border-ink/25 bg-ink/25">
-              <button type="button" class="tool-btn" id="photo-gallery">Photos</button>
-              <button type="button" class="tool-btn" id="voice-record">Record voice</button>
-              <button type="button" class="tool-btn hidden" id="voice-stop">Stop</button>
-              <input id="photo-input" type="file" accept="image/*" multiple hidden>
-            </div>
-
-            <!-- sticker opacity panel: shown over media tools when an ordinary sticker/washi is selected -->
-            <div id="sticker-opacity-panel" class="absolute inset-0 z-10 hidden items-center justify-between gap-3 border border-rouge bg-leaf px-3 text-xs text-ink" aria-label="Sticker opacity">
-              <div class="flex items-center gap-2.5">
-                <label for="sticker-opacity-slider" class="text-xs text-rouge font-type select-none">Opacity</label>
-                <input type="range" id="sticker-opacity-slider" min="20" max="100" step="1" value="100" class="h-1.5 w-24 sm:w-32 accent-rouge cursor-pointer" aria-label="Sticker opacity percentage">
-                <span id="sticker-opacity-val" class="font-type text-xs text-ink w-10 text-right tabular-nums select-none">100%</span>
-              </div>
-              <button type="button" id="sticker-opacity-reset" class="text-xs text-rouge hover:text-ink underline-offset-4 hover:underline select-none">Reset</button>
-            </div>
-
-            <!-- photo frame panel: shown over media tools when a photo is selected -->
-            <div id="photo-frame-panel" class="absolute inset-0 z-10 hidden items-center gap-3 border border-rouge bg-leaf px-3 text-xs text-ink" role="group" aria-label="Photo frame">
-              <span class="font-type text-xs text-ink select-none">Frame</span>
-              <div class="flex items-center gap-2">
-                <button type="button" data-frame-choice="polaroid" aria-pressed="false" aria-label="Polaroid frame" title="Polaroid" class="frame-choice">
-                  <span class="frame-choice-photo" style="left:11.2%;top:9.2%;width:78.2%;height:67.7%"></span>
-                  <img src="assets/ui/frames/polaroid.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
-                </button>
-                <button type="button" data-frame-choice="deckle" aria-pressed="false" aria-label="Old print frame" title="Old print" class="frame-choice">
-                  <span class="frame-choice-photo" style="left:7.72%;top:5.92%;width:84.57%;height:84.02%"></span>
-                  <img src="assets/ui/frames/deckle.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
-                </button>
-                <button type="button" data-frame-choice="corners" aria-pressed="false" aria-label="Photo corners frame" title="Photo corners" class="frame-choice">
-                  <span class="frame-choice-photo" style="left:2.47%;top:1.89%;width:95.06%;height:96.21%"></span>
-                  <img src="assets/ui/frames/corners.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
-                </button>
-                <button type="button" data-frame-choice="tape" aria-pressed="false" aria-label="Taped frame" title="Taped" class="frame-choice">
-                  <span class="frame-choice-photo" style="left:6.79%;top:7.57%;width:86.42%;height:87.1%"></span>
-                  <img src="assets/ui/frames/tape.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <p id="record-time" class="mt-1.5 text-sm text-ink" role="status"></p>
-          <p id="record-guidance" class="mt-0.5 text-xs text-ink hidden" role="note">Keep this page open while recording.</p>
-          <p id="voice-unavailable" class="mt-1 text-xs text-ink hidden" role="note"></p>
-          <p id="media-status" role="status" class="mt-1 text-sm text-ink"></p>
-        </div>
-
-        <!-- font tray: each button is shown in its own handwriting, plus text size and alignment -->
-        <div id="font-tray" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf p-3" role="region" aria-label="Handwriting and formatting">
+      <!-- the quill: handwriting, size and alignment. A drawer on phones, always out on wide screens -->
+      <section id="font-tray" class="desk-drawer desk-pens hidden lg:!block" aria-label="Handwriting">
+        <div class="desk-head hidden lg:flex"><img src="assets/ui/desk/quill.webp" alt=""><h2>Handwriting</h2></div>
           <!-- section toggle: Font vs Layout -->
-          <div class="mb-2.5 flex items-center justify-between border-b border-rouge/50 pb-2">
+          <div class="mb-2.5 flex items-center lg:hidden justify-between border-b border-rouge/50 pb-2">
             <div class="flex border border-rouge/50 bg-paper p-0.5" role="tablist" aria-label="Tray sections">
-              <button type="button" id="tray-tab-font" role="tab" aria-selected="true" aria-controls="tray-section-font" class=" px-3 py-1 font-type text-xs text-ink transition hover:bg-cream/70 aria-selected:bg-cream aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Font</button>
-              <button type="button" id="tray-tab-layout" role="tab" aria-selected="false" aria-controls="tray-section-layout" class=" px-3 py-1 font-type text-xs text-ink transition hover:bg-cream/70 aria-selected:bg-cream aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Layout</button>
+              <button type="button" id="tray-tab-font" role="tab" aria-selected="true" aria-controls="tray-section-font" class=" px-3 py-1 font-type text-xs text-ink transition hover:bg-leaf aria-selected:bg-leaf aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Font</button>
+              <button type="button" id="tray-tab-layout" role="tab" aria-selected="false" aria-controls="tray-section-layout" class=" px-3 py-1 font-type text-xs text-ink transition hover:bg-leaf aria-selected:bg-leaf aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Layout</button>
             </div>
-            <p id="tray-section-label" class="text-xs text-ink font-type">Choose handwriting</p>
+            <p id="tray-section-label" class="hidden">Choose handwriting</p>
+            <button type="button" id="tray-close" class="btn min-h-[40px] px-4 text-sm">Done</button>
           </div>
 
           <!-- Section 1: Font Choices -->
           <div id="tray-section-font" role="tabpanel" aria-labelledby="tray-tab-font">
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div class="grid grid-cols-2 gap-1.5 sm:max-lg:grid-cols-4">
               <button type="button" class="font-choice font-caveat" data-font="font-caveat" aria-label="Caveat handwriting">Dear you,</button>
               <button type="button" class="font-choice font-apple" data-font="font-apple" aria-label="Apple handwriting">Dear you,</button>
               <button type="button" class="font-choice font-shadows" data-font="font-shadows" aria-label="Shadows handwriting">Dear you,</button>
@@ -122,22 +61,22 @@
           </div>
 
           <!-- Section 2: Layout Formatting -->
-          <div id="tray-section-layout" role="tabpanel" aria-labelledby="tray-tab-layout" class="hidden space-y-2.5">
+          <div id="tray-section-layout" role="tabpanel" aria-labelledby="tray-tab-layout" class="hidden space-y-2.5 lg:!mt-4 lg:!block">
             <!-- Text Size native radio segmented control -->
             <fieldset class="border-0 p-0 m-0">
               <legend class="mb-1 text-xs text-ink font-type">Text Size</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="small" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Small</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Small</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="standard" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Standard</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Standard</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="large" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Large</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Large</span>
                 </label>
               </div>
             </fieldset>
@@ -148,25 +87,28 @@
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="left" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Left</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Left</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="center" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Center</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Middle</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="right" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Right</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Right</span>
                 </label>
               </div>
             </fieldset>
           </div>
-        </div>
+      </section>
 
+      <!-- the letter, on its mat -->
+      <section aria-label="Your letter" class="desk-mid">
         <!-- inspiration card, hidden until asked -->
         <div id="prompt-card" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf px-4 py-3">
-          <div class="flex items-start gap-3">
-            <p id="prompt-display" class="font-display text-2xl italic leading-snug text-rouge"></p>
+          <div class="flex items-center gap-4">
+            <img src="assets/ui/desk/bird.webp" alt="" width="200" height="200" class="h-16 w-auto shrink-0">
+            <p id="prompt-display" class="font-display text-xl italic sm:text-2xl leading-snug text-rouge"></p>
           </div>
           <div class="mt-2 flex justify-end gap-4 text-sm">
             <button type="button" id="prompt-next" class="min-h-[40px] px-1 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Another one</button>
@@ -193,8 +135,10 @@
           </div>
         </div>
 
+
         <!-- the letter: always 500 letter pixels wide, scaled to fit the screen -->
-        <div id="letter-frame" class="relative mx-auto mt-4 aspect-[5/7] w-full max-w-[500px]">
+        <div class="desk-mat">
+        <div id="letter-frame" class="relative mx-auto aspect-[5/7] w-full">
           <div id="letter-canvas" class="dl-scroll-paper absolute left-0 top-0 h-[700px] w-[500px] origin-top-left overflow-x-hidden overflow-y-auto shadow-paper select-none">
             <div id="letter-surface" class="dl-letter-surface">
               <!-- the real top and bottom of the paper sheet; the middle of the
@@ -226,12 +170,14 @@
             <span class="bg-leaf px-3 py-1 font-type text-xs text-ink border border-rouge/50">Scroll for more ↓</span>
           </div>
         </div>
-
-        <div class="mx-auto mt-3 flex max-w-[500px] items-center justify-between gap-3 font-type text-xs text-ink">
-          <span id="save-hint" class="opacity-0 transition-opacity duration-300" aria-live="polite">Saved</span>
-          <span class="hidden sm:inline">Tap a sticker to select it. Drag to move.</span>
-          <button type="button" id="start-over" class="px-1 py-2 shrink-0 text-rouge underline-offset-4 hover:text-ink hover:underline">Start a new letter</button>
         </div>
+
+        <div class="mx-auto mt-2 flex items-center justify-between gap-3 font-type text-xs text-ink">
+          <a href="templates.html" class="px-1 py-2 text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Change the paper</a>
+          <span id="save-hint" class="opacity-0 transition-opacity duration-300" aria-live="polite">Saved</span>
+          <button type="button" id="start-over" class="shrink-0 px-1 py-2 text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Start again</button>
+        </div>
+        <p id="voice-unavailable" class="mt-1 hidden text-xs text-ink" role="note"></p>
 
         <!-- how much room the photos and voice note take, and the limits -->
         <div class="mx-auto mt-1 max-w-[500px] font-type text-xs text-ink">
@@ -249,21 +195,70 @@
         </div>
       </section>
 
-      <!-- right on desktop, bottom drawer on phones -->
-      <aside id="sticker-drawer" aria-label="Stickers" class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-rouge/50 bg-leaf px-3 pb-4 pt-2 shadow-paper transition-transform duration-300 lg:sticky lg:top-4 lg:z-auto lg:translate-y-0 lg:border lg:bg-leaf lg:p-5 lg:shadow-none lg:transition-none">
-                <div class="mb-3 flex items-center justify-between">
-          <h2 class="text-2xl">Stickers</h2>
-          <button type="button" id="drawer-close" class="btn min-h-[40px] px-4 text-sm lg:hidden">Done</button>
-        </div>
-        <p class="mb-3 text-sm text-ink">Tap one to add it, or drag it onto your letter.</p>
-        <div id="sticker-picker" class="text-ink"></div>
-        <a href="seal.html" class="btn btn-primary mt-5 hidden w-full sm:max-lg:hidden lg:flex">Seal &amp; send</a>
-      </aside>
-    </div>
+      <div class="desk-right">
+        <!-- the stamp box: a drawer on phones, always open on wide screens -->
+        <aside id="sticker-drawer" aria-label="Stickers" class="desk-drawer translate-y-full transition-transform duration-300 lg:translate-y-0 lg:transition-none">
+          <div class="desk-head flex">
+            <img src="assets/ui/desk/stamp-box.webp" alt="" title="A French stamp box, about 1900. Timbres means stamps."><h2>Stickers</h2>
+            <button type="button" id="drawer-close" class="btn ml-auto min-h-[40px] px-4 text-sm lg:hidden">Done</button>
+          </div>
+          <p class="mb-2 text-sm text-ink lg:mb-0">Tap one to put it on your letter.</p>
+          <div id="sticker-picker" class="text-ink"></div>
+        </aside>
 
-    <!-- phones: Seal & send stays at the bottom of the screen -->
-    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-rouge/50 bg-leaf px-4 py-3 lg:hidden">
-      <a href="seal.html" class="btn btn-primary w-full">Seal &amp; send</a>
+        <!-- photos, voice, ideas and the wax. On phones this is the bar at the bottom -->
+        <div class="dock">
+            <!-- sticker opacity panel: shown over media tools when an ordinary sticker/washi is selected -->
+            <div id="sticker-opacity-panel" class="desk-panel hidden items-center justify-between gap-3" role="group" aria-label="Sticker strength">
+              <div class="flex min-w-0 flex-1 items-center gap-2.5">
+                <label for="sticker-opacity-slider" class="text-xs text-rouge font-type select-none">Strength</label>
+                <input type="range" id="sticker-opacity-slider" min="20" max="100" step="1" value="100" class="h-1.5 w-24 min-w-0 flex-1 cursor-pointer accent-rouge" aria-label="How strong the sticker looks, in percent">
+                <span id="sticker-opacity-val" class="font-type text-xs text-ink w-10 text-right tabular-nums select-none">100%</span>
+              </div>
+              <button type="button" id="sticker-opacity-reset" class="min-h-[40px] px-1 font-type text-xs text-rouge underline underline-offset-4 select-none">Reset</button>
+            </div>
+
+            <!-- photo frame panel: shown over media tools when a photo is selected -->
+            <div id="photo-frame-panel" class="desk-panel hidden items-center gap-3" role="group" aria-label="Photo frame">
+              <span class="font-type text-xs text-ink select-none">Frame</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-frame-choice="polaroid" aria-pressed="false" aria-label="Polaroid frame" title="Polaroid" class="frame-choice">
+                  <span class="frame-choice-photo" style="left:11.2%;top:9.2%;width:78.2%;height:67.7%"></span>
+                  <img src="assets/ui/frames/polaroid.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                </button>
+                <button type="button" data-frame-choice="deckle" aria-pressed="false" aria-label="Old print frame" title="Old print" class="frame-choice">
+                  <span class="frame-choice-photo" style="left:7.72%;top:5.92%;width:84.57%;height:84.02%"></span>
+                  <img src="assets/ui/frames/deckle.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                </button>
+                <button type="button" data-frame-choice="corners" aria-pressed="false" aria-label="Photo corners frame" title="Photo corners" class="frame-choice">
+                  <span class="frame-choice-photo" style="left:2.47%;top:1.89%;width:95.06%;height:96.21%"></span>
+                  <img src="assets/ui/frames/corners.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                </button>
+                <button type="button" data-frame-choice="tape" aria-pressed="false" aria-label="Taped frame" title="Taped" class="frame-choice">
+                  <span class="frame-choice-photo" style="left:6.79%;top:7.57%;width:86.42%;height:87.1%"></span>
+                  <img src="assets/ui/frames/tape.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                </button>
+              </div>
+            </div>
+          <div class="dock-status font-type text-xs text-ink">
+            <p id="record-time" role="status"></p>
+            <p id="record-guidance" class="hidden" role="note">Keep this page open while recording.</p>
+            <p id="media-status" role="status"></p>
+          </div>
+          <div class="dock-row">
+            <button type="button" class="dock-btn lg:hidden" id="font-btn" aria-expanded="false" aria-controls="font-tray"><img src="assets/ui/desk/quill.webp" alt=""><span>Writing</span></button>
+            <button type="button" class="dock-btn lg:hidden" id="stickers-btn" aria-expanded="false" aria-controls="sticker-drawer"><img src="assets/ui/desk/stamp-box.webp" alt=""><span>Stickers</span></button>
+            <div id="media-tools-row" class="media-tools contents">
+              <button type="button" class="dock-btn " id="photo-gallery"><img src="assets/ui/desk/photo.webp" alt=""><span>Photos</span></button>
+              <button type="button" class="dock-btn " id="voice-record" aria-label="Record your voice"><img src="assets/ui/desk/gramophone.webp" alt=""><span>Voice</span></button>
+              <button type="button" class="dock-btn hidden" id="voice-stop" aria-label="Stop recording"><img src="assets/ui/icons/icon-stop.png" alt=""><span>Stop</span></button>
+              <input id="photo-input" type="file" accept="image/*" multiple hidden>
+            </div>
+            <button type="button" class="dock-btn " id="inspire-btn" aria-label="Give me an idea"><img src="assets/ui/desk/bird.webp" alt=""><span>Ideas</span></button>
+            <a href="seal.html" class="dock-seal"><img src="assets/ui/cover/seal-red-floral-whole.webp" alt=""><span>Seal it</span></a>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 

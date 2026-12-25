@@ -49,10 +49,11 @@ function injectStyles() {
     }
     @media (min-width: 1024px) {
       .dl-tabs { flex-wrap: wrap; overflow-x: visible; }
+      .dl-tab { min-height: 30px !important; padding: 3px 1px !important; }
     }
     .dl-tab {
       flex: 0 0 auto;
-      min-height: 36px;
+      min-height: 40px;
       min-width: 0;
       padding: 6px 1px;
       font-size: 13px;
@@ -68,34 +69,50 @@ function injectStyles() {
       color: #861419;
       border-color: #861419;
     }
+    /* phones: two rows to push sideways, so a sticker can be lifted straight up
+       onto the letter. Wide screens: compartments that scroll down. */
     .dl-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      max-height: 34vh;
-      overflow-y: auto;
-      padding-top: 4px;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(2, 84px);
+      grid-auto-columns: 84px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(134, 20, 25, 0.45) transparent;
+      background: #F8DEBF;
+      box-shadow: inset 0 0 0 1px rgba(134, 20, 25, 0.45), inset 0 2px 7px rgba(90, 45, 20, 0.28);
     }
     @media (min-width: 1024px) {
-      .dl-grid { max-height: 420px; }
+      .dl-grid {
+        grid-auto-flow: row;
+        grid-template-rows: none;
+        grid-auto-columns: auto;
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 88px;
+        max-height: max(180px, calc(100vh - 556px));
+        overflow: hidden auto;
+      }
     }
     .dl-thumb {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 100px;
+      min-width: 0;
       padding: 8px;
-      background: #F8DEBF;
-      border: 1px solid #FEF1DE;
+      background: none;
+      border: 0;
+      box-shadow: 0 0 0 0.5px rgba(134, 20, 25, 0.28);
       cursor: grab;
-      touch-action: none;
+      touch-action: pan-x;
     }
-    .dl-thumb:hover { border-color: #861419; }
+    @media (min-width: 1024px) { .dl-thumb { touch-action: pan-y; } }
+    .dl-thumb:hover { background: #FEF1DE; }
+    .dl-thumb:focus-visible { outline-offset: -3px; }
     .dl-thumb img {
       max-height: 100%;
       max-width: 100%;
       object-fit: contain;
-      touch-action: none;
+      filter: drop-shadow(0 1px 1px rgba(70, 35, 15, 0.45));
     }
     .dl-picker-ghost {
       position: fixed;
@@ -132,7 +149,7 @@ function enableThumbPointerPlace(wrapper, img, payload) {
   let pointerId = null;
   let dragging = false;
   let ghost = null;
-  let ignoreNextClick = false;
+  let touchedAt = -1000; // a tap is handled on pointerup; its own click is ignored
 
   function clearGhost() {
     if (ghost) {
@@ -153,8 +170,11 @@ function enableThumbPointerPlace(wrapper, img, payload) {
     "pointermove",
     (e) => {
       if (e.pointerId !== pointerId) return;
-      const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
-      if (!dragging && dist > 10) {
+      const dx = Math.abs(e.clientX - startX);
+      const dy = Math.abs(e.clientY - startY);
+      // one direction scrolls the stickers, the other lifts one out
+      const lifting = window.matchMedia("(min-width: 1024px)").matches ? dx > dy : dy > dx;
+      if (!dragging && lifting && Math.hypot(dx, dy) > 10) {
         dragging = true;
         wrapper.setPointerCapture(e.pointerId);
         ghost = img.cloneNode(true);
@@ -179,9 +199,11 @@ function enableThumbPointerPlace(wrapper, img, payload) {
       wrapper.releasePointerCapture(e.pointerId);
     }
     clearGhost();
-    ignoreNextClick = true;
+    touchedAt = performance.now();
 
-    if (dragging) {
+    if (e.type === "pointercancel") {
+      // the finger was scrolling through the stickers, not choosing one
+    } else if (dragging) {
       if (pointIsOnCanvas(e.clientX, e.clientY)) {
         wrapper.dispatchEvent(
           new CustomEvent("sticker-place", {
@@ -214,10 +236,7 @@ function enableThumbPointerPlace(wrapper, img, payload) {
   }, { passive: false });
 
   wrapper.addEventListener("click", () => {
-    if (ignoreNextClick) {
-      ignoreNextClick = false;
-      return;
-    }
+    if (performance.now() - touchedAt < 700) return;
     wrapper.dispatchEvent(
       new CustomEvent("sticker-selected", {
         bubbles: true,
@@ -228,10 +247,19 @@ function enableThumbPointerPlace(wrapper, img, payload) {
 }
 
 function buildStickerThumb(sticker, categoryKey) {
+  // not a <button>: Firefox cannot drag a picture out of one
   const wrapper = document.createElement("div");
+  wrapper.setAttribute("role", "button");
+  wrapper.tabIndex = 0;
+  wrapper.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    wrapper.click();
+  });
   wrapper.className = "dl-thumb";
   const label = sticker.name.replace(/^(post|mark|flower|love|trim)-/, "").replace(/-/g, " ");
   wrapper.title = label;
+  wrapper.setAttribute("aria-label", `Add sticker: ${label}`);
 
   const payload = { ...sticker, category: categoryKey };
 
@@ -259,6 +287,7 @@ function buildStickerThumb(sticker, categoryKey) {
 
 function renderCategory(gridEl, stickers, categoryKey) {
   gridEl.innerHTML = "";
+  gridEl.scrollTo(0, 0);
   stickers.forEach((sticker) => gridEl.appendChild(buildStickerThumb(sticker, categoryKey)));
 }
 
@@ -274,7 +303,7 @@ export async function initStickerPicker(containerId = "sticker-picker") {
   try {
     data = await loadStickerData();
   } catch (err) {
-    container.innerHTML = `<p style="color:#b91c1c;font-size:13px;">Couldn't load stickers: ${err.message}</p>`;
+    container.innerHTML = `<p style="color:#b91c1c;font-size:13px;">The stickers didn’t load. Check your connection and open this page again; your letter is safe.</p>`;
     return;
   }
 
@@ -293,10 +322,11 @@ export async function initStickerPicker(containerId = "sticker-picker") {
     tabBtn.type = "button";
     tabBtn.dataset.category = cat.key;
     tabBtn.textContent = cat.label;
+    tabBtn.setAttribute("aria-pressed", String(index === 0));
     tabBtn.className = "dl-tab" + (index === 0 ? " active" : "");
 
     tabBtn.addEventListener("click", () => {
-      [...tabsRow.children].forEach((b) => b.classList.toggle("active", b === tabBtn));
+      [...tabsRow.children].forEach((b) => { b.classList.toggle("active", b === tabBtn); b.setAttribute("aria-pressed", String(b === tabBtn)); });
       renderCategory(grid, data[cat.key], cat.key);
     });
     tabsRow.appendChild(tabBtn);

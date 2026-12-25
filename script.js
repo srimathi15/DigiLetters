@@ -242,7 +242,7 @@ const prompts = [
   "Tell them about a place that reminds you of them.",
   "What's a small moment you don't want to forget?",
   "Write about something you're grateful for right now.",
-  "What would you want them to know if this were your last letter?",
+  "What would you tell them if they were sitting next to you?",
   "Describe how you felt the day you met them.",
   "What's a piece of advice you'd give them today?"
 ];
@@ -259,7 +259,10 @@ function showPrompt() {
   } while (index === lastPrompt && prompts.length > 1);
   lastPrompt = index;
   promptDisplay.textContent = prompts[index];
-  if (promptCard) promptCard.classList.remove('hidden');
+  if (promptCard) {
+    promptCard.classList.remove('hidden');
+    promptCard.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 if (inspireBtn && promptDisplay) {
@@ -296,6 +299,11 @@ if (fontBtn && fontTray) {
       fontBtn.setAttribute('aria-expanded', 'false');
       fontBtn.focus();
     }
+  });
+  document.getElementById('tray-close')?.addEventListener('click', () => {
+    fontTray.classList.add('hidden');
+    fontBtn.setAttribute('aria-expanded', 'false');
+    fontBtn.focus();
   });
   const trayTabFont = document.getElementById('tray-tab-font');
   const trayTabLayout = document.getElementById('tray-tab-layout');

@@ -141,6 +141,20 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   draws a saved letter exactly as on the desk. Use it anywhere a finished
   letter is shown (seal page and recipient page).
 
+## The desk (write.html)
+- Real objects are the tools (assets/ui/desk): quill = handwriting, French stamp
+  box = stickers, polaroid = photos, gramophone = voice, carved bird = ideas,
+  wax = Seal it. The paper lies on a mat of the envelope lining (`.desk-mat`).
+- 1024 px and wider: three columns, everything out; the sheet is sized so the
+  whole paper and the seal button fit a 768 px high window. Below that: one
+  fixed bar (`.dock`) and two drawers (`.desk-drawer`).
+- Sticker drawer on phones: two rows that scroll sideways; lifting a sticker up
+  drags it. A cancelled touch is a scroll and must never add a sticker.
+- Stickers and photos all work by keyboard (add, arrows, Tab for size and turn,
+  Delete). A tapped sticker lands on the part of the paper that can be seen.
+- Labels in the bar are capped by screen width, so 200% text never overlaps.
+- Ideas stay gentle: nothing about death or last letters.
+
 ## The seal page
 - The stage is 1200 x 1900 stage pixels, scaled to fit (seal.js). Letter at
   the top (500 x 600 at 1.3x), envelope art (1200 x 1200) at y 700. Envelope
