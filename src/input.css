@@ -9,7 +9,7 @@
   body {
     @apply min-h-screen bg-paper font-body text-[0.95rem] text-ink antialiased;
     background-image: url("../assets/ui/print/paper-grain.webp");
-    background-size: 500px;
+    background-size: 1000px;
   }
   /* page titles are written, everything under them is printed */
   h1 {
@@ -216,16 +216,20 @@
   .env-face {
     @apply pointer-events-none absolute left-[50px] top-[1140px] h-[720px] w-[1100px] select-none overflow-hidden;
     border-radius: 8px;
-    background: linear-gradient(var(--env), var(--env)), url("../assets/ui/cover/paper-sand.webp") 0 0 / 620px;
+    background: linear-gradient(var(--env), var(--env)), url("../assets/ui/cover/paper-sand.webp") 0 0 / 1240px;
     box-shadow: inset 0 0 0 2px rgba(120, 60, 25, 0.12), inset 0 0 70px rgba(120, 60, 25, 0.16), 0 6px 10px rgba(90, 45, 20, 0.3), 0 26px 50px rgba(90, 45, 20, 0.26);
   }
   .env-face[data-colour="kraft"] { --env: rgb(248 209 163 / 0.86); }
   .env-face[data-colour="ivory"] { --env: rgb(252 236 212 / 0.84); }
-  .env-face[data-colour="sage"] { --env: rgb(140 22 28 / 0.93); --pen: #fdf6e8; }
-  .env-face-name {
-    @apply absolute left-[90px] right-[90px] top-[318px] flex h-[290px] items-center justify-center whitespace-nowrap text-center leading-[1.15];
-    color: var(--pen, #2b1d14);
-  }
+  .env-face[data-colour="sage"] { --env: rgb(140 22 28 / 0.93); --pen: #fdf6e8; --label: #fdf6e8; }
+  .env-face-line { @apply absolute; color: var(--pen, #2b1d14); }
+  .env-face-to { @apply left-[300px] right-[80px] top-[352px]; }
+  .env-face-from { @apply left-[64px] top-[52px] w-[340px]; }
+  .env-face-label { @apply absolute left-0 top-0 font-type text-[30px] leading-none; color: var(--label, #8a1a1c); }
+  .env-face-name { @apply flex items-end whitespace-nowrap leading-[1.1]; }
+  .env-face-to .env-face-name { @apply ml-[84px] h-[190px] border-b-2 pb-1; border-color: color-mix(in srgb, currentColor 45%, transparent); }
+  .env-face-to .env-face-label { @apply top-[158px]; }
+  .env-face-from .env-face-name { @apply h-[96px] pt-[34px]; }
   .env-face-stamp { @apply absolute right-[58px] top-[50px] w-[205px]; filter: drop-shadow(0 2px 2px rgba(60, 25, 10, 0.4)); }
   .env-face-mark { @apply absolute right-[70px] top-[44px] w-[590px]; color: var(--pen, #3d2317); }
   .env-face-mark svg { @apply block w-full; }
@@ -265,9 +269,22 @@
   .sound-btn {
     @apply min-h-[36px] px-2 font-type text-xs text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-rouge;
   }
-  /* halves of the folding letter (seal page) */
-  .fold-half {
-    @apply absolute left-0 h-[300px] w-[500px] overflow-hidden;
+  /* the folding letter (stage-common.js): thirds, each bending in strips */
+  .fold-sheet { @apply absolute left-0 top-0 h-[600px] w-[500px]; perspective: 1900px; perspective-origin: 50% 42%; }
+  .fold-strip { @apply absolute left-0 w-[500px]; transform-style: preserve-3d; }
+  .fold-sheet > .fold-strip { will-change: transform; }
+  .fold-face { @apply absolute inset-0 overflow-hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .fold-back { background-size: 500px 600px; transform: rotateX(180deg); }
+  .fold-shade { @apply pointer-events-none absolute inset-0; }
+  /* only the part of the lining that shows above the pocket, so the envelope
+     can fade without its inside showing through */
+  #env-back { clip-path: polygon(3% 36%, 97% 36%, 97% 37.6%, 50% 67.6%, 3% 37.6%); }
+  .fold-shadow { @apply absolute left-0 top-0 h-[600px] w-[500px]; transform-origin: 50% 0; box-shadow: 0 7px 14px rgba(60, 32, 14, 0.38); }
+  /* where the sheet was folded, still faintly there while it is read */
+  .read-crease {
+    @apply pointer-events-none absolute left-0 h-[7px] w-[500px];
+    margin-top: -3px;
+    background: linear-gradient(rgba(110, 70, 35, 0), rgba(110, 70, 35, 0.07) 45%, rgba(255, 252, 244, 0.5) 58%, rgba(255, 252, 244, 0));
   }
   /* shared-scroll paper viewport and custom scrollbar */
   .dl-scroll-paper {
@@ -451,7 +468,7 @@ meter::-moz-meter-bar { background: #861419; }
   .cover-pocket .cover-shade { filter: drop-shadow(0 -3px 6px rgba(80, 40, 20, 0.35)); }
   #cover-pocket-paper {
     @apply absolute inset-0;
-    background: url("../assets/ui/cover/paper-sand.webp") 0 0 / 500px;
+    background: url("../assets/ui/cover/paper-sand.webp") 0 0 / 1000px;
   }
   .cover-pocket svg { @apply absolute inset-0 h-full w-full; }
   .cover-flap { transform-origin: 50% 0; }
@@ -460,7 +477,7 @@ meter::-moz-meter-bar { background: #861419; }
   }
   .cover-paper {
     @apply absolute inset-0;
-    background: #fff3e6 url("../assets/ui/print/paper-grain.webp") 0 0 / 500px;
+    background: #fff3e6 url("../assets/ui/print/paper-grain.webp") 0 0 / 1000px;
     background-blend-mode: multiply;
   }
   .cover-words { @apply absolute inset-0 font-type text-rouge; }
@@ -545,10 +562,10 @@ meter::-moz-meter-bar { background: #861419; }
   .stop .piece-label { @apply mb-2 font-type text-sm text-rouge; }
   .piece-body { @apply relative px-5 py-5 font-aurore; background: #fff6e6; box-shadow: 0 1px 2px rgba(80, 45, 25, 0.35); }
   .stop .piece-body p { @apply text-[1.35rem] leading-snug; }
-  .piece-clay .piece-body { @apply overflow-hidden py-7; background: #c4966a url("../assets/ui/print/paper-grain.webp") 0 0 / 260px; background-blend-mode: multiply; box-shadow: inset 0 0 18px rgba(80, 40, 15, 0.45); clip-path: polygon(1% 6%, 30% 0, 71% 3%, 99% 1%, 100% 60%, 98% 97%, 60% 100%, 22% 97%, 2% 99%, 0 45%); }
+  .piece-clay .piece-body { @apply overflow-hidden py-7; background: #c4966a url("../assets/ui/print/paper-grain.webp") 0 0 / 520px; background-blend-mode: multiply; box-shadow: inset 0 0 18px rgba(80, 40, 15, 0.45); clip-path: polygon(1% 6%, 30% 0, 71% 3%, 99% 1%, 100% 60%, 98% 97%, 60% 100%, 22% 97%, 2% 99%, 0 45%); }
   .stop .piece-clay .piece-body p { @apply font-type text-lg; color: #3a1f0f; text-shadow: 0 1px 0 rgba(255, 230, 190, 0.6); }
   .piece-clay button { @apply absolute inset-0 flex w-full items-center justify-center font-type text-base; color: #2e170a; }
-  .piece-clay button::before, .piece-clay button::after { content: ""; @apply absolute inset-0; background: #dcb48c url("../assets/ui/print/paper-grain.webp") 0 0 / 260px; background-blend-mode: multiply; transition: transform 0.45s ease-in, opacity 0.45s ease-in; }
+  .piece-clay button::before, .piece-clay button::after { content: ""; @apply absolute inset-0; background: #dcb48c url("../assets/ui/print/paper-grain.webp") 0 0 / 520px; background-blend-mode: multiply; transition: transform 0.45s ease-in, opacity 0.45s ease-in; }
   .piece-clay button::before { clip-path: polygon(0 0, 47% 0, 52% 22%, 45% 41%, 54% 63%, 48% 80%, 51% 100%, 0 100%); }
   .piece-clay button::after { clip-path: polygon(46.8% 0, 100% 0, 100% 100%, 50.8% 100%, 47.8% 80%, 53.8% 63%, 44.8% 41%, 51.8% 22%); }
   .piece-clay button span { @apply relative z-10 underline underline-offset-4; }
@@ -582,7 +599,7 @@ meter::-moz-meter-bar { background: #861419; }
   /* the envelope at the end that collects the postmarks */
   .sent-envelope {
     @apply relative mx-auto w-full max-w-[52rem] overflow-hidden bg-leaf p-5 shadow-paper sm:p-9;
-    background: #fdeedb url("../assets/ui/cover/paper-sand.webp") 0 0 / 500px;
+    background: #fdeedb url("../assets/ui/cover/paper-sand.webp") 0 0 / 1000px;
     background-blend-mode: soft-light;
     border: 10px solid;
     border-image: repeating-linear-gradient(115deg, #861419 0 16px, #fdeedb 16px 30px, #cf7f6f 30px 46px, #fdeedb 46px 60px) 10;

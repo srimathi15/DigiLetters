@@ -211,8 +211,6 @@ function setSealedLook(letter) {
 
   if (hasGsap) {
     gsap.set(stageLetter, { y: S.LETTER_IN_POCKET_Y, autoAlpha: 0 });
-    gsap.set(fold.foldBottom, { rotationX: 180, transformPerspective: 1600, transformOrigin: "50% 0%" });
-    gsap.set(fold.foldShade, { opacity: 0.25 });
     gsap.set(flapOpen, { autoAlpha: 0, y: 0 });
     gsap.set(flapClosed, { autoAlpha: 1, rotationX: 0 });
     gsap.set(["#env-back", "#env-front"], { autoAlpha: 1, y: 0 });
@@ -227,13 +225,14 @@ function setSealedLook(letter) {
     [stageSeal, ...halves].forEach((el) => (el.style.transform = sealAt));
   }
   placeWaiting();
-  S.setFaces(fold, false);
+  S.setFolded(fold, 1);
   // it arrives face up: their name, a stamp and the date it was sent
   face = S.buildFace(group, letter, letter.createdAt);
   face.style.visibility = "visible";
   faceUp = true;
   const name = S.addressee(letter.text);
-  openBtn.setAttribute("aria-label", `An envelope${name === "For you" ? " for you" : ` addressed to ${name}`}. Turn it over`);
+  const from = S.sender(letter.text);
+  openBtn.setAttribute("aria-label", `An envelope${name === "For you" ? " for you" : ` addressed to ${name}`}${from ? `, from ${from}` : ""}. Turn it over`);
   $("view-hint-text").textContent = "Turn it over";
   stageSeal.classList.remove("seal-invite");
   opening = false;
@@ -298,53 +297,40 @@ function openTimeline() {
   // the hint and sound button step aside
   tl.to("#view-hint", { autoAlpha: 0, duration: 0.3 }, 0);
 
-  // 1. a small press, then the wax cracks in two
-  tl.to(stageSeal, { scale: 0.94, duration: 0.12, ease: "power1.in" }, 0);
-  tl.addLabel("crack", 0.12);
+  // 1. a small press and a hairline crack; then the halves let go and fall,
+  //    already on their way as the flap lifts under them
+  tl.to(stageSeal, { scale: 0.95, duration: 0.1, ease: "power1.in" }, 0);
+  tl.addLabel("crack", 0.1);
   tl.call(() => play("crack"), null, "crack");
   tl.set(stageSeal, { autoAlpha: 0 }, "crack");
-  tl.set(halves, { autoAlpha: 1 }, "crack");
-  tl.to(halves[0], { x: "-=40", y: "-=6", rotation: -24, duration: 0.35, ease: "power2.out" }, "crack");
-  tl.to(halves[1], { x: "+=40", y: "-=4", rotation: 14, duration: 0.35, ease: "power2.out" }, "crack");
-  // then the halves fall away
-  tl.to(halves[0], { x: "-=70", y: "+=430", rotation: -70, autoAlpha: 0, duration: 0.75, ease: "power2.in" }, "crack+=0.45");
-  tl.to(halves[1], { x: "+=60", y: "+=450", rotation: 55, autoAlpha: 0, duration: 0.75, ease: "power2.in" }, "crack+=0.52");
+  tl.set(halves, { autoAlpha: 1, scale: 0.95 }, "crack");
+  tl.to(halves, { scale: 1, duration: 0.16, ease: "power2.out" }, "crack");
+  tl.to(halves[0], { x: "-=3", rotation: "-=1.5", duration: 0.06, ease: "power2.out" }, "crack");
+  tl.to(halves[1], { x: "+=3", rotation: "+=1.5", duration: 0.06, ease: "power2.out" }, "crack");
+  S.dropWax(tl, halves, "crack+=0.2", 520, 1);
 
   // 2. the envelope moves down to make room, and the flap opens
-  tl.addLabel("flap", "crack+=0.75");
-  tl.to(group, { y: 0, scale: 1, duration: 0.8, ease: "power2.inOut" }, "flap");
-  tl.to(flapClosed, { rotationX: 90, duration: 0.4, ease: "power1.in" }, "flap");
-  tl.set(flapClosed, { autoAlpha: 0 }, "flap+=0.4");
-  tl.set(flapOpen, { autoAlpha: 1, rotationX: -90 }, "flap+=0.4");
-  tl.set(stageLetter, { autoAlpha: 1 }, "flap+=0.4");
-  tl.to(flapOpen, { rotationX: 0, duration: 0.4, ease: "power2.out" }, "flap+=0.4");
+  tl.addLabel("flap", "crack+=0.34");
+  tl.to(group, { y: 0, scale: 1, duration: 1.05, ease: "power2.inOut" }, "flap");
+  tl.to(flapClosed, { rotationX: 90, duration: 0.5, ease: "sine.in" }, "flap+=0.05");
+  tl.set(flapClosed, { autoAlpha: 0 }, "flap+=0.55");
+  tl.set(flapOpen, { autoAlpha: 1, rotationX: -90 }, "flap+=0.55");
+  tl.set(stageLetter, { autoAlpha: 1 }, "flap+=0.55");
+  tl.to(flapOpen, { rotationX: 0, duration: 0.5, ease: "sine.out" }, "flap+=0.55");
 
   // 3. the letter slides out of the pocket
   tl.addLabel("out", "flap+=0.85");
-  tl.call(() => play("slideOut"), null, "out");
-  tl.to(stageLetter, { y: 0, duration: 1.0, ease: "power2.inOut" }, "out");
+  tl.call(() => play("slideOut"), null, "out+=0.1");
+  tl.to(stageLetter, { y: 0, duration: 1.15, ease: "power2.inOut" }, "out");
 
-  // 4. it unfolds
-  let front = false;
-  tl.addLabel("unfold", "out+=1.05");
-  tl.to(fold.foldBottom, {
-    rotationX: 0,
-    duration: 0.85,
-    ease: "power2.inOut",
-    onUpdate() {
-      const nowFront = gsap.getProperty(fold.foldBottom, "rotationX") < 90;
-      if (nowFront !== front) {
-        front = nowFront;
-        S.setFaces(fold, front);
-      }
-    },
-  }, "unfold");
-  tl.to(fold.foldShade, { opacity: 0, duration: 0.85, ease: "power1.inOut" }, "unfold");
+  // 4. it opens as it comes free: the greeting first, then the rest
+  tl.addLabel("unfold", "out+=0.95");
+  S.unfold(tl, fold, "unfold");
 
   // 5. the envelope fades away, leaving the letter on the desk
-  tl.to([flapOpen, "#env-back", "#env-front"], { autoAlpha: 0, y: "+=90", duration: 0.7, ease: "power1.inOut" }, "unfold+=0.6");
-  tl.to("#view-title", { autoAlpha: 0, duration: 0.5, ease: "power1.inOut" }, "unfold+=0.7");
-  tl.to({}, { duration: 0.35 }); // a short pause on the open letter
+  tl.to([flapOpen, "#env-back", "#env-front"], { autoAlpha: 0, y: "+=90", duration: 0.8, ease: "sine.inOut" }, "unfold+=0.35");
+  tl.to("#view-title", { autoAlpha: 0, duration: 0.5, ease: "power1.inOut" }, "unfold+=0.5");
+  tl.to({}, { duration: 0.25 }); // a short pause on the open letter
   return tl;
 }
 
@@ -356,9 +342,7 @@ function reducedOpenTimeline() {
   tl.to(flapClosed, { autoAlpha: 0, duration: 0.25 }, 0.1);
   tl.set(group, { y: 0, scale: 1 });
   tl.set(flapOpen, { autoAlpha: 1, rotationX: 0 });
-  tl.set(fold.foldBottom, { rotationX: 0 });
-  tl.set(fold.foldShade, { opacity: 0 });
-  tl.call(() => S.setFaces(fold, true));
+  tl.call(() => S.setFolded(fold, 0));
   tl.set(stageLetter, { y: 0 });
   tl.to(stageLetter, { autoAlpha: 1, duration: 0.3 });
   tl.to([flapOpen, "#env-back", "#env-front", "#view-title"], { autoAlpha: 0, duration: 0.3 });
@@ -373,9 +357,7 @@ function setOpenLook() {
   group.style.transform = "none";
   stageLetter.style.visibility = "visible";
   stageLetter.style.transform = `scale(${S.LETTER_SCALE})`;
-  if (fold.foldBottom) fold.foldBottom.style.transform = "none";
-  if (fold.foldShade) fold.foldShade.style.opacity = "0";
-  S.setFaces(fold, true);
+  S.setFolded(fold, 0);
 }
 
 async function finishOpening() {
@@ -404,6 +386,7 @@ function holdStage() {
   if (moved) envelopeBox.style.top = `${r.top - moved}px`;
   return () => {
     envelopeBox.classList.add("hidden");
+    gsap.set(envelopeBox, { clearProps: "opacity" });
     Object.keys(props).forEach((p) => (envelopeBox.style[p] = ""));
   };
 }
@@ -517,6 +500,15 @@ function renderReading(letter) {
       readTextLayer.addEventListener("scroll", updateReadMore);
     }
   }
+  // it was folded in thirds to get here, and paper remembers
+  const paper = (isShared && readLetter.querySelector(".dl-letter-surface")) || readLetter;
+  for (const y of [200, 400]) {
+    const crease = document.createElement("div");
+    crease.className = "read-crease";
+    crease.style.top = `${y}px`;
+    crease.setAttribute("aria-hidden", "true");
+    paper.appendChild(crease);
+  }
   fitReading();
 }
 
@@ -568,7 +560,15 @@ function showReading(from, releaseStage) {
   // the reading window can be taller than the folded sheet (500 x 700 against
   // 500 x 600): start with the extra part tucked away and let it unroll
   const tucked = Math.max(0, 1 - from.height / (to.height * startScale)) * 100;
-  const hold = releaseStage ? 0.15 : 0;
+  // the folded letter melts into the same letter on the page, then it glides
+  const hold = releaseStage ? 0.24 : 0;
+  if (releaseStage) gsap.to(envelopeBox, { opacity: 0, duration: 0.2, delay: 0.04, ease: "none" });
+  // a sheet with flowers at its foot keeps them at its foot while it unrolls
+  const foot = isShared && readLetter.querySelector(".dl-letter-surface")?.offsetHeight <= 701 ? readLetter.querySelector(".dl-paper-bottom") : null;
+  if (foot && tucked) {
+    gsap.fromTo(foot, { y: (-tucked / 100) * (DigiLetter.VIEW_H || 700) },
+      { y: 0, duration: 0.85, delay: hold, ease: "power2.inOut", clearProps: "transform" });
+  }
   gsap.fromTo(
     readFrame,
     {
@@ -580,7 +580,7 @@ function showReading(from, releaseStage) {
     },
     {
       x: 0, y: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)",
-      duration: 0.75, delay: hold, ease: "power2.inOut", clearProps: "transform,clipPath",
+      duration: 0.85, delay: hold, ease: "power2.inOut", clearProps: "transform,clipPath",
       onStart: () => { if (releaseStage) releaseStage(); },
       onComplete: restoreScroll,
     }

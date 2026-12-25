@@ -20,7 +20,7 @@
   const SEAL_REST = { left: 960, top: 520 }; // seal waiting beside the letter
   const SEAL_SIZE = 190;
   const LETTER_SCALE = 1.3;
-  const LETTER_IN_POCKET_Y = FOLD_LINE + 25; // top of the folded letter inside
+  const LETTER_IN_POCKET_Y = FOLD_LINE + 125 - 200 * LETTER_SCALE; // the folded third rests in the pocket
   const SETTLE_SHIFT = -350;        // envelope moves up to the middle when sealed
 
   // how far the seal travels from its resting spot to the flap
@@ -72,61 +72,137 @@
   }
 
   /**
-   * Draw the letter into `container` as two halves so it can fold.
-   * Returns { foldTop, foldBottom, foldFront, foldBack, foldShade }.
+   * Draw the letter into `container` as a sheet that folds in thirds, like a
+   * real letter: the bottom third comes up, then the top third comes down.
+   * Each moving third is three narrow strips joined edge to edge, so the paper
+   * bends while it turns instead of swinging like a door.
+   *
+   * Returns { state, pose }. `state` holds how far each third is folded,
+   * 0 = flat, 1 = folded over; tween it and call pose() to draw it.
    */
   function buildFoldingLetter(container, letter, media) {
     if (!container || !letter || !window.DigiLetter) return {};
     container.innerHTML = "";
+    const THIRD = 200;
+    const STRIPS = 3;
+    const cut = (k) => Math.round((THIRD * k) / STRIPS);
 
-    // top half: the upper 300 px of the letter
-    const foldTop = document.createElement("div");
-    foldTop.className = "fold-half";
-    foldTop.style.top = "0";
-    foldTop.style.zIndex = "1"; // keeps its stickers under the folded-over half
-    const topInner = document.createElement("div");
-    DigiLetter.renderLetter(topInner, letter, media, { foldPreview: true });
-    foldTop.appendChild(topInner);
+    const drawn = document.createElement("div");
+    DigiLetter.renderLetter(drawn, letter, media, { foldPreview: true });
+    drawn.style.position = "absolute";
+    drawn.style.left = "0";
+    // the back of a sheet has no printed corners, only the paper itself
+    const stained = String(letter.paper || "").endsWith("Paper-blotchy.jpg");
+    const backing = `url('assets/templates/${stained ? "middle/Paper-blotchy" : "Paper-plain"}.jpg')`;
 
-    // bottom half: the lower 300 px. It hinges on its top edge.
-    const foldBottom = document.createElement("div");
-    foldBottom.className = "fold-half";
-    foldBottom.style.top = "300px";
-    foldBottom.style.transformOrigin = "50% 0%";
-    foldBottom.style.zIndex = "2";
+    const make = (className, parent) => {
+      const el = document.createElement("div");
+      el.className = className;
+      parent.appendChild(el);
+      return el;
+    };
+    const sheet = make("fold-sheet", container);
+    const shadow = make("fold-shadow", sheet);
 
-    const foldFront = document.createElement("div");
-    foldFront.style.position = "absolute";
-    foldFront.style.left = "0";
-    foldFront.style.top = "-300px";
-    DigiLetter.renderLetter(foldFront, letter, media, { foldPreview: true });
-    foldFront.style.position = "absolute";
+    /* One strip of the sheet: `top` is where it sits on the letter. */
+    function strip(parent, top, height, first) {
+      const el = make("fold-strip", parent);
+      el.style.height = `${height}px`;
+      const front = make("fold-face", el);
+      const copy = first ? drawn : drawn.cloneNode(true);
+      if (!first) copy.setAttribute("aria-hidden", "true");
+      copy.style.top = `${-top}px`;
+      front.appendChild(copy);
+      const shade = make("fold-shade", front);
+      const back = make("fold-face fold-back", el);
+      back.style.backgroundImage = backing;
+      back.style.backgroundPosition = `center ${top + height - 600}px`; // seen upside down
+      const backShade = make("fold-shade", back);
+      return { el, shade, backShade };
+    }
 
-    // the back of the paper, seen once the half has turned over.
-    // Plain paper: the back of a sheet has no printed corners.
-    const foldBack = document.createElement("div");
-    foldBack.style.cssText =
-      "position:absolute;inset:0;visibility:hidden;background-size:500px 600px;" +
-      "background-position:center bottom;filter:brightness(0.96) saturate(1.15);" +
-      "transform:scaleY(-1);";
-    foldBack.style.backgroundImage = "url('assets/templates/Paper-plain.jpg')";
+    const middle = strip(sheet, THIRD, THIRD, true);
+    middle.el.style.top = `${THIRD}px`;
 
-    // a soft shadow that deepens as the paper turns
-    const foldShade = document.createElement("div");
-    foldShade.style.cssText =
-      "position:absolute;inset:0;opacity:0;pointer-events:none;" +
-      "background:linear-gradient(to bottom, rgba(40,25,10,0.35), rgba(40,25,10,0.05));";
+    // hinged strips, from the crease outwards
+    const bottom = [];
+    const top = [];
+    for (let k = 0; k < STRIPS; k += 1) {
+      const h = cut(k + 1) - cut(k);
+      const b = strip(k ? bottom[k - 1].el : sheet, THIRD * 2 + cut(k), h);
+      b.el.style.top = `${k ? cut(k) - cut(k - 1) : THIRD * 2}px`;
+      b.el.style.transformOrigin = "50% 0";
+      bottom.push(b);
+      const t = strip(k ? top[k - 1].el : sheet, THIRD - cut(k + 1), h);
+      t.el.style.top = `${k ? -h : THIRD - h}px`;
+      t.el.style.transformOrigin = "50% 100%";
+      top.push(t);
+    }
 
-    foldBottom.append(foldFront, foldBack, foldShade);
-    container.append(foldTop, foldBottom);
-    return { foldTop, foldBottom, foldFront, foldBack, foldShade };
+    const state = { bottom: 0, top: 0 };
+    // shade that runs smoothly from one alpha to another, down the strip
+    const dim = (el, from, to) => {
+      el.style.background = `linear-gradient(rgba(112, 66, 30, ${from.toFixed(3)}), rgba(112, 66, 30, ${to.toFixed(3)}))`;
+    };
+    function turn(strips, amount, sign, rest) {
+      const t = Math.min(1, Math.max(0, amount));
+      const bend = Math.sin(Math.PI * t) * 30;
+      const angles = [];
+      let angle = 0;
+      strips.forEach((s, k) => {
+        const own = k ? -bend / k : t * rest + bend * 0.6;
+        angle += own;
+        angles.push(Math.min(180, Math.max(0, angle)));
+        // the first strip sits a hair above the paper it folds over
+        const lift = k ? "" : `translateZ(${sign > 0 ? 0.5 : 1.5}px) `;
+        s.el.style.transform = `${lift}rotateX(${(own * sign).toFixed(2)}deg)`;
+      });
+      // light comes from above, so paper tilted away from it goes darker;
+      // the shade at a joint is shared by the two strips that meet there
+      const tilt = (a) => Math.sin((a * Math.PI) / 180);
+      strips.forEach((s, k) => {
+        const near = tilt(k ? (angles[k] + angles[k - 1]) / 2 : angles[0] * 0.9);
+        const far = tilt(k < strips.length - 1 ? (angles[k] + angles[k + 1]) / 2 : angles[k]);
+        const [a, b] = sign > 0 ? [near, far] : [far, near];
+        const front = sign > 0 ? 0.3 : 0.38;
+        const back = sign > 0 ? 0.32 : 0.14;
+        dim(s.shade, a * front, b * front);
+        dim(s.backShade, b * back, a * back); // the back faces the other way
+      });
+    }
+    function pose() {
+      turn(bottom, state.bottom, 1, 179.4);
+      turn(top, state.top, -1, 178.4);
+      // the turning thirds throw a soft shadow on the middle, from each crease
+      const over = (v) => Math.sin(Math.PI * Math.min(1, Math.max(0, v)));
+      dim(middle.shade, over(state.top) * 0.2, over(state.bottom) * 0.2);
+      dim(middle.backShade, 0, 0);
+      const from = THIRD * Math.min(1, state.top * 2);
+      const to = THIRD * (3 - Math.min(1, state.bottom * 2));
+      shadow.style.transform = `translateY(${from}px) scaleY(${(to - from) / 600})`;
+    }
+    pose();
+    return { state, pose };
   }
 
-  /** Show the printed side (true) or the plain back (false) of the bottom half. */
-  function setFaces(parts, showFront) {
-    if (!parts || !parts.foldFront || !parts.foldBack) return;
-    parts.foldFront.style.visibility = showFront ? "visible" : "hidden";
-    parts.foldBack.style.visibility = showFront ? "hidden" : "visible";
+  /** Fold (1) or open (0) the sheet at once. */
+  function setFolded(fold, amount) {
+    if (!fold || !fold.pose) return;
+    if (typeof gsap !== "undefined") gsap.killTweensOf(fold.state);
+    fold.state.bottom = fold.state.top = amount;
+    fold.pose();
+  }
+
+  /** The letter folds up; about 1.35 s. */
+  function foldUp(tl, fold, at) {
+    tl.to(fold.state, { bottom: 1, duration: 0.8, ease: "sine.inOut", onUpdate: fold.pose }, at);
+    tl.to(fold.state, { top: 1, duration: 0.8, ease: "sine.inOut", onUpdate: fold.pose }, `${at}+=0.55`);
+  }
+
+  /** The letter opens: the greeting first, then the rest; about 1.6 s. */
+  function unfold(tl, fold, at) {
+    tl.to(fold.state, { top: 0, duration: 0.95, ease: "sine.inOut", onUpdate: fold.pose }, at);
+    tl.to(fold.state, { bottom: 0, duration: 1, ease: "sine.inOut", onUpdate: fold.pose }, `${at}+=0.6`);
   }
 
   /* ---------- the front of the envelope ---------- */
@@ -145,8 +221,43 @@
     const name = (cut < 0 ? rest : rest.slice(0, cut)).trim();
     const words = name.split(/\s+/).length;
     if (!name || name.length > 32 || words > 5) return "For you";
+    // "hey so I was thinking" greets nobody; "Hi Aunt Rose" does
+    if (/^h(?:i|ey|ello)/i.test(hello[0]) && !/^\p{Lu}/u.test(name) && words > 2) return "For you";
+    if (/^(?:so|i|i['’]\w+|it|it['’]s|this|that|how|what|where|when|why|who|is|are|am|did|do|does|can|could|would|just|guess|thanks?|sorry|hope|from|and|but|if|we)(?=\s|$)/i.test(name)) return "For you";
     if (/^(you|there|again|all|everyone)$/i.test(name)) return "For you";
     return name.charAt(0).toLocaleUpperCase() + name.slice(1);
+  }
+
+  // how letters end, in the same languages as the greetings
+  const CLOSING = /^(?:(?:with\s+)?(?:all\s+)?(?:my|lots\s+of|much)?\s*love(?:\s+always)?|yours(?:\s+(?:truly|sincerely|faithfully|always|ever))?|(?:yours\s+)?(?:sincerely|truly|faithfully)|always(?:\s+yours)?|forever(?:\s+yours)?|(?:best|warm|kind|warmest|kindest)\s*(?:wishes|regards)?|regards|hugs|xoxo|from|your\s+friend|con\s+(?:amor|cariño)|un\s+abrazo|besos|avec\s+amour|bisous|je\s+t[’']embrasse|(?:alles\s+)?liebe(?:\s+grüße)?|dein[e]?|con\s+(?:amore|affetto)|un\s+abbraccio|com\s+(?:amor|carinho)|(?:um\s+)?abraço|beijos|அன்புடன்|இப்படிக்கு|प्यार\s+सहित|आपका|आपकी|तुम्हारा|तुम्हारी|爱你的|愛你的)(?=$|[\s,，.!–—-])[\s,，.!–—-]*/iu;
+  const NOT_NAMES = /^(?:i['’\s].*|(?:miss|love|thank|see|hug|kiss|write|call|take|come|good|happy|merry|always|forever|soon|yes|no|ok(?:ay)?|bye|goodbye|goodnight|thanks|xo+|xoxo|amen|p\.?s)\b.*|you|me|again|always|to you|.*\b(?:you|soon|night|day|birthday)\b.*)$/iu;
+  const looksLikeName = (s) => s.length <= 28 && s.split(/\s+/).length <= 3 && /^[\p{Lu}\p{Lo}]/u.test(s) && !/[?!,;:\d]/.test(s) && !NOT_NAMES.test(s);
+
+  /** The name after "From" on the envelope: whoever signs the letter's last
+      line. Empty when the letter is not signed, and then nothing is shown.
+      Words that are not clearly a signature never reach the outside. */
+  function sender(text) {
+    const lines = String(text || "").split("\n").map((l) => l.trim()).filter(Boolean);
+    if (lines.length < 2) return "";
+    // a P.S. comes after the name
+    const ps = lines.findIndex((l, k) => k > 0 && /^p\.?\s?s\b/i.test(l));
+    if (ps > 1) lines.length = ps;
+    const last = lines[lines.length - 1];
+    const before = lines[lines.length - 2];
+    const dash = /^[-–—~]+\s*/.test(last);
+    let name = last.replace(/^[-–—~\s]+/, "");
+    const closing = name.match(CLOSING);
+    const closed = Boolean(closing);
+    // a name on its own, after an empty line, is a signature too
+    const alone = new RegExp("\\n\\s*\\n[ \\t]*[^\\n]+$").test(String(text).split(/\n\s*p\.?\s?s\b/i)[0].trimEnd()) &&
+      /^\p{Lu}[\p{L}\p{M}'’-]+(?: \p{Lu}[\p{L}\p{M}'’.-]*)?$/u.test(last);
+    if (closing) name = name.slice(closing[0].length);
+    name = name.replace(/[\s.,♡♥❤️]+$/u, "").trim();
+    const previous = before.match(CLOSING);
+    const signed = dash || closed || Boolean(previous && previous[0].length >= before.length - 1) || alone;
+    if (!name || !signed) return "";
+    if (dash || closed) name = name.charAt(0).toLocaleUpperCase() + name.slice(1);
+    return looksLikeName(name) ? name : "";
   }
 
   // one real stamp for each wax seal (assets/CREDITS.md)
@@ -176,25 +287,52 @@
     stamp.className = "env-face-stamp";
     stamp.alt = "";
     stamp.src = `assets/stickers/thumbs/post-stamp-${STAMPS[letter.seal] || STAMPS[DEFAULT_SEAL]}.webp`;
-    const name = document.createElement("div");
     const font = (window.DigiLetter?.LETTER_FONTS || []).includes(letter.font) ? letter.font : "font-caveat";
-    name.className = `env-face-name ${font}`;
-    const ink = document.createElement("span");
-    ink.dir = "auto";
-    ink.textContent = addressee(letter.text);
-    name.appendChild(ink);
-    face.append(stamp, mark, name);
-    group.appendChild(face);
-    // as large as the name allows, and again once the handwriting has loaded
-    const fit = () => {
-      name.style.fontSize = "150px";
-      const room = name.clientWidth;
-      if (room && ink.offsetWidth > room) name.style.fontSize = `${Math.floor((150 * room) / ink.offsetWidth)}px`;
+    const line = (place, label, words, size) => {
+      const el = document.createElement("div");
+      el.className = `env-face-line ${place}`; // whole class names, so Tailwind finds them
+      const small = document.createElement("span");
+      small.className = "env-face-label";
+      small.textContent = label;
+      const name = document.createElement("div");
+      name.className = `env-face-name ${font}`;
+      const ink = document.createElement("span");
+      ink.dir = "auto";
+      ink.textContent = words;
+      name.appendChild(ink);
+      el.append(small, name);
+      face.appendChild(el);
+      return { name, ink, size };
     };
+    face.append(stamp, mark);
+    const to = addressee(letter.text);
+    const lines = [line("env-face-to", "To", to === "For you" ? "You" : to, 132)];
+    const from = sender(letter.text);
+    if (from) lines.push(line("env-face-from", "From", from, 62));
+    group.appendChild(face);
+    // as large as each name allows, and again once the handwriting has loaded
+    const fit = () => lines.forEach(({ name, ink, size }) => {
+      name.style.fontSize = `${size}px`;
+      const room = name.clientWidth;
+      if (room && ink.offsetWidth > room) name.style.fontSize = `${Math.floor((size * room) / ink.offsetWidth)}px`;
+    });
     fit();
-    document.fonts?.load(`40px ${getComputedStyle(name).fontFamily}`, ink.textContent).then(fit, () => {});
+    document.fonts?.load(`40px ${getComputedStyle(lines[0].name).fontFamily}`, to + from).then(fit, () => {});
     face.fit = fit;
     return face;
+  }
+
+  /** The two halves of a broken seal come apart and fall, each its own way. */
+  function dropWax(tl, halves, at, depth, size) {
+    tl.addLabel("fall", at);
+    halves.forEach((half, k) => {
+      const side = k ? 1 : -1;
+      const start = k * 0.07;
+      tl.to(half, { x: `+=${side * (k ? 74 : 92) * size}`, duration: 0.75, ease: "sine.out" }, `fall+=${start}`);
+      tl.to(half, { y: `+=${depth}`, duration: 0.75, ease: "power2.in" }, `fall+=${start}`);
+      tl.to(half, { rotation: `+=${side * (k ? 38 : 52)}`, duration: 0.75, ease: "power1.in" }, `fall+=${start}`);
+      tl.to(half, { autoAlpha: 0, duration: 0.2, ease: "none" }, `fall+=${start + 0.55}`);
+    });
   }
 
   /** Turn the whole envelope over: showFace true = the name, false = the seal. */
@@ -218,10 +356,10 @@
   }
 
   window.DigiStage = {
-    addressee, buildFace, postmarkSvg, turnOver,
+    addressee, sender, buildFace, postmarkSvg, turnOver,
     STAGE_W, STAGE_H, ENV_TOP, FOLD_LINE, SEAL_CENTRE, SEAL_REST, SEAL_SIZE,
     LETTER_SCALE, LETTER_IN_POCKET_Y, SETTLE_SHIFT, SEAL_TO,
     ENVELOPES, SEALS, DEFAULT_ENVELOPE, DEFAULT_SEAL, ENVELOPE_PARTS,
-    envelopeSrc, sealSrc, fitStage, flapOrigin, buildFoldingLetter, setFaces,
+    envelopeSrc, sealSrc, fitStage, flapOrigin, buildFoldingLetter, setFolded, foldUp, unfold, dropWax,
   };
 })();

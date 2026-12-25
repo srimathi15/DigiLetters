@@ -2,7 +2,7 @@
  * DigiLetters — Seal page
  *
  * The writer chooses an envelope colour and a wax seal, then taps
- * "Seal letter": the letter folds in half, slides into the envelope,
+ * "Seal letter": the letter folds in thirds, slides into the envelope,
  * the flap closes and the wax is pressed on. About 4 seconds.
  *
  * The stage is 1200 x 1900 "stage pixels", scaled to fit the screen:
@@ -215,11 +215,12 @@ function showSealedPanel(scroll) {
   if (sealedSummary) {
     sealedSummary.textContent = theirName() === "For you"
       ? "Start your letter with “Dear” and a name, and that name goes on the envelope."
-      : "The name comes from the first line of your letter.";
+      : "The names come from how your letter starts and ends.";
   }
   const title = $("seal-title");
   if (title) title.textContent = "Sealed and ready";
   $("seal-intro")?.classList.add("hidden");
+  $("seal-names")?.classList.add("hidden");
   choosePanel?.classList.add("hidden");
   mobileBar?.classList.add("hidden");
   sealedPanel?.classList.remove("hidden");
@@ -277,45 +278,35 @@ function sealTimeline() {
   const tl = gsap.timeline({ paused: true });
   const flapSettings = { transformOrigin: flapOrigin(), transformPerspective: 1800 };
   gsap.set([flapOpen, flapClosed], flapSettings);
-  gsap.set(fold.foldBottom, { transformPerspective: 1600, transformOrigin: "50% 0%" });
+  DigiStage.setFolded(fold, 0);
 
-  // 1. fold: the bottom half turns up over the top half (0.8 s)
-  let flipped = false;
-  tl.to(fold.foldBottom, {
-    rotationX: 180,
-    duration: 0.8,
-    ease: "power2.inOut",
-    onUpdate() {
-      const r = gsap.getProperty(fold.foldBottom, "rotationX");
-      const past = r > 90;
-      if (past !== flipped) {
-        flipped = past;
-        setFaces(!past);
-      }
-    },
-  });
-  tl.to(fold.foldShade, { opacity: 1, duration: 0.4, ease: "power1.in" }, 0);
-  tl.to(fold.foldShade, { opacity: 0.25, duration: 0.4, ease: "power1.out" }, 0.4);
+  // 1. fold: the bottom third comes up, then the top third comes down over it.
+  //    The sheet lifts a little off the table while it is being folded.
+  tl.addLabel("fold", 0);
+  DigiStage.foldUp(tl, fold, "fold");
+  tl.to(stageLetter, { y: -14, duration: 0.6, ease: "sine.out" }, "fold");
 
-  // 2. slide in: the folded letter drops into the pocket, behind the front (0.9 s)
-  tl.addLabel("slide", "+=0.1");
-  tl.call(() => play("slide"), null, "slide");
-  tl.to(stageLetter, { y: LETTER_IN_POCKET_Y, duration: 0.9, ease: "power2.inOut" }, "slide");
+  // 2. slide in: it starts down as the last fold closes, and comes to rest
+  //    in the pocket with a small give (1 s)
+  tl.addLabel("slide", "fold+=1.2");
+  tl.call(() => play("slide"), null, "slide+=0.2");
+  tl.to(stageLetter, { y: LETTER_IN_POCKET_Y + 10, duration: 0.95, ease: "power2.inOut" }, "slide");
+  tl.to(stageLetter, { y: LETTER_IN_POCKET_Y, duration: 0.3, ease: "sine.out" }, "slide+=0.95");
 
   // 3. flap closes: the open flap swings forward to edge-on, then the closed
-  //    flap continues down to lie flat (0.7 s)
-  tl.addLabel("flap", "+=0.05");
-  tl.to(flapOpen, { rotationX: -90, duration: 0.35, ease: "power1.in" }, "flap");
+  //    flap continues down to lie flat (0.8 s, already moving as the letter lands)
+  tl.addLabel("flap", "slide+=0.85");
+  tl.to(flapOpen, { rotationX: -90, duration: 0.4, ease: "sine.in" }, "flap");
   tl.call(() => {
     gsap.set(flapOpen, { autoAlpha: 0 });
     flapClosed.classList.remove("invisible");
     gsap.set(flapClosed, { autoAlpha: 1, rotationX: 90 });
-  }, null, "flap+=0.35");
-  tl.to(flapClosed, { rotationX: 0, duration: 0.35, ease: "power2.out" }, "flap+=0.35");
-  tl.set(stageLetter, { autoAlpha: 0 }, "flap+=0.7"); // hidden inside now
+  }, null, "flap+=0.4");
+  tl.to(flapClosed, { rotationX: 0, duration: 0.45, ease: "sine.out" }, "flap+=0.4");
+  tl.set(stageLetter, { autoAlpha: 0 }, "flap+=0.85"); // hidden inside now
 
   // 4. wax: the seal lifts, travels to the flap tip and presses down (0.9 s)
-  tl.addLabel("wax", "flap+=0.55");
+  tl.addLabel("wax", "flap+=0.6");
   // the envelope rises to the middle at the same time
   tl.to(group, { y: SETTLE_SHIFT, duration: 0.65, ease: "power2.inOut" }, "wax");
   tl.to(stageSeal, { scale: 1.18, rotation: -16, duration: 0.2, ease: "power1.out" }, "wax");
@@ -359,6 +350,7 @@ let hover = null;
 function waitForPress() {
   const title = $("seal-title");
   if (title) title.textContent = "Press the wax";
+  $("seal-names")?.classList.add("hidden");
   const intro = $("seal-intro");
   if (intro) intro.textContent = "It closes your letter. They will be the one to break it.";
   sealButtons.forEach((b) => { b.disabled = false; b.textContent = "Press the wax"; });
@@ -383,6 +375,18 @@ pressBtn?.addEventListener("click", pressWax); // keyboard and screen readers
 
 let face = null;
 const theirName = () => DigiStage.addressee(letter?.text);
+
+/* Before sealing: say what will be on the envelope, so a missing name can
+   still be written. */
+function showNames() {
+  const box = $("seal-names");
+  if (!box || !letter) return;
+  const to = theirName();
+  const from = DigiStage.sender(letter.text);
+  if (to === "For you" && !from) box.textContent = "To you. Start with “Dear” and a name, and sign it, to put names on the envelope.";
+  else box.textContent = `To ${to === "For you" ? "you" : to}${from ? `, from ${from}` : ". Sign your letter to add your name."}`;
+}
+showNames();
 
 /* date: when it was sent, or nothing while it is only sealed */
 function putFace(date, visible) {
@@ -447,15 +451,11 @@ sealButtons.forEach((btn) => btn.addEventListener("click", sealLetter));
    envelope comes back down, wax lifts off and goes back to its spot,
    flap opens, the letter slides out and unfolds, then the desk fades in. */
 
-const setFaces = (showFront) => DigiStage.setFaces(fold, showFront);
-
 function unsealTimeline(go) {
   const flapSettings = { transformOrigin: flapOrigin(), transformPerspective: 1800 };
   gsap.set([flapOpen, flapClosed], flapSettings);
   // start from the sealed look: letter folded inside the pocket
-  gsap.set(fold.foldBottom, { rotationX: 180, transformPerspective: 1600, transformOrigin: "50% 0%" });
-  gsap.set(fold.foldShade, { opacity: 0.25 });
-  setFaces(false);
+  DigiStage.setFolded(fold, 1);
   gsap.set(stageLetter, { y: LETTER_IN_POCKET_Y, autoAlpha: 0 });
 
   const tl = gsap.timeline({ paused: true, onComplete: go });
@@ -479,36 +479,20 @@ function unsealTimeline(go) {
   }, null, "flap+=0.4");
   tl.to(flapOpen, { rotationX: 0, duration: 0.4, ease: "power2.out" }, "flap+=0.4");
 
-  // 4. the letter slides out of the pocket
-  tl.addLabel("out", "flap+=0.85");
+  // 4. the letter slides out of the pocket, and opens as it comes free
+  tl.addLabel("out", "flap+=0.65");
   tl.call(() => play("slideOut"), null, "out");
-  tl.to(stageLetter, { y: 0, duration: 1.0, ease: "power2.inOut" }, "out");
-
-  // 5. it unfolds
-  let front = false;
-  tl.addLabel("unfold", "out+=1.05");
-  tl.to(fold.foldBottom, {
-    rotationX: 0,
-    duration: 0.85,
-    ease: "power2.inOut",
-    onUpdate() {
-      const nowFront = gsap.getProperty(fold.foldBottom, "rotationX") < 90;
-      if (nowFront !== front) {
-        front = nowFront;
-        setFaces(front);
-      }
-    },
-  }, "unfold");
-  tl.to(fold.foldShade, { opacity: 0, duration: 0.85, ease: "power1.inOut" }, "unfold");
+  tl.to(stageLetter, { y: 0, duration: 1.05, ease: "power2.inOut" }, "out");
+  tl.addLabel("unfold", "out+=0.85");
+  DigiStage.unfold(tl, fold, "unfold");
 
   // 6. a short pause on the open letter, then the page fades to the desk
-  tl.to("main", { autoAlpha: 0, duration: 0.4, ease: "power1.in" }, "unfold+=1.25");
+  tl.to("main", { autoAlpha: 0, duration: 0.4, ease: "power1.in" }, "unfold+=1.8");
   return tl;
 }
 
 function reducedUnsealTimeline(go) {
-  gsap.set(fold.foldBottom, { rotationX: 0 });
-  setFaces(true);
+  DigiStage.setFolded(fold, 0);
   gsap.set(stageLetter, { y: 0, autoAlpha: 0 });
   const tl = gsap.timeline({ paused: true, onComplete: go });
   tl.to(stageSeal, { autoAlpha: 0, duration: 0.25 });

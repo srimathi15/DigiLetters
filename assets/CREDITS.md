@@ -54,6 +54,17 @@ given newspaper dots. Search the image ID at https://www.si.edu/openaccess
 | stickers/trims/trim-ribbon-green.png | Ribbon | 1840s 1860s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-4A607ECD49E52-000001 |
 | stickers/trims/trim-ribbon-pink.png | Ribbon | 1890s 1870s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-00581C8B617C2-000001 |
 | stickers/trims/trim-ribbon-stripe.png | Ribbon | 1840s 1860s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-B45D47D8C4832-000001 |
+| stickers/flowers/butterfly-red.png | Gray Bird on Branch with Tulip, Snapdragons, and Forget-Me-Nots with Butterfly | 1800s 1830s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-7CE38909D8DA2-000001 |
+| stickers/flowers/butterfly-pale.png | European Green Woodpecker on Branch with Rose and Forget-Me-Nots | 1800s 1830s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-BF99239EFA2D2-000001 |
+| stickers/flowers/butterfly-dusk.png | Grey and Coral Bird on Bouquet with Rose, Tulip, Daisies, and Forget-Me-Nots, with Butterfly | 1800s 1830s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-22617FED276C2-000001 |
+| stickers/flowers/hyacinth-pot.png | Hyacinth, Duke of Wellington, Plate from Edward George Henderson's "The Illustrated Bouquet" | 1850s 1860s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-CAFE7FC078D12-000001 |
+| stickers/valentines/love-basket.png | Greeting Card with Forget-Me-Nots | 1880s 1870s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-CHP1927 |
+| stickers/lace/ribbon-rose-check.png | Ribbon | 1700s 1790s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-201A1A4842DF2-000001 |
+| stickers/lace/ribbon-posy.png | Ribbon | 1800s 1820s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-E6DF626B5A012-000001 |
+| stickers/lace/lace-leaves.png | Border | 1800s 1890s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-53294_01-000001 |
+| stickers/lace/lace-scallop.png | Border | 1800s 1890s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-B5E3E0B259012_02-000001 |
+| stickers/lace/lace-shells.png | Border | 1690s 1570s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-976C08234C962_01-000001 |
+| stickers/trims/trim-button-bone.png | Buttons | 1800s 1900s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-59412_02 |
 | ui/history/tablet.webp | Replica of a Babylonian Clay Tablet - Plimpton 322 | 1950s | National Museum of American History | NMAH-AHB2017q018232 |
 | ui/history/folded.webp | Folded letter by US Navy Surgeon David Shelton Edwards | 1830s 1840s | National Postal Museum | NPM-1978_0652_25a |
 | ui/history/mulready.webp | 1p Mulready first day cover | 1840s | National Postal Museum | NPM-0_205561_2a |
@@ -72,7 +83,8 @@ given newspaper dots. Search the image ID at https://www.si.edu/openaccess
 
 Made for DigiLetters (not museum objects): the wax seals, the envelopes, the lip
 print, the ribbon and gingham papers and the round red postmarks. The paper grain
-under all of them is from the folded letter listed above.
+under all of them, and the whole Tea-stained sheet, is from the folded letter
+listed above (NPM-1978_0652_41b).
 
 ## Where the history facts come from
 

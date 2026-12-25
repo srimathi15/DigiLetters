@@ -160,8 +160,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   the top (500 x 600 at 1.3x), envelope art (1200 x 1200) at y 700. Envelope
   points come from assets/envelope/geometry.json plus 700. While it waits on the
   recipient page the envelope sits higher and larger (WAIT_SHIFT in view.js).
-- GSAP animations: seal (fold, slide in, flap, wax press, settle; about
-  4.2 s) and unseal (the same in reverse, about 5 s, then the desk fades in).
+- GSAP animations: seal (fold in thirds, slide in, flap, wax press, settle;
+  about 4.2 s) and unseal (the same in reverse, about 5 s, then the desk fades in).
   Reduced motion uses quick fades. Sounds play only after a tap.
 - Saved keys: `envelopeColour` (kraft, ivory, sage), `sealDesign`
   (red-floral, quill, gold-wheat, green-moon), `letterSealed`, `soundOn`.
@@ -174,7 +174,12 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   Portuguese, Chinese). Anything else is "For you". Never print other words
   from the letter on the outside. Nothing extra is saved in the database: the
   seal page and the recipient page both work it out from the text.
-- DigiStage.buildFace() draws the front: name in the letter's handwriting, a
+- DigiStage.sender(text) reads the signature for the From line: a last line
+  after a closing ("Yours,"), after a dash, or a name alone after an empty line.
+  Not clearly signed = no From line. When unsure, show nothing.
+- The seal page says "To Meera, from Skye" before sealing, so a missing name can
+  still be written.
+- DigiStage.buildFace() draws the front: From, To (names in the letter's handwriting), a
   real stamp that goes with the wax (STAMPS), and a postmark only when there is
   a real date (sent time / createdAt). turnOver() turns the envelope.
 - Seal page: "Seal letter" folds and closes, then waits (waitForPress) for the
@@ -192,6 +197,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - Papers: plain = Peach, floral = Roses, ornate = Ribbon, speckled = Gingham,
   blotchy = Tea-stained, crumpled = Kissed. 1000 x 1200, and the middle third
   (assets/templates/middle) must repeat without a visible join.
+  Tea-stained is a photograph of the back of a real 1840s letter; the grain in
+  the others comes from the same sheet and never repeats within a page.
 - Envelopes: kraft = Peach, ivory = Cream, sage = Cherry.
 - Seals: red-floral = Bow, quill = Quill, gold-wheat = Heart, green-moon = Moon.
 
@@ -200,6 +207,13 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   seal names, image paths, fitStage(), flapOrigin(), buildFoldingLetter()
   and setFaces(). seal.js and view.js both use it; never copy these numbers
   into a page script.
+
+- The letter folds in thirds (buildFoldingLetter): bottom up, then top down.
+  Each moving third is three hinged strips, so the paper bends; tween
+  fold.state and call fold.pose(). Opening shows the greeting first. After
+  opening, two faint creases stay on the letter (`.read-crease`).
+- Wax breaks the same way everywhere: hairline crack, halves part, then fall
+  (dropWax in stage-common.js; home.js has its own copy).
 
 ## The recipient page
 - view.html + view.js: reads ?id= (tolerates extra characters and capitals
@@ -280,7 +294,9 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - assets/stickers: sticker library, listed in stickers.json (tab names are in
   sticker-picker.js). thumbs/ holds a small webp per listed sticker for the
   drawer; add one for every new sticker. Folders no longer listed (postage,
-  botanical, doodles, ephemera) must stay: letters already sent use them.
+  botanical, doodles, ephemera, washi) and single files no longer listed must
+  stay: letters already sent use them. Never replace a sticker file with one of a
+  different shape; give the new one a new name.
 - assets/ui/cover, assets/ui/history: pictures for the home page only
 - assets/ui/print: the dotted porch photograph and the paper grain (true-love,
   cover-new-york and bicycle are no longer used)

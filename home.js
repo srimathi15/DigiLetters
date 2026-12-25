@@ -199,6 +199,18 @@
     $("home-title").focus({ preventScroll: true });
   }
 
+  /* the same fall as the seal on a letter (stage-common.js dropWax) */
+  function dropWax(tl, halves, at, depth, size) {
+    halves.forEach((half, k) => {
+      const side = k ? 1 : -1;
+      const start = at + k * 0.07;
+      tl.to(half, { x: `+=${side * (k ? 74 : 92) * size}`, duration: 0.75, ease: "sine.out" }, start)
+        .to(half, { y: `+=${depth}`, duration: 0.75, ease: "power2.in" }, start)
+        .to(half, { rotation: `+=${side * (k ? 38 : 52)}`, duration: 0.75, ease: "power1.in" }, start)
+        .to(half, { autoAlpha: 0, duration: 0.2, ease: "none" }, start + 0.55);
+    });
+  }
+
   function open() {
     if (opening) return;
     opening = true;
@@ -224,22 +236,24 @@
       scale: grow,
     };
     gsap.set(sheet, { y: h * 0.2 });
-    gsap.timeline({ onComplete: finish })
-      .to($("cover-hint"), { autoAlpha: 0, duration: 0.2 }, 0)
-      .to(wax, { scale: 0.93, duration: 0.11, ease: "power1.in" }, 0)
-      .set($("wax-whole"), { autoAlpha: 0 }, 0.11)
-      .set([left, right], { autoAlpha: 1 }, 0.11)
-      .to(left, { x: -26, rotation: -13, duration: 0.18, ease: "power2.out" }, 0.11)
-      .to(right, { x: 26, rotation: 10, duration: 0.2, ease: "power2.out" }, 0.11)
-      .to(left, { x: -90, y: h * 0.5, rotation: -60, duration: 0.5, ease: "power2.in" }, 0.28)
-      .to(right, { x: 80, y: h * 0.5, rotation: 48, duration: 0.5, ease: "power2.in" }, 0.32)
-      .to(flap, { rotationX: 100, duration: 0.6, ease: "power2.in" }, 0.36)
-      .set(flap, { autoAlpha: 0 }, 0.96)
-      .to(sheet, { y: 0, duration: 0.55, ease: "power2.out" }, 0.76)
-      .to(pocket, { y: h * 0.75, duration: 0.65, ease: "power2.inOut" }, 1.05)
-      .to($("cover-page"), { scale: 1.5, duration: 0.65, ease: "power2.inOut" }, 1.08)
-      .to(dear, { ...home, transformOrigin: "0 0", duration: 0.65, ease: "power2.inOut" }, 1.08)
-      .to(cover, { autoAlpha: 0, duration: 0.32, ease: "power1.inOut" }, 1.65);
+    const size = wax.clientWidth / 190;
+    const tl = gsap.timeline({ onComplete: finish });
+    // pressed, a hairline crack, then the halves let go as the flap lifts
+    tl.to($("cover-hint"), { autoAlpha: 0, duration: 0.2 }, 0)
+      .to(wax, { scale: 0.95, duration: 0.1, ease: "power1.in" }, 0)
+      .set($("wax-whole"), { autoAlpha: 0 }, 0.1)
+      .set([left, right], { autoAlpha: 1 }, 0.1)
+      .to(wax, { scale: 1, duration: 0.16, ease: "power2.out" }, 0.1)
+      .to(left, { x: -3 * size, rotation: -1.5, duration: 0.06, ease: "power2.out" }, 0.1)
+      .to(right, { x: 3 * size, rotation: 1.5, duration: 0.06, ease: "power2.out" }, 0.1);
+    dropWax(tl, [left, right], 0.3, h * 0.5, size);
+    tl.to(flap, { rotationX: 100, duration: 0.68, ease: "sine.in" }, 0.38)
+      .set(flap, { autoAlpha: 0 }, 1.06)
+      .to(sheet, { y: 0, duration: 0.7, ease: "sine.out" }, 0.74)
+      .to(pocket, { y: h * 0.8, duration: 0.8, ease: "power2.inOut" }, 1.02)
+      .to($("cover-page"), { scale: 1.5, duration: 0.75, ease: "power2.inOut" }, 1.08)
+      .to(dear, { ...home, transformOrigin: "0 0", duration: 0.75, ease: "power2.inOut" }, 1.08)
+      .to(cover, { autoAlpha: 0, duration: 0.35, ease: "power1.inOut" }, 1.7);
   }
 
   cover.addEventListener("click", open);

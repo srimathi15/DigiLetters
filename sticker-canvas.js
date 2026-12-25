@@ -725,7 +725,9 @@ function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
     document.dispatchEvent(new CustomEvent("media-error", { detail: "That’s 30 stickers, the most one letter can hold. Take one off to add another." }));
     return;
   }
-  const displayW = Math.min(sticker.w || 90, 90);
+  // lace and ribbon are long and thin: at the usual width they would vanish
+  const long = sticker.w > sticker.h * 2.4;
+  const displayW = Math.min(sticker.w || 90, long ? 210 : 90);
   const ratio = (sticker.h || displayW) / (sticker.w || displayW);
   const displayH = displayW * ratio;
   const pos = clampPosition(letterX - displayW / 2, letterY - displayH / 2, displayW, displayH, canvas);

@@ -20,9 +20,8 @@ const CATEGORY_META = [
   { key: "flowers",    label: "Flowers & birds" },
   { key: "valentines", label: "Valentines" },
   { key: "marks",      label: "Postmarks" },
-  { key: "trims",      label: "Ribbons & buttons" },
-  { key: "washi",      label: "Tape" },
-  { key: "fasteners",  label: "Bows & clips" },
+  { key: "trims",      label: "Buttons" },
+  { key: "lace",       label: "Lace & ribbon" },
   { key: "seals",      label: "Wax" },
 ];
 
