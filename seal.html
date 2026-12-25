@@ -30,11 +30,7 @@
     <div class="pt-1 text-center">
       <p class="eyebrow">Step 3 of 3</p>
       <h1 id="seal-title" class="text-[3.1rem] leading-[1.1] sm:text-[4.6rem]">Seal your letter</h1>
-      <p id="seal-intro" class="mx-auto mt-1 text-sm text-ink">Choose an envelope and a wax seal.</p>
-      <div id="seal-names" class="mx-auto mt-3 max-w-md text-balance text-sm">
-        <p data-names class="break-words font-type text-base text-rouge"></p>
-        <p class="mt-0.5"><span data-how></span> <a href="write.html" class="whitespace-nowrap text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Change them</a></p>
-      </div>
+      <p id="seal-intro" class="mx-auto mt-1 max-w-md text-balance text-sm text-ink">Choose an envelope and a wax seal. You’ll write the names on it once it’s closed.</p>
     </div>
 
     <div class="mt-5 lg:flex lg:items-start lg:justify-center lg:gap-14">
@@ -110,6 +106,12 @@
         <h2 id="sealed-heading" tabindex="-1" class="outline-none mt-1 text-4xl">Your letter is sealed</h2>
         <p id="sealed-summary" class="mt-2 text-sm leading-relaxed text-ink"></p>
 
+        <!-- the names, written on the closed envelope (they appear on it as you type) -->
+        <div id="names-box" class="mt-4">
+          <div class="name-line"><label for="name-to">To</label><input id="name-to" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Who is it for?" dir="auto"></div>
+          <div class="name-line"><label for="name-from">From</label><input id="name-from" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Who is it from?" dir="auto"></div>
+        </div>
+
         <!-- before sending -->
         <button type="button" id="send-btn" class="btn btn-primary mt-6 w-full" aria-describedby="link-note">Get the link</button>
 
@@ -122,6 +124,7 @@
             <button type="button" id="share-btn" class="btn hidden flex-1">Share</button>
           </div>
           <p id="copy-status" class="mt-2 min-h-[1rem] text-center text-xs text-ink" aria-live="polite"></p>
+          <button type="button" id="names-again" class="quiet-link mx-auto mt-1 flex">Change the names</button>
           <a href="templates.html" id="another-btn" class="quiet-link mx-auto mt-2 flex">Write another letter</a>
           <p id="local-note" class="send-error mt-3 hidden text-xs">This is a test link from your computer's own address, so it only opens on this computer. Once DigiLetters is online, links open on any device.</p>
         </div>

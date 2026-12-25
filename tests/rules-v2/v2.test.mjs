@@ -9,6 +9,10 @@ import {
   deleteDoc,
   serverTimestamp,
   writeBatch,
+  query,
+  where,
+  orderBy,
+  limit,
   Bytes,
   Timestamp,
 } from 'firebase/firestore';
@@ -369,6 +373,48 @@ await t('layout', 'v1 with invalid layout "multi-page" denied', false, () => set
 await t('layout', 'v1 with numeric layout 1 denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ layout: 1 })));
 await t('layout', 'v1 with boolean layout true denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ layout: true })));
 await t('layout', 'v1 with null layout denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ layout: null })));
+
+// ==========================================
+// 11. Names on the envelope (optional)
+// ==========================================
+await t('names', 'v1 with both names', true, () => setDoc(doc(db, 'letters', ID()), v1({ to: 'My Meera', from: 'Skye' })));
+await t('names', 'v1 with empty names', true, () => setDoc(doc(db, 'letters', ID()), v1({ to: '', from: '' })));
+await t('names', 'v1 with only from, 40 characters', true, () => setDoc(doc(db, 'letters', ID()), v1({ from: 'அ'.repeat(40) })));
+await t('names', 'v2 with names', true, () => batchLetter(ID(), v2({ to: 'Amma', from: 'Skye' }), [[0, media()], [1, media({ kind: 'thumb' })]]));
+await t('names', 'name over 40 characters denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ to: 'A'.repeat(41) })));
+await t('names', 'name that is not text denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ from: 5 })));
+await t('names', 'name null denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ to: null })));
+await t('names', 'other extra field still denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ cc: 'Asha' })));
+
+// ==========================================
+// 12. Lines for strangers
+// ==========================================
+const line = (extra = {}) => ({ to: 'my old teacher', text: 'I still think about it.', pick: 0.42, shown: false, createdAt: serverTimestamp(), ...extra });
+const lines = collection(db, 'lines');
+const newLine = ID();
+const shownLine = ID();
+await env.withSecurityRulesDisabled(async (c) => {
+  await setDoc(doc(c.firestore(), 'lines', shownLine), { ...line({ shown: true }), createdAt: Timestamp.now() });
+});
+await t('lines', 'leave a line', true, () => setDoc(doc(db, 'lines', newLine), line()));
+await t('lines', 'line of 140 characters', true, () => setDoc(doc(db, 'lines', ID()), line({ text: 'a'.repeat(140) })));
+await t('lines', 'line that approves itself denied', false, () => setDoc(doc(db, 'lines', ID()), line({ shown: true })));
+await t('lines', 'line over 140 characters denied', false, () => setDoc(doc(db, 'lines', ID()), line({ text: 'a'.repeat(141) })));
+await t('lines', 'empty line denied', false, () => setDoc(doc(db, 'lines', ID()), line({ text: '' })));
+await t('lines', 'pick outside 0 to 1 denied', false, () => setDoc(doc(db, 'lines', ID()), line({ pick: 1.5 })));
+await t('lines', 'extra field denied', false, () => setDoc(doc(db, 'lines', ID()), line({ phone: '1' })));
+await t('lines', 'invented date denied', false, () => setDoc(doc(db, 'lines', ID()), line({ createdAt: Timestamp.fromMillis(0) })));
+await t('lines', 'read one approved line', true, async () => {
+  const found = await getDocs(query(lines, where('shown', '==', true), where('pick', '>=', 0.1), orderBy('pick'), limit(1)));
+  if (found.size !== 1 || found.docs[0].id !== shownLine) throw new Error('wrong line');
+});
+await t('lines', 'asking for all lines denied', false, () => getDocs(query(lines, limit(1))));
+await t('lines', 'asking for waiting lines denied', false, () => getDocs(query(lines, where('shown', '==', false), limit(1))));
+await t('lines', 'approved lines without a limit denied', false, () => getDocs(query(lines, where('shown', '==', true))));
+await t('lines', 'reading a waiting line by its ID denied', false, () => getDoc(doc(db, 'lines', newLine)));
+await t('lines', 'approving a line from the site denied', false, () => updateDoc(doc(db, 'lines', newLine), { shown: true }));
+await t('lines', 'deleting a line denied', false, () => deleteDoc(doc(db, 'lines', newLine)));
+await t('lines', 'letters still cannot be listed', false, () => getDocs(query(collection(db, 'letters'), limit(1))));
 
 await env.cleanup();
 

@@ -184,13 +184,19 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - DigiStage.addressee(text) reads the greeting in the letter's first line
   ("Dear Meera," = Meera; also Tamil, Hindi, Spanish, French, German, Italian,
   Portuguese, Chinese). Anything else is "For you". Never print other words
-  from the letter on the outside. Nothing extra is saved in the database: the
-  seal page and the recipient page both work it out from the text.
+  from the letter on the outside.
+- DigiStage.names(letter) is what everything uses: { to, from }, the typed names
+  first, else read from the text; "" = none.
 - DigiStage.sender(text) reads the signature for the From line: a last line
   after a closing ("Yours,"), after a dash, or a name alone after an empty line.
   Not clearly signed = no From line. When unsure, show nothing.
-- The seal page shows "To Meera, from Skye" before sealing, says the names come
-  from the first and last lines, and links back to the desk to change them.
+- The writer has the last word: after sealing, the envelope turns over and
+  #names-box has a To and a From line (max 40), filled in from the letter. They
+  appear on the envelope as they are typed (face.write()). Either may be empty.
+  Only a name that differs from the letter's text is kept (localStorage
+  `envelopeNames`) and saved as the optional record fields `to` and `from`, so
+  untouched letters look the same in the database as before. After sending,
+  "Change the names" makes a new letter and a new link.
 - DigiStage.buildFace() draws the front: "From" and "To" in red script, each on one
   line with its name in the letter's handwriting (no name = "For you", no "To"), a
   real stamp that goes with the wax (STAMPS), and a postmark only when there is
@@ -274,11 +280,17 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   device. Errors have a `code`: offline, timeout, refused, invalid, failed.
 - Record (version 1): v, text (max 5000), font, paper, stickers (max 30, each
   file, name, x, y, width, height, rotation), envelope, seal, createdAt
-  (server time). cleanLetter() whitelists every field before saving and again
+  (server time), and optional to / from (max 40, names on the envelope). cleanLetter() whitelists every field before saving and again
   after loading, so a hand-made record can never inject other images or fonts.
 - firestore.rules: create once with exactly that shape, get by ID, never list,
   update or delete. The record shape in letter-store.js and firestore.rules
   must change together; republish the rules in the console after any change.
+- `lines` (rules only so far, the page is not built): { to, text (max 140), pick
+  (random 0 to 1), shown, createdAt }. Anyone may leave one with shown false; only
+  the owner sets shown to true, by hand in the console. The site may only list
+  shown lines, 3 at most per request.
+- Rules tests: tests/rules-v2 (needs Java and `npm ci` there). They read
+  firestore.rules.v2.draft, which must stay the same as firestore.rules.
 - Letters are never edited. Editing after sending makes a new letter and link.
 - Seal page "Get the link" (seal.js, send and share): saves once, then shows
   the link `view.html?id=<id>` with Copy (clipboard, or select + copy on plain

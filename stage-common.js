@@ -274,6 +274,16 @@
       <text x="100" y="99" font-size="29">${day}</text><text x="100" y="128" font-size="27">${date.getFullYear()}</text></g></svg>`;
   }
 
+  /** The names on the envelope: what was typed on it, or else what the letter's
+      first and last lines say. "" means there is none. */
+  function names(letter) {
+    const read = addressee(letter?.text);
+    return {
+      to: typeof letter?.to === "string" ? letter.to.trim() : read === "For you" ? "" : read,
+      from: typeof letter?.from === "string" ? letter.from.trim() : sender(letter?.text),
+    };
+  }
+
   /** Put the front of the envelope on the stage. `date` prints the postmark. */
   function buildFace(group, letter, date) {
     group.querySelector(".env-face")?.remove();
@@ -288,7 +298,7 @@
     stamp.alt = "";
     stamp.src = assetUrl(`assets/stickers/thumbs/post-stamp-${STAMPS[letter.seal] || STAMPS[DEFAULT_SEAL]}.webp`);
     const font = (window.DigiLetter?.LETTER_FONTS || []).includes(letter.font) ? letter.font : "font-caveat";
-    const line = (place, label, words, size) => {
+    const line = (place, label, size) => {
       const el = document.createElement("div");
       el.className = `env-face-line ${place}`; // whole class names, so Tailwind finds them
       const small = document.createElement("span");
@@ -297,27 +307,30 @@
       const name = document.createElement("span");
       name.className = `env-face-name ${font}`;
       name.dir = "auto";
-      name.textContent = words;
-      if (label) el.append(small);
-      el.append(name);
-      face.appendChild(el);
+      el.append(small, name);
       return { el, small, name, size };
     };
-    face.append(stamp, mark);
-    const to = addressee(letter.text);
-    const lines = [to === "For you" ? line("env-face-to", "", to, 140) : line("env-face-to", "To", to, 150)];
-    const from = sender(letter.text);
-    if (from) lines.push(line("env-face-from", "From", from, 64));
+    const to = line("env-face-to", "To", 150);
+    const from = line("env-face-from", "From", 64);
+    face.append(stamp, mark, to.el, from.el);
     group.appendChild(face);
     // as large as each name allows, and again once the handwriting has loaded
-    const fit = () => lines.forEach(({ el, small, name, size }) => {
+    const fit = () => [to, from].forEach(({ el, small, name, size }) => {
       name.style.fontSize = `${size}px`;
       const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-      const room = el.clientWidth - (small.isConnected ? small.offsetWidth + gap : 0);
+      const room = el.clientWidth - (small.hidden ? 0 : small.offsetWidth + gap);
       if (room > 0 && name.offsetWidth > room) name.style.fontSize = `${Math.floor((size * room) / name.offsetWidth)}px`;
     });
-    fit();
-    document.fonts?.load(`40px ${getComputedStyle(lines[0].name).fontFamily}`, to + from).then(fit, () => {});
+    // without a name it is simply "For you", and nobody signs the corner
+    face.write = (who) => {
+      to.small.hidden = !who.to;
+      to.name.textContent = who.to || "For you";
+      from.el.hidden = !who.from;
+      from.name.textContent = who.from;
+      fit();
+      document.fonts?.load(`40px ${getComputedStyle(to.name).fontFamily}`, to.name.textContent + who.from).then(fit, () => {});
+    };
+    face.write(names(letter));
     face.fit = fit;
     return face;
   }
@@ -356,7 +369,7 @@
   }
 
   window.DigiStage = {
-    addressee, sender, buildFace, postmarkSvg, turnOver,
+    addressee, sender, names, buildFace, postmarkSvg, turnOver,
     STAGE_W, STAGE_H, ENV_TOP, FOLD_LINE, SEAL_CENTRE, SEAL_REST, SEAL_SIZE,
     LETTER_SCALE, LETTER_IN_POCKET_Y, SETTLE_SHIFT, SEAL_TO,
     ENVELOPES, SEALS, DEFAULT_ENVELOPE, DEFAULT_SEAL, ENVELOPE_PARTS,

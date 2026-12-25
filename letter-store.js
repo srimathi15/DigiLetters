@@ -58,6 +58,7 @@ export const PAPERS = [
 export const ENVELOPES = ["kraft", "ivory", "sage"];
 export const SEALS = ["red-floral", "quill", "gold-wheat", "green-moon"];
 export const TEXT_SIZES = ["small", "standard", "large"];
+export const MAX_NAME = 40;
 export const TEXT_ALIGNS = ["left", "center", "right"];
 export const ALLOWED_LAYOUTS = ["shared-scroll"];
 // Maximum decoration Y coordinate allowed for shared-scroll layout.
@@ -173,6 +174,20 @@ function cleanVoice(v, isSharedScroll = false) {
   };
 }
 
+/** A name typed on the envelope. undefined = not typed, so it is read from the
+ *  letter's text; "" = left empty on purpose. */
+function cleanName(value) {
+  if (typeof value !== "string") return undefined;
+  return value.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, MAX_NAME).trim();
+}
+
+/** Only the names that were typed, ready to be spread into a record. */
+function typedNames(raw) {
+  const to = cleanName(raw.to);
+  const from = cleanName(raw.from);
+  return { ...(to !== undefined ? { to } : {}), ...(from !== undefined ? { from } : {}) };
+}
+
 /** Make any letter-like object safe and in the exact stored shape.
  *  Used before saving and again after loading, so a hand-made record in
  *  the database can never inject other images, fonts or long text. */
@@ -196,6 +211,7 @@ export function cleanLetter(raw) {
     ...(textSize && textSize !== "standard" ? { textSize } : {}),
     ...(textAlign && textAlign !== "left" ? { textAlign } : {}),
     ...(layout ? { layout } : {}),
+    ...typedNames(raw),
   };
   const isV2 = raw.v === 2 || raw.media || (Array.isArray(raw.photos) && raw.photos.length > 0) || raw.voice;
   if (isV2) {
@@ -316,6 +332,7 @@ export async function saveLetter(record, options = {}) {
           ...(letter.textSize ? { textSize: letter.textSize } : {}),
           ...(letter.textAlign ? { textAlign: letter.textAlign } : {}),
           ...(letter.layout ? { layout: letter.layout } : {}),
+          ...typedNames(letter),
           envelope: letter.envelope,
           seal: letter.seal,
           createdAt: serverTimestamp(),
@@ -397,6 +414,7 @@ export async function saveLetter(record, options = {}) {
     ...(letter.textSize ? { textSize: letter.textSize } : {}),
     ...(letter.textAlign ? { textAlign: letter.textAlign } : {}),
     ...(letter.layout ? { layout: letter.layout } : {}),
+    ...typedNames(letter),
     envelope: letter.envelope,
     seal: letter.seal,
     createdAt: serverTimestamp(),

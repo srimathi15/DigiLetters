@@ -232,9 +232,8 @@ function setSealedLook(letter) {
   face = S.buildFace(group, letter, letter.createdAt);
   face.style.visibility = "visible";
   faceUp = true;
-  const name = S.addressee(letter.text);
-  const from = S.sender(letter.text);
-  openBtn.setAttribute("aria-label", `An envelope${name === "For you" ? " for you" : ` addressed to ${name}`}${from ? `, from ${from}` : ""}. Turn it over`);
+  const { to: name, from } = S.names(letter);
+  openBtn.setAttribute("aria-label", `An envelope${name ? ` addressed to ${name}` : " for you"}${from ? `, from ${from}` : ""}. Turn it over`);
   $("view-hint-text").textContent = "Turn it over";
   stageSeal.classList.remove("seal-invite");
   opening = false;
@@ -634,6 +633,8 @@ function hasUnsentDraft() {
     ...(l.textSize && l.textSize !== "standard" ? { textSize: l.textSize } : {}),
     ...(l.textAlign && l.textAlign !== "left" ? { textAlign: l.textAlign } : {}),
     ...(l.layout ? { layout: l.layout } : {}),
+    ...(l.to !== undefined ? { to: l.to } : {}),
+    ...(l.from !== undefined ? { from: l.from } : {}),
     envelope: S.ENVELOPES[env] ? env : S.DEFAULT_ENVELOPE,
     seal: S.SEALS[seal] ? seal : S.DEFAULT_SEAL,
     ...(hasMedia ? { mediaRevision: localStorage.getItem("mediaRevision") } : {}),
@@ -649,7 +650,7 @@ function hasUnsentDraft() {
 
 async function startFreshLetter() {
   try { await window.DigiMedia?.clear(); } catch { return; }
-  ["letterDraft", "letterStickers", "letterSealed", "sentLetter", "selectedTemplate"].forEach((k) =>
+  ["letterDraft", "letterStickers", "letterSealed", "envelopeNames", "sentLetter", "selectedTemplate"].forEach((k) =>
     localStorage.removeItem(k)
   );
   window.location.href = "templates.html";

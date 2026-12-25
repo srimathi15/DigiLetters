@@ -26,7 +26,7 @@ window.markEdited = markEdited;
    because choosing a paper is the other way a new letter begins. */
 (function clearFinishedLetter() {
   if (localStorage.getItem('letterFinished') !== '1') return;
-  ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
+  ['letterDraft', 'letterStickers', 'letterSealed', 'envelopeNames', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
     .forEach((key) => localStorage.removeItem(key));
   try {
     // the photos and the voice note live in IndexedDB, not localStorage
@@ -538,7 +538,7 @@ async function clearTheLetter() {
   } catch {
     /* the letter is cleared anyway; leftover media is replaced on the next edit */
   }
-  ['letterDraft', 'letterStickers', 'letterSealed', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
+  ['letterDraft', 'letterStickers', 'letterSealed', 'envelopeNames', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
     .forEach((key) => localStorage.removeItem(key));
   try { sessionStorage.removeItem('showLastLink'); } catch {}
 }

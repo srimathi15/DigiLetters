@@ -86,7 +86,22 @@
       textSize: TEXT_SIZES.includes(rawSize) ? rawSize : DEFAULT_SIZE,
       textAlign: TEXT_ALIGNS.includes(rawAlign) ? rawAlign : DEFAULT_ALIGN,
       ...(rawLayout === "shared-scroll" ? { layout: "shared-scroll" } : {}),
+      ...readNames(),
     };
+  }
+
+  /* Names typed on the envelope (seal page). Only the ones that differ from what
+     the letter itself says are kept: { to, from }, each optional. */
+  function readNames() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("envelopeNames") || "{}") || {};
+      return {
+        ...(typeof saved.to === "string" ? { to: saved.to } : {}),
+        ...(typeof saved.from === "string" ? { from: saved.from } : {}),
+      };
+    } catch {
+      return {};
+    }
   }
 
   function isEmpty(letter, media) {

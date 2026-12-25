@@ -212,18 +212,13 @@ function setButtonsDisabled(disabled) {
 }
 
 function showSealedPanel(scroll) {
-  if (sealedSummary) {
-    sealedSummary.textContent = theirName() === "For you"
-      ? "Start your letter with “Dear” and a name, and that name goes on the envelope."
-      : "The names come from how your letter starts and ends.";
-  }
   const title = $("seal-title");
   if (title) title.textContent = "Sealed and ready";
   $("seal-intro")?.classList.add("hidden");
-  $("seal-names")?.classList.add("hidden");
   choosePanel?.classList.add("hidden");
   mobileBar?.classList.add("hidden");
   sealedPanel?.classList.remove("hidden");
+  fillNames();
   showSendState();
   if (scroll && window.matchMedia("(max-width: 1023px)").matches) {
     showEnvelope();
@@ -350,7 +345,6 @@ let hover = null;
 function waitForPress() {
   const title = $("seal-title");
   if (title) title.textContent = "Press the wax";
-  $("seal-names")?.classList.add("hidden");
   const intro = $("seal-intro");
   if (intro) intro.textContent = "It closes your letter. They will be the one to break it.";
   sealButtons.forEach((b) => { b.disabled = false; b.textContent = "Press the wax"; });
@@ -374,25 +368,56 @@ pressBtn?.addEventListener("click", pressWax); // keyboard and screen readers
 /* ---------- the front of the envelope ---------- */
 
 let face = null;
-const theirName = () => DigiStage.addressee(letter?.text);
+const theirName = () => DigiStage.names(letter).to;
 
-/* Before sealing: say what will be on the envelope, so a missing name can
-   still be written. */
-function showNames() {
-  const box = $("seal-names");
-  if (!box || !letter) return;
-  const to = theirName();
-  const from = DigiStage.sender(letter.text);
-  const names = to === "For you" ? "For you" : `To ${to}`;
-  box.querySelector("[data-names]").textContent = from ? `${names}, from ${from}` : names;
-  // where the names come from, or how to add the one that is missing
-  box.querySelector("[data-how]").textContent =
-    to === "For you" && !from ? "Start your letter with “Dear” and their name, and end it with yours, and both go on the envelope."
-    : to === "For you" ? "Start your letter with “Dear” and their name to put it on the envelope."
-    : !from ? "End your letter with your name to put it on the envelope too."
-    : "Taken from the first and last lines of your letter.";
+/* Once the envelope is closed and turned over, the writer puts the names on it.
+   What the letter already says is filled in. Only a name that differs from the
+   letter is kept (localStorage envelopeNames) and saved with it. */
+const namesBox = $("names-box");
+const nameFields = { to: $("name-to"), from: $("name-from") };
+let namesOpen = false; // the writer asked to change the names after sending
+
+function fillNames() {
+  if (!letter || !namesBox) return;
+  const who = DigiStage.names(letter);
+  for (const key of ["to", "from"]) {
+    nameFields[key].value = who[key];
+    nameFields[key].classList.add(letter.font);
+  }
 }
-showNames();
+
+function writeNames() {
+  const read = DigiStage.names({ text: letter.text });
+  const typed = {};
+  for (const key of ["to", "from"]) {
+    const words = nameFields[key].value.replace(/\s+/g, " ").trim();
+    if (words === read[key]) delete letter[key];
+    else typed[key] = letter[key] = words;
+  }
+  if (Object.keys(typed).length) localStorage.setItem("envelopeNames", JSON.stringify(typed));
+  else localStorage.removeItem("envelopeNames");
+  face?.write(DigiStage.names(letter));
+  if (!namesOpen) return;
+  // a letter that was sent with other names needs a new link, and has no postmark yet
+  const sent = readSent();
+  const mark = face?.querySelector(".env-face-mark");
+  if (mark) mark.innerHTML = sent ? DigiStage.postmarkSvg(new Date(sent.sentAt || Date.now())) : "";
+  showSendState();
+}
+
+nameFields.to?.addEventListener("input", writeNames);
+nameFields.from?.addEventListener("input", writeNames);
+nameFields.to?.addEventListener("keydown", (e) => { if (e.key === "Enter") nameFields.from.focus(); });
+nameFields.from?.addEventListener("keydown", (e) => { if (e.key === "Enter") nameFields.from.blur(); });
+$("names-again")?.addEventListener("click", () => {
+  namesOpen = true;
+  showSendState();
+  nameFields.to.focus();
+});
+// tapping the envelope itself is the other way to start writing on it
+frame.addEventListener("click", () => {
+  if (!busy && namesBox && namesBox.offsetParent) nameFields.to.focus();
+});
 
 /* date: when it was sent, or nothing while it is only sealed */
 function putFace(date, visible) {
@@ -595,6 +620,8 @@ function currentFingerprint() {
     ...(l.textSize && l.textSize !== "standard" ? { textSize: l.textSize } : {}),
     ...(l.textAlign && l.textAlign !== "left" ? { textAlign: l.textAlign } : {}),
     ...(l.layout ? { layout: l.layout } : {}),
+    ...(l.to !== undefined ? { to: l.to } : {}),
+    ...(l.from !== undefined ? { from: l.from } : {}),
     envelope: currentEnvelope, seal: currentSeal,
     ...(localStorage.getItem("mediaRevision") ? { mediaRevision: localStorage.getItem("mediaRevision") } : {}),
   });
@@ -618,11 +645,13 @@ function showSendError(code) {
 
 function showSendState() {
   const sent = readSent();
+  namesBox?.classList.toggle("hidden", Boolean(sent) && !namesOpen);
+  $("names-again")?.classList.toggle("hidden", namesOpen);
   sendError?.classList.add("hidden");
   if (copyStatus) copyStatus.textContent = "";
   if (sent) {
     $("sealed-eyebrow").textContent = "Sent";
-    $("sealed-heading").textContent = theirName() === "For you" ? "Your link is ready" : `Now give it to ${theirName()}`;
+    $("sealed-heading").textContent = theirName() ? `Now give it to ${theirName()}` : "Your link is ready";
     if (sealedSummary) sealedSummary.textContent = "Paste the link into a message. This envelope is what they will see.";
     const title = $("seal-title");
     if (title) title.textContent = "Ready to go";
@@ -636,7 +665,9 @@ function showSendState() {
     $("local-note")?.classList.toggle("hidden", !local);
   } else {
     $("sealed-eyebrow").textContent = "Sealed";
-    $("sealed-heading").textContent = "Your letter is sealed";
+    $("sealed-heading").textContent = "Write the names on it";
+    if (sealedSummary) sealedSummary.textContent = "You can leave either one empty.";
+    if (namesOpen && $("seal-title")) $("seal-title").textContent = "Sealed and ready";
     sendBtn?.classList.remove("hidden");
     linkBox?.classList.add("hidden");
     unsealNote?.classList.add("hidden");
@@ -655,6 +686,7 @@ async function sendLetter() {
   sendBtn.textContent = "Sending your letter";
   sendBtn.setAttribute("aria-busy", "true");
   if (unsealBtn) unsealBtn.disabled = true;
+  nameFields.to.disabled = nameFields.from.disabled = true;
   const fingerprint = currentFingerprint();
   try {
     if (!navigator.onLine) {
@@ -671,6 +703,7 @@ async function sendLetter() {
     // This letter is done. The desk clears itself next time it is opened,
     // unless the writer unseals it or edits it first (see script.js).
     localStorage.setItem("letterFinished", "1");
+    namesOpen = false;
     showSendState();
     if (window.matchMedia("(max-width: 1023px)").matches) showEnvelope();
     printPostmark(new Date());
@@ -685,6 +718,7 @@ async function sendLetter() {
     sending = false;
     sendBtn.removeAttribute("aria-busy");
     if (unsealBtn) unsealBtn.disabled = false;
+    nameFields.to.disabled = nameFields.from.disabled = false;
   }
 }
 
@@ -697,7 +731,7 @@ async function writeAnother(event) {
   event.preventDefault();
   if (readSent()) {
     try { await window.DigiMedia?.clear(); } catch { showSendError("failed");return; }
-    ["letterDraft", "letterStickers", "letterSealed", "selectedTemplate", "letterFinished", "letterDraftSnapshot_preSharedScroll"].forEach((k) =>
+    ["letterDraft", "letterStickers", "letterSealed", "envelopeNames", "selectedTemplate", "letterFinished", "letterDraftSnapshot_preSharedScroll"].forEach((k) =>
       localStorage.removeItem(k)
     );
     // the paper chooser offers the link to the letter just sent, once
