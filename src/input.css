@@ -358,14 +358,18 @@ meter::-moz-meter-bar { background: #861419; }
     box-shadow: 0 -4px 24px rgba(60, 25, 15, 0.35);
   }
   .cover-pocket, .cover-flap { @apply absolute inset-0; }
-  .cover-pocket { filter: drop-shadow(0 -3px 6px rgba(80, 40, 20, 0.35)); }
-  .cover-pocket > div {
+  /* the moving parts are kept as ready-made pictures (will-change), with their
+     shadows drawn on an inner layer, so nothing is redrawn while they move */
+  .sealed .cover-pocket, .sealed .cover-flap, .sealed .cover-sheet, .sealed .cover-page { will-change: transform; }
+  .cover-shade { @apply absolute inset-0; }
+  .cover-pocket .cover-shade { filter: drop-shadow(0 -3px 6px rgba(80, 40, 20, 0.35)); }
+  #cover-pocket-paper {
     @apply absolute inset-0;
     background: url("../assets/ui/cover/paper-sand.webp") 0 0 / 500px;
   }
   .cover-pocket svg { @apply absolute inset-0 h-full w-full; }
-  .cover-flap {
-    transform-origin: 50% 0;
+  .cover-flap { transform-origin: 50% 0; }
+  .cover-flap .cover-shade {
     filter: drop-shadow(0 2px 2px rgba(90, 45, 20, 0.35)) drop-shadow(0 14px 22px rgba(90, 45, 20, 0.38));
   }
   .cover-paper {
@@ -441,6 +445,47 @@ meter::-moz-meter-bar { background: #861419; }
   @keyframes dl-stamp { from { transform: scale(1.35); opacity: 0.2; } }
   @media (prefers-reduced-motion: reduce) { .stop-mark[aria-pressed="true"] svg { animation: none; } }
 
+  /* one line, written by the visitor and shown the way each century sent it */
+  .line-sheet {
+    @apply mx-auto mt-9 w-full max-w-[34rem] px-6 pb-7 pt-5 text-left shadow-paper sm:px-9;
+    background: #feefdc url("../assets/ui/papers/plain.webp") center / cover;
+  }
+  .line-sheet label { @apply block; }
+  .line-sheet input {
+    @apply mt-2 block w-full rounded-none border-0 border-b border-rouge/60 bg-transparent px-0 py-2 font-aurore text-[1.45rem] leading-normal text-ink outline-none placeholder:text-ink/60 focus:border-b-2 focus:border-rouge sm:text-[2rem];
+  }
+  .piece { @apply mt-6 max-w-[25rem]; }
+  .stop .piece p { @apply m-0; overflow-wrap: anywhere; }
+  .stop .piece-label { @apply mb-2 font-type text-sm text-rouge; }
+  .piece-body { @apply relative px-5 py-5 font-aurore; background: #fff6e6; box-shadow: 0 1px 2px rgba(80, 45, 25, 0.35); }
+  .stop .piece-body p { @apply text-[1.35rem] leading-snug; }
+  .piece-clay .piece-body { @apply overflow-hidden py-7; background: #c4966a url("../assets/ui/print/paper-grain.webp") 0 0 / 260px; background-blend-mode: multiply; box-shadow: inset 0 0 18px rgba(80, 40, 15, 0.45); clip-path: polygon(1% 6%, 30% 0, 71% 3%, 99% 1%, 100% 60%, 98% 97%, 60% 100%, 22% 97%, 2% 99%, 0 45%); }
+  .stop .piece-clay .piece-body p { @apply font-type text-lg; color: #3a1f0f; text-shadow: 0 1px 0 rgba(255, 230, 190, 0.6); }
+  .piece-clay button { @apply absolute inset-0 flex w-full items-center justify-center font-type text-base; color: #2e170a; }
+  .piece-clay button::before, .piece-clay button::after { content: ""; @apply absolute inset-0; background: #dcb48c url("../assets/ui/print/paper-grain.webp") 0 0 / 260px; background-blend-mode: multiply; transition: transform 0.45s ease-in, opacity 0.45s ease-in; }
+  .piece-clay button::before { clip-path: polygon(0 0, 47% 0, 52% 22%, 45% 41%, 54% 63%, 48% 80%, 51% 100%, 0 100%); }
+  .piece-clay button::after { clip-path: polygon(46.8% 0, 100% 0, 100% 100%, 50.8% 100%, 47.8% 80%, 53.8% 63%, 44.8% 41%, 51.8% 22%); }
+  .piece-clay button span { @apply relative z-10 underline underline-offset-4; }
+  .piece-clay.is-done button { @apply pointer-events-none; }
+  .piece-clay.is-done button span { @apply invisible; }
+  .piece-clay.is-done button::before { transform: translate(-60%, 40%) rotate(-14deg); opacity: 0; }
+  .piece-clay.is-done button::after { transform: translate(60%, 40%) rotate(12deg); opacity: 0; }
+  .piece-folded .piece-body { background: linear-gradient(transparent 49.4%, rgba(110, 70, 35, 0.28) 50%, transparent 53%), linear-gradient(90deg, transparent 32.5%, rgba(110, 70, 35, 0.22) 33%, transparent 34.6%, transparent 65.6%, rgba(110, 70, 35, 0.22) 66%, transparent 67.6%), #fbeccb; }
+  .piece-penny .piece-body { @apply flex items-center justify-between gap-4; }
+  .piece-penny b { @apply shrink-0 border-2 border-rouge px-2 pb-1 pt-1.5 text-center font-type text-sm font-normal leading-tight text-rouge; }
+  .piece-pigeon .piece-body { @apply flex min-h-[6rem] items-center justify-center text-center; }
+  .stop .piece-pigeon .piece-body p { transform: scale(0.11); transition: transform 0.5s ease-out; }
+  .stop .piece-pigeon.is-done .piece-body p { transform: none; }
+  .piece-tag .piece-body { @apply inline-block rounded-full py-4 pl-14 pr-8; background: #d9ab54; box-shadow: inset 0 0 0 2px #a87a2c, 0 2px 3px rgba(80, 45, 25, 0.4); }
+  .piece-tag .piece-body::before { content: ""; @apply absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper; box-shadow: inset 0 0 0 2px #a87a2c; }
+  .stop .piece-tag .piece-body p { @apply font-type text-base uppercase leading-tight; color: #3a2205; }
+  .stop .piece-flip .piece-body p { transform: rotate(180deg); transition: transform 0.45s ease-in-out; }
+  .stop .piece-flip.is-done .piece-body p { transform: none; }
+  .piece-film .piece-body { @apply max-w-[17rem] py-6; background: #241c18; }
+  .stop .piece-film .piece-body p { @apply text-lg; color: #f4e6cf; }
+  .mail-window dd { overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) { .piece * , .piece *::before, .piece *::after { transition: none !important; } }
+
   /* the Y2K one: mail arriving in a window */
   .mail-window { @apply w-full max-w-[25rem] border-2 border-rouge bg-leaf; box-shadow: 5px 5px 0 rgba(134, 20, 25, 0.2); }
   .mail-bar { @apply flex items-center justify-between gap-3 bg-rouge px-3 py-1.5 font-type text-sm text-parch; }
@@ -465,4 +510,10 @@ meter::-moz-meter-bar { background: #861419; }
     @apply inline-flex h-[31px] w-[88px] items-center justify-center border text-center font-type text-[10px] leading-[1.15] no-underline;
     border-color: #d98a86 #6b0e13 #6b0e13 #d98a86;
   }
+}
+
+/* one page fades into the next instead of blinking */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
 }

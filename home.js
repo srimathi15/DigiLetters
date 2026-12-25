@@ -5,7 +5,10 @@
  *    the seal opens the flap, the sheet inside comes up and becomes the page.
  *    Shown once per visit (sessionStorage coverOpened), never for #links.
  *    Reduced motion or no GSAP: it fades or goes straight away.
- * 2. Postmarks: every stop in the history has one. A tapped postmark is also
+ * 2. One line: the visitor writes it once and every stop shows it the way that
+ *    century would have sent it. It never leaves the browser; script.js puts it
+ *    on an empty letter (sessionStorage homeLine).
+ * 3. Postmarks: every stop in the history has one. A tapped postmark is also
  *    printed on the envelope at the end. Nothing is saved.
  */
 (function () {
@@ -71,6 +74,52 @@
     });
   });
 
+  /* ---------- one line, carried through every stop ---------- */
+
+  const line = $("my-line");
+  const places = [...document.querySelectorAll("[data-line]")];
+  function carry() {
+    const words = line.value.trim();
+    places.forEach((place) => { place.textContent = words || line.placeholder; });
+    $("yours-go").textContent = words ? "Keep writing this one" : "Start writing";
+    try {
+      if (words) sessionStorage.setItem("homeLine", words);
+      else sessionStorage.removeItem("homeLine");
+    } catch { /* private window */ }
+  }
+  try { line.value = sessionStorage.getItem("homeLine") || ""; } catch { /* private window */ }
+  carry();
+  line.addEventListener("input", carry);
+  line.addEventListener("keydown", (event) => { if (event.key === "Enter") line.blur(); });
+
+  const labels = { grow: ["Shine it on the wall", "Make it small again"], turn: ["Turn it the right way up", "Turn it over again"] };
+  document.querySelectorAll("[data-do]").forEach((button) => {
+    const piece = button.closest(".piece");
+    const kind = button.dataset.do;
+    if (kind === "crack") {
+      button.addEventListener("click", () => {
+        if (piece.classList.contains("is-done")) return;
+        piece.classList.add("is-done");
+        play("wax-crack");
+        button.disabled = true;
+      });
+      return;
+    }
+    button.addEventListener("click", () => {
+      const on = piece.classList.toggle("is-done");
+      button.setAttribute("aria-pressed", String(on));
+      button.textContent = labels[kind][on ? 1 : 0];
+    });
+  });
+
+  /* the next page is fetched early, so it is there when it is wanted */
+  window.addEventListener("load", () => setTimeout(() => {
+    const next = document.createElement("link");
+    next.rel = "prefetch";
+    next.href = "templates.html";
+    document.head.append(next);
+  }, 1500));
+
   /* ---------- the cover ---------- */
 
   const cover = $("cover");
@@ -101,11 +150,12 @@
     $("cover-paper").style.clipPath =
       `path("M0 0H${w}V${side}L${half + dx} ${tip - dy}Q${half} ${tip} ${half - dx} ${tip - dy}L0 ${side}Z")`;
     const low = tip - h * 0.03;
-    $("cover-pocket-paper").style.clipPath = `path("M0 ${side - 6}L${half} ${low}L${w} ${side - 6}V${h}H0Z")`;
     // the seams where the lower flap is folded up over the sides
     const seams = $("cover-seams");
     const up = tip - h * 0.1;
     const end = h * (wide ? 1.12 : 0.86); // where they leave the screen, clear of the corner text
+    $("cover-pocket-paper").style.clipPath =
+      `path("M0 ${side - 6}L${half} ${low}L${w} ${side - 6}V${h}H0ZM${half} ${up}L${w} ${end}V${h}H0V${end}Z")`;
     seams.setAttribute("viewBox", `0 0 ${w} ${h}`);
     seams.innerHTML =
       [0, w].map((x) => Array.from({ length: 14 }, (_, i) =>
@@ -119,14 +169,14 @@
 
     // the name, kept well inside the flap: never across its edge or the stamp
     const title = $("cover-title");
-    const line = $("cover-line");
+    const under = $("cover-line");
     const mark = $("cover-mark");
     const stamp = $("cover-stamp");
     const size = wide ? Math.min(w * 0.135, h * 0.27) : Math.min(w * 0.205, h * 0.2);
     const titleTop = wide ? h * 0.15 : h * 0.32;
     title.style.fontSize = `${size}px`;
     title.style.top = `${titleTop}px`;
-    line.style.top = `${titleTop + size * 1.32}px`;
+    under.style.top = `${titleTop + size * 1.32}px`;
     mark.style.top = stamp.style.top = `${h * (wide ? 0.21 : 0.17)}px`;
     mark.style.width = `${wide ? Math.min(w * 0.145, 208) : Math.min(w * 0.33, 250)}px`;
     stamp.style.width = `${wide ? Math.min(w * 0.09, 130) : Math.min(w * 0.21, 160)}px`;
@@ -160,7 +210,7 @@
     const h = cover.clientHeight;
     const left = $("wax-left");
     const right = $("wax-right");
-    gsap.delayedCall(1.15, play, ["paper-slide-out"]);
+    gsap.delayedCall(0.65, play, ["paper-slide-out"]);
     gsap.set(flap, { transformPerspective: 2200 });
     // where "Dear you," is on the sheet, and where it belongs on the page
     const dear = $("cover-dear");
@@ -179,17 +229,17 @@
       .to(wax, { scale: 0.93, duration: 0.11, ease: "power1.in" }, 0)
       .set($("wax-whole"), { autoAlpha: 0 }, 0.11)
       .set([left, right], { autoAlpha: 1 }, 0.11)
-      .to(left, { x: -26, rotation: -13, duration: 0.3, ease: "power2.out" }, 0.11)
-      .to(right, { x: 26, rotation: 10, duration: 0.3, ease: "power2.out" }, 0.11)
-      .to(left, { x: -90, y: h * 0.5, rotation: -60, duration: 0.65, ease: "power2.in" }, 0.45)
-      .to(right, { x: 80, y: h * 0.5, rotation: 48, duration: 0.65, ease: "power2.in" }, 0.5)
-      .to(flap, { rotationX: 100, duration: 0.95, ease: "power2.in" }, 0.62)
-      .set(flap, { autoAlpha: 0 }, 1.57)
-      .to(sheet, { y: 0, duration: 0.8, ease: "power2.out" }, 1.25)
-      .to(pocket, { y: h * 0.75, duration: 0.9, ease: "power2.inOut" }, 1.75)
-      .to($("cover-page"), { scale: 1.5, duration: 0.9, ease: "power2.inOut" }, 1.8)
-      .to(dear, { ...home, transformOrigin: "0 0", duration: 0.9, ease: "power2.inOut" }, 1.8)
-      .to(cover, { autoAlpha: 0, duration: 0.45, ease: "power1.inOut" }, 2.65);
+      .to(left, { x: -26, rotation: -13, duration: 0.18, ease: "power2.out" }, 0.11)
+      .to(right, { x: 26, rotation: 10, duration: 0.2, ease: "power2.out" }, 0.11)
+      .to(left, { x: -90, y: h * 0.5, rotation: -60, duration: 0.5, ease: "power2.in" }, 0.28)
+      .to(right, { x: 80, y: h * 0.5, rotation: 48, duration: 0.5, ease: "power2.in" }, 0.32)
+      .to(flap, { rotationX: 100, duration: 0.6, ease: "power2.in" }, 0.36)
+      .set(flap, { autoAlpha: 0 }, 0.96)
+      .to(sheet, { y: 0, duration: 0.55, ease: "power2.out" }, 0.76)
+      .to(pocket, { y: h * 0.75, duration: 0.65, ease: "power2.inOut" }, 1.05)
+      .to($("cover-page"), { scale: 1.5, duration: 0.65, ease: "power2.inOut" }, 1.08)
+      .to(dear, { ...home, transformOrigin: "0 0", duration: 0.65, ease: "power2.inOut" }, 1.08)
+      .to(cover, { autoAlpha: 0, duration: 0.32, ease: "power1.inOut" }, 1.65);
   }
 
   cover.addEventListener("click", open);

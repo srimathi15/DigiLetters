@@ -109,6 +109,16 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   cross the flap's edge. Reduced motion: a fade.
 - The note: every sentence is copied word for word from about.html; never write
   new ones.
+- The visitor's line (#my-line, max 60): written once, shown at every stop the
+  way that century sent it (`.piece-*`, [data-line]). It stays in the browser
+  (sessionStorage `homeLine`); script.js puts it on an empty letter only, never
+  on a letter in progress. Every stop answers the same question: what would have
+  happened to your line? Keep it that way when a stop is added.
+- Order: note, history, "And today, like this", the envelope.
+- Speed: the opening is about 2 s. Moving layers have will-change and keep their
+  shadows on an inner `.cover-shade`; a filter on the moving layer itself makes
+  it stutter. The cover uses small webp copies in assets/ui/cover, and
+  templates.html shows assets/ui/papers, not the full papers.
 - "The long way round": eight stops in the history of letters, each with a real
   object and a postmark to tap. Tapped postmarks are printed on the last
   envelope; nothing is saved. Facts and sources: assets/CREDITS.md. Check a

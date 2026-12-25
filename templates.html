@@ -14,6 +14,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
   <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/pinyon-script.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/special-elite.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="src/output.css">
   <title>Choose your paper · DigiLetters</title>
@@ -61,7 +63,7 @@
     <div class="mt-8 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
       <button type="button" data-template="assets/templates/Paper-plain.jpg" aria-pressed="false"
         class="group flex flex-col items-stretch justify-start p-1.5 text-left aria-pressed:ring-1 aria-pressed:ring-rouge sm:p-2.5">
-        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/templates/Paper-plain.jpg')">
+        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/ui/papers/plain.webp')">
           <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
           <span class="absolute right-2 top-2 hidden bg-rouge px-2 py-0.5 font-type text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
         </span>
@@ -70,7 +72,7 @@
       </button>
       <button type="button" data-template="assets/templates/Paper-floral.jpg" aria-pressed="false"
         class="group flex flex-col items-stretch justify-start p-1.5 text-left aria-pressed:ring-1 aria-pressed:ring-rouge sm:p-2.5">
-        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/templates/Paper-floral.jpg')">
+        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/ui/papers/floral.webp')">
           <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
           <span class="absolute right-2 top-2 hidden bg-rouge px-2 py-0.5 font-type text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
         </span>
@@ -79,7 +81,7 @@
       </button>
       <button type="button" data-template="assets/templates/Paper-ornate.jpg" aria-pressed="false"
         class="group flex flex-col items-stretch justify-start p-1.5 text-left aria-pressed:ring-1 aria-pressed:ring-rouge sm:p-2.5">
-        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/templates/Paper-ornate.jpg')">
+        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/ui/papers/ornate.webp')">
           <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
           <span class="absolute right-2 top-2 hidden bg-rouge px-2 py-0.5 font-type text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
         </span>
@@ -88,7 +90,7 @@
       </button>
       <button type="button" data-template="assets/templates/Paper-speckled.jpg" aria-pressed="false"
         class="group flex flex-col items-stretch justify-start p-1.5 text-left aria-pressed:ring-1 aria-pressed:ring-rouge sm:p-2.5">
-        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/templates/Paper-speckled.jpg')">
+        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/ui/papers/speckled.webp')">
           <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
           <span class="absolute right-2 top-2 hidden bg-rouge px-2 py-0.5 font-type text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
         </span>
@@ -97,7 +99,7 @@
       </button>
       <button type="button" data-template="assets/templates/Paper-blotchy.jpg" aria-pressed="false"
         class="group flex flex-col items-stretch justify-start p-1.5 text-left aria-pressed:ring-1 aria-pressed:ring-rouge sm:p-2.5">
-        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/templates/Paper-blotchy.jpg')">
+        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/ui/papers/blotchy.webp')">
           <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
           <span class="absolute right-2 top-2 hidden bg-rouge px-2 py-0.5 font-type text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
         </span>
@@ -106,7 +108,7 @@
       </button>
       <button type="button" data-template="assets/templates/Paper-crumpled.jpg" aria-pressed="false"
         class="group flex flex-col items-stretch justify-start p-1.5 text-left aria-pressed:ring-1 aria-pressed:ring-rouge sm:p-2.5">
-        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/templates/Paper-crumpled.jpg')">
+        <span class="relative block aspect-[5/6] bg-cover bg-center shadow-paper outline-1 outline-offset-4 outline-rouge group-hover:outline" style="background-image: url('assets/ui/papers/crumpled.webp')">
           <span class="absolute left-[9%] top-[8%] font-caveat text-lg text-ink sm:text-2xl">Dear…</span>
           <span class="absolute right-2 top-2 hidden bg-rouge px-2 py-0.5 font-type text-[0.7rem] text-parch group-aria-pressed:inline-block">Selected</span>
         </span>

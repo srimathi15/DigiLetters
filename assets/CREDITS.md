@@ -71,10 +71,12 @@ under all of them is from the folded letter listed above.
 
 ## Where the history facts come from
 
-- Clay letters and envelopes: https://halshs.archives-ouvertes.fr/halshs-02996202v1/file/Michel_2020_KIM3_Chap10.pdf
-- Paying to receive, the extra sheet, the Penny Black: https://postalmuseum.si.edu/exhibition/the-queen%E2%80%99s-own-postal-reforms-that-transformed-the-mail/mulready-stationery
-- Pigeon post: https://postalmuseum.si.edu/exhibition/victory-mail-introducing-v-mail/microfilm-models-precursors-of-v-mail
-- Owney: https://postalmuseum.si.edu/owney
+- Clay letters, seals and breaking the envelope: https://www.csmc.uni-hamburg.de/publications/mesopotamia/2017-06-30.html and https://www.nature.com/articles/s40494-026-02568-7
+- An envelope charged as an extra sheet: https://news.usps.com/2017/05/09/signed-sealed-delivered
+- The receiver usually paying: https://stamps.org/news/news-archives/c/collecting-insights/cat/postal-history/post/fractional-postal-rates-during-the-u-s-stampless-period
+- Penny post and the joke envelopes: https://postalmuseum.si.edu/exhibition/the-queen%E2%80%99s-own-postal-reforms-that-transformed-the-mail/mulready-stationery
+- Pigeon post, the lantern and the copying out: https://postalmuseum.si.edu/exhibition/victory-mail-introducing-v-mail/microfilm-models-precursors-of-v-mail and https://www.historyofinformation.com/detail.php?id=2072
+- Owney, 1888 to 1897: https://postalmuseum.si.edu/owney
+- The upside-down plane, one sheet, $24: https://www.smithsonianmag.com/history/the-inverted-jenny-118064528/
 - V-Mail sacks: https://postalmuseum.si.edu/exhibition/victory-mail-introducing-v-mail/how-did-v-mail-stack-up
 - First email: https://en.wikipedia.org/wiki/Ray_Tomlinson
-- Not looked up again, from general knowledge: breaking the clay to read the letter, the upside-down plane sheet

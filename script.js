@@ -403,6 +403,18 @@ if (editor) {
   if (savedDraft) {
     editor.value = savedDraft;
   }
+  // a line written on the home page starts an empty letter, never a letter in progress
+  try {
+    const homeLine = (sessionStorage.getItem('homeLine') || '').slice(0, 60);
+    sessionStorage.removeItem('homeLine');
+    if (homeLine && !letterInProgress()) {
+      editor.value = homeLine;
+      localStorage.setItem('letterDraft', homeLine);
+      markEdited();
+    }
+  } catch {
+    /* no session storage: the letter starts empty */
+  }
   window.DigiCanvas?.updateDocHeight?.();
 }
 
