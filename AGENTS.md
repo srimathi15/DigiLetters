@@ -91,7 +91,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   extra bottom padding so their fixed phone bars do not cover it.
 - Under the footer links, on every page: "By Srimathi, who also prints The Bedroom
   Broadcast", the owner's portfolio, https://bedroom-broadcast.vercel.app/ (new tab,
-  rel noopener).
+  rel noopener). Also in the P.P.S. of the about letter, at the owner's request.
 - Public contact (the only two): Instagram
   https://www.instagram.com/__theskyediaries__/ (new tab, rel noopener) and
   mailto:srimathiravichandran115@gmail.com. No donations.
