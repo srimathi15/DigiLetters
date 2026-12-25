@@ -41,32 +41,40 @@ The repository is private for now. The owner plans to make it public after their
 checks are done; only the owner changes this. No public source-code link until then.
 
 ## Aesthetic
-Vintage, candlelit, botanical, parchment textures. Warm ambers, soft
-shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
-- Headings: Cormorant Garamond (`font-display`)
-- Interface text and buttons: Special Elite (`font-type`)
+A real old letter and an old magazine page, with a small Y2K wink. Flat cream
+paper and one red printing ink (rouge). Big red script titles, small typewriter
+labels, straight columns, thin rules, plenty of empty paper. The owner rejected
+the earlier dark wood look as "AI": no glowing wood, no glass cards, no pills or
+rounded corners, no tilted papers, no scroll-pinned animation, no invented
+"vintage" pictures. Use real public domain objects (assets/CREDITS.md).
+- Page titles (h1): Pinyon Script (`font-script`), always rouge
+- Headings: Libre Caslon Condensed (`font-display`)
+- Reading text: Libre Caslon Text (`font-body`, the body default)
+- Labels, links and buttons: Special Elite (`font-type`)
 - Letter fonts: Caveat, Homemade Apple, Shadows Into Light, Kalam,
   Dancing Script, Cedarville Cursive, La Belle Aurore
-- Colours live in tailwind.config.js (parch, cream, tan, brass, walnut,
-  desk, ink, oxblood, rose, sage)
+- Colours live in tailwind.config.js. Page: paper, leaf (lighter sheet), rouge,
+  ink, parch (text on rouge). The rest belong to letters and older parts.
+- Y2K touches stay few: the mail window and the 88 x 31 badges on the home page.
 
 ## Styling rules
 - Use Tailwind utility classes in the HTML.
 - A small set of shared classes lives in src/input.css (`.site-header`,
-  `.site-logo`, `.nav-link`, `.quiet-link`, `.site-footer`, `.about-letter`, `.panel`, `.eyebrow`, `.btn`, `.btn-primary`, `.btn-dark`,
-  `.tool-btn`, `.font-choice`, `.letter-ink`, and the desk background on
+  `.site-logo`, `.nav-link`, `.quiet-link`, `.site-footer`, `.about-letter`, `.panel`, `.eyebrow`, `.btn`, `.btn-primary`,
+  `.tool-btn`, `.font-choice`, `.letter-ink`, and the paper background on
   `body`). Reuse them; add new shared classes
   there only when several pages need the same look.
 - All fonts are self-hosted in assets/fonts and loaded by
   assets/fonts/fonts.css. Do not add Google Fonts links.
 - Every page has the same <head> block (viewport, favicon, fonts.css,
-  src/output.css), the same site header and the same footer.
+  src/output.css), the same site header and the same footer. The home page has
+  its own top line instead of the header, because its title is the logo.
 - Header: logo (home) on the left, "Behind the Letters" (about.html,
   `.nav-link`, aria-current="page" on the about page) on the right. There is
   no header "Write a letter" button; each page has its own main action.
 - Footer (`.site-footer`): DigiLetters, "Made for slow, kind words.", links
   to Behind the Letters, Instagram and Email. write and seal add
-  `pb-28 sm:pb-10` so their fixed phone bars do not cover it.
+  extra bottom padding so their fixed phone bars do not cover it.
 - Public contact (the only two): Instagram
   https://www.instagram.com/__theskyediaries__/ (new tab, rel noopener) and
   mailto:srimathiravichandran115@gmail.com. No donations.
@@ -91,16 +99,14 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
   from JavaScript must be written out in full so Tailwind can find them.
 
 ## The home page
-- index.html + home.js. The page is the desk itself: no hero picture, no dark
-  boxes, no step cards. Styles: `.home-*`, `.btn-stamp` (main action, cut like
-  a postage stamp) and `.paper-label` in src/input.css.
-- The note: a sealed envelope that opens on the shared stage. Every sentence in
-  it is copied word for word from about.html; never write new ones.
-- The making (#how): one sample letter is written, decorated, folded and sealed
-  as the page scrolls (GSAP timeline scrubbed by scroll, no plugin). It is built
-  on the first scroll, to keep the first load under 1.5 MB.
-- Reduced motion or no GSAP: quick fade or open note, and a still letter with
-  all four steps listed.
+- index.html + home.js. Styles: `.home-*`, `.mail-*`, `.mag-*`, `.web-badge` in
+  src/input.css.
+- First screen: the back of a big envelope (SVG flap), the name in script, the
+  wax seal, one button.
+- The note: a sealed envelope inside a small mail window. It opens on the shared
+  stage. Every sentence in it is copied word for word from about.html; never
+  write new ones. Reduced motion: quick fade. No GSAP: already open.
+- "How a letter gets made": a magazine page with a dotted photograph.
 - assets/ui/papers/*.webp: small copies of the six papers. Remake them if a
   paper changes.
 
@@ -213,11 +219,16 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 
 ## Assets
 - assets/templates: 6 letter papers (Paper-*.jpg)
-- assets/stickers: sticker library, listed in stickers.json
+- assets/stickers: sticker library, listed in stickers.json (tab names are in
+  sticker-picker.js). thumbs/ holds a small webp per listed sticker for the
+  drawer; add one for every new sticker. Folders no longer listed (postage,
+  botanical, doodles, ephemera) must stay: letters already sent use them.
+- assets/ui/print: dotted photographs, old covers and the paper grain
+- assets/ui/frames: tiny frame previews for the desk only
+- assets/CREDITS.md: where every real object came from (all CC0)
 - assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json
 - assets/seal: 4 wax seals, each whole + two cracked halves
-- assets/ui: desk background, icons/ (128 px), logo-seal.png (header logo),
-  photo frame, photo corner, voice tag (kept for the planned photos and
+- assets/ui: og-letter.jpg (link preview), icons/ (128 px), photo frame, photo corner, voice tag (kept for the planned photos and
   voice note), hero,
   favicons, link previews, "letter not found" envelopes
 - assets/sounds: paper-slide-in/out, wax-press, wax-crack (CC0)
@@ -226,8 +237,8 @@ shadows. Handwritten/typewriter font pairing. Never sterile or corporate.
 
 ## Pages
 - about.html "Behind the Letters": the page is a letter on Paper-plain.jpg
-  (`.about-letter`, flowing text, not the 500 x 600 canvas), with washi
-  tape, a bird stamp and a fern. Story text is approved by the owner; do not
+  (`.about-letter`, flowing text, not the 500 x 600 canvas), with a real
+  stamp and postmark. Story text is approved by the owner; do not
   reword it or add personal details. Signed "— Srimathi". Then a
   "How your letters are kept" panel (removal requests by Instagram or email,
   no promised response time). The 30-day retention line is live: the nightly

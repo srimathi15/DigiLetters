@@ -16,13 +16,14 @@
 const STICKER_JSON_PATH = "assets/stickers/stickers.json";
 
 const CATEGORY_META = [
-  { key: "postage",    label: "Postage" },
-  { key: "seals",      label: "Wax Seals" },
-  { key: "fasteners",  label: "Fasteners" },
-  { key: "washi",      label: "Washi Tape" },
-  { key: "botanical",  label: "Botanical" },
-  { key: "doodles",    label: "Doodles" },
-  { key: "ephemera",   label: "Ephemera" },
+  { key: "post",       label: "Stamps & post" },
+  { key: "flowers",    label: "Flowers & birds" },
+  { key: "valentines", label: "Valentines" },
+  { key: "marks",      label: "Postmarks" },
+  { key: "trims",      label: "Ribbons & buttons" },
+  { key: "washi",      label: "Tape" },
+  { key: "fasteners",  label: "Bows & clips" },
+  { key: "seals",      label: "Wax" },
 ];
 
 const STYLE_ID = "sticker-picker-styles";
@@ -36,16 +37,12 @@ function injectStyles() {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(253, 246, 232, 0.96);
-      border: 1px solid #c9a876;
-      font-family: inherit;
+      font-family: 'Special Elite', monospace;
     }
     .dl-tabs {
       display: flex;
       flex-wrap: nowrap;
-      gap: 6px;
+      gap: 0 14px;
       overflow-x: auto;
       padding-bottom: 4px;
       scrollbar-width: thin;
@@ -56,25 +53,25 @@ function injectStyles() {
     .dl-tab {
       flex: 0 0 auto;
       min-height: 36px;
-      padding: 6px 12px;
-      border-radius: 999px;
+      min-width: 0;
+      padding: 6px 1px;
       font-size: 13px;
-      border: 1px solid #c9a876;
-      background: #fdf6e8;
-      color: #6b4423;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: #2b1d14;
       cursor: pointer;
       white-space: nowrap;
     }
-    .dl-tab:hover { background: #f3e4c4; }
+    .dl-tab:hover { color: #a5121d; }
     .dl-tab.active {
-      background: #6b4423;
-      color: #fdf6e8;
-      border-color: #6b4423;
+      color: #a5121d;
+      border-color: #a5121d;
     }
     .dl-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
       max-height: 34vh;
       overflow-y: auto;
       padding-top: 4px;
@@ -86,15 +83,14 @@ function injectStyles() {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 68px;
-      padding: 6px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.7);
-      border: 1px solid #e8d3a9;
+      height: 100px;
+      padding: 8px;
+      background: #f2eadc;
+      border: 1px solid #fbf6eb;
       cursor: grab;
       touch-action: none;
     }
-    .dl-thumb:hover { border-color: #a97b3f; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+    .dl-thumb:hover { border-color: #a5121d; }
     .dl-thumb img {
       max-height: 100%;
       max-width: 100%;
@@ -234,13 +230,16 @@ function enableThumbPointerPlace(wrapper, img, payload) {
 function buildStickerThumb(sticker, categoryKey) {
   const wrapper = document.createElement("div");
   wrapper.className = "dl-thumb";
-  wrapper.title = sticker.name;
+  const label = sticker.name.replace(/^(post|mark|flower|love|trim)-/, "").replace(/-/g, " ");
+  wrapper.title = label;
 
   const payload = { ...sticker, category: categoryKey };
 
   const img = document.createElement("img");
-  img.src = sticker.file;
-  img.alt = sticker.name;
+  // the drawer shows a small copy; the letter gets the full sticker
+  img.onerror = () => { img.onerror = null; img.src = sticker.file; };
+  img.src = `assets/stickers/thumbs/${sticker.name}.webp`;
+  img.alt = label;
   img.draggable = true;
   img.dataset.stickerName = sticker.name;
   img.dataset.stickerCategory = categoryKey;

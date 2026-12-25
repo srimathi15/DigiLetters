@@ -6,71 +6,55 @@
    matches; everything else stays as Tailwind utilities in the HTML. */
 
 @layer base {
-  html.home-page {
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html.home-page {
-      scroll-behavior: auto;
-    }
-  }
   body {
-    @apply min-h-screen bg-desk font-type text-cream antialiased;
+    @apply min-h-screen bg-paper font-body text-[0.95rem] text-ink antialiased;
+    background-image: url("../assets/ui/print/paper-grain.webp");
+    background-size: 512px;
   }
-  /* The walnut desk stays still while the page scrolls. A fixed layer is
-     used instead of background-attachment: fixed, which phones ignore. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: #2A1C12 url("../assets/ui/bg-desk.jpg") center / cover no-repeat;
+  /* page titles are written, everything under them is printed */
+  h1 {
+    @apply font-script font-normal text-rouge;
   }
-  h1, h2, h3 {
-    @apply font-display font-semibold text-parch;
+  h2, h3 {
+    @apply font-display font-normal text-rouge;
   }
   a {
-    @apply text-cream;
+    @apply text-rouge;
+  }
+  ::selection {
+    background: #f3b9b4;
   }
   :focus-visible {
-    outline: 2px solid #C9A876;
+    outline: 2px solid #A5121D;
     outline-offset: 3px;
-  }
-
-  html.home-page {
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html.home-page {
-      scroll-behavior: auto;
-    }
   }
 }
 
 @layer components {
   /* top bar on every page */
   .site-header {
-    @apply mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6;
+    @apply mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6;
   }
   .site-logo {
-    @apply flex items-center gap-2 font-display text-2xl font-semibold text-parch no-underline;
+    @apply inline-flex min-h-[44px] items-center font-script text-[1.9rem] leading-none text-rouge no-underline;
   }
-  /* header link (replaces the old duplicate "Write a letter" button) */
   .nav-link {
-    @apply inline-flex min-h-[44px] items-center text-right font-type text-sm text-cream underline-offset-4 hover:text-parch hover:underline aria-[current=page]:text-parch aria-[current=page]:underline;
+    @apply inline-flex min-h-[44px] items-center text-right font-type text-sm text-ink underline-offset-4 hover:text-rouge hover:underline aria-[current=page]:text-rouge aria-[current=page]:underline;
   }
   /* quiet text-style control (Replay the opening, Write another letter) */
   .quiet-link {
-    @apply inline-flex min-h-[44px] items-center justify-center px-3 font-type text-sm text-tan underline decoration-tan/60 underline-offset-4 transition-colors hover:text-parch hover:decoration-parch disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center px-3 font-type text-sm text-rouge underline decoration-rouge/40 underline-offset-4 transition-colors hover:decoration-rouge disabled:opacity-50;
   }
   /* shared footer */
   .site-footer {
-    @apply mx-auto mt-10 max-w-6xl px-4 pb-10 pt-6 text-center text-xs text-tan;
+    @apply mx-auto mt-16 max-w-6xl px-4 pb-10 text-center font-type text-xs text-ink;
+  }
+  .site-footer::before {
+    content: "";
+    @apply mx-auto mb-7 block border-t border-dashed border-rouge/60;
   }
   .site-footer a {
-    @apply inline-flex min-h-[40px] items-center text-cream underline decoration-tan/50 underline-offset-4 hover:text-parch;
+    @apply inline-flex min-h-[40px] items-center text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge;
   }
 
   /* Behind the Letters: the page is itself a letter on paper. Text flows
@@ -78,57 +62,45 @@
   .about-letter {
     @apply relative mx-auto w-full max-w-[40rem] text-ink shadow-paper;
     background: #f3ead8 url("../assets/templates/Paper-plain.jpg") center top / cover;
-    padding: 3.75rem 1.5rem 3rem;
+    padding: 2.5rem 1.5rem 3rem;
   }
   @media (min-width: 640px) {
-    .about-letter { padding: 4.75rem 3.75rem 3.75rem; }
+    .about-letter { padding: 3.25rem 3.75rem 3.75rem; }
   }
   .about-letter .about-body {
-  font-family: 'La Belle Aurore', cursive;
-  font-size: 1.25rem;
-  line-height: 1.8;
-}
-
-@media (min-width: 640px) {
-  .about-letter .about-body {
-    font-size: 1.375rem;
+    font-family: 'La Belle Aurore', cursive;
+    font-size: 1.25rem;
+    line-height: 1.8;
   }
-}
+  @media (min-width: 640px) {
+    .about-letter .about-body { font-size: 1.375rem; }
+  }
   .about-letter .about-body p + p { margin-top: 1rem; }
   .about-letter a {
-    @apply text-oxblood underline decoration-oxblood/50 underline-offset-4 hover:decoration-oxblood;
-  }
-  .about-deco {
-    @apply pointer-events-none absolute select-none;
+    @apply text-rouge underline decoration-rouge/50 underline-offset-4 hover:decoration-rouge;
   }
 
-  /* dark glass panel that sits on the desk */
+  /* a lighter sheet with a printed rule round it, like a form */
   .panel {
-    @apply rounded-2xl border border-tan/25 bg-[rgba(30,19,11,0.62)] p-5 sm:p-7;
-    backdrop-filter: blur(2px);
+    @apply border border-rouge/60 bg-leaf p-5 sm:p-7;
   }
 
-  /* small uppercase label above headings */
+  /* typed line above a title */
   .eyebrow {
-    @apply text-xs uppercase tracking-[0.14em] text-tan;
+    @apply font-type text-sm text-ink;
   }
 
-  /* buttons */
+  /* buttons: printed labels */
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-tan bg-parch px-5 py-2 font-type text-base text-ink no-underline transition duration-150 hover:bg-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[46px] items-center justify-center gap-2 border border-rouge bg-leaf px-5 py-2 font-type text-base leading-tight text-rouge no-underline transition-colors duration-150 hover:bg-[#f7dcd6] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply border-oxblood bg-oxblood text-parch hover:bg-[#661925];
+    @apply bg-rouge text-parch hover:bg-[#860d17];
+    box-shadow: inset 0 0 0 3px #A5121D, inset 0 0 0 4px rgba(253, 246, 232, 0.75);
   }
-  .btn-dark {
-    @apply border-walnut bg-walnut text-parch hover:bg-[#5a391d];
-  }
-  /* small square-ish tool button with an icon (write page toolbar) */
+  /* one tool in the strip above the letter */
   .tool-btn {
-    @apply inline-flex min-h-[44px] items-center gap-2 rounded-full border border-tan/60 bg-parch/95 px-3 py-2 text-sm text-ink transition hover:bg-cream aria-pressed:border-oxblood aria-pressed:bg-cream;
-  }
-  .tool-btn img {
-    @apply h-6 w-6;
+    @apply inline-flex min-h-[44px] flex-auto items-center justify-center gap-1.5 bg-leaf px-2.5 py-2 font-type text-sm text-ink transition-colors hover:bg-[#f7dcd6] hover:text-rouge aria-expanded:bg-rouge aria-expanded:text-parch disabled:text-ink/50;
   }
 
   /* The handwriting on the letter. Each font gets its own size and
@@ -182,10 +154,10 @@
   .letter-ink.font-aurore.text-size-large     { font-size: 24px; line-height: 1.7;  }
   /* font picker buttons, each written in its own font */
   .font-choice {
-    @apply min-h-[44px] truncate rounded-xl border border-tan/50 bg-white/50 px-2 text-xl leading-tight text-ink transition hover:bg-cream aria-pressed:border-2 aria-pressed:border-oxblood aria-pressed:bg-cream;
+    @apply min-h-[48px] truncate border border-ink/25 bg-leaf px-2 text-2xl leading-tight text-ink transition-colors hover:border-rouge aria-pressed:border-rouge aria-pressed:text-rouge aria-pressed:ring-1 aria-pressed:ring-rouge;
   }
-  .font-choice.font-apple { @apply text-sm; }
-  .font-choice.font-kalam { @apply text-lg; }
+  .font-choice.font-apple { @apply text-base; }
+  .font-choice.font-kalam { @apply text-xl; }
   .letter-ink::placeholder { color: rgba(43, 29, 20, 0.45); }
 }
 
@@ -195,10 +167,10 @@
     @apply pointer-events-none absolute left-0 top-[700px] h-[1200px] w-[1200px] select-none;
   }
   .choice-card {
-    @apply flex flex-col items-center gap-1 rounded-xl border border-tan/40 bg-white/5 p-2 text-sm text-cream transition hover:border-tan aria-pressed:border-2 aria-pressed:border-parch aria-pressed:bg-white/15;
+    @apply flex flex-col items-center gap-1 border border-ink/20 bg-paper p-2 font-type text-sm text-ink transition-colors hover:border-rouge aria-pressed:border-rouge aria-pressed:text-rouge aria-pressed:ring-1 aria-pressed:ring-rouge;
   }
   .seal-choice {
-    @apply flex aspect-square items-center justify-center rounded-full border border-tan/40 bg-white/5 p-1.5 transition hover:border-tan aria-pressed:border-2 aria-pressed:border-parch aria-pressed:bg-white/15;
+    @apply flex aspect-square items-center justify-center border border-ink/20 bg-paper p-1.5 transition-colors hover:border-rouge aria-pressed:border-rouge aria-pressed:ring-1 aria-pressed:ring-rouge;
   }
   .seal-choice img {
     @apply h-full w-full object-contain;
@@ -225,7 +197,7 @@
   }
   /* recipient page: invisible button over the envelope, with a clear focus ring */
   .open-btn {
-    @apply cursor-pointer rounded-lg bg-transparent outline-none focus-visible:ring-4 focus-visible:ring-parch/70 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent;
+    @apply cursor-pointer rounded-lg bg-transparent outline-none focus-visible:ring-4 focus-visible:ring-rouge/70 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent;
     -webkit-tap-highlight-color: transparent;
   }
   /* the wax glows softly to invite the first tap */
@@ -233,8 +205,8 @@
     animation: dl-glow 2.4s ease-in-out 1.2s infinite;
   }
   @keyframes dl-glow {
-    0%, 100% { filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.5)); }
-    50% { filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 28px rgba(255, 214, 150, 0.55)); }
+    0%, 100% { filter: drop-shadow(0 10px 10px rgba(60, 25, 15, 0.4)); }
+    50% { filter: drop-shadow(0 10px 10px rgba(60, 25, 15, 0.4)) drop-shadow(0 0 28px rgba(190, 30, 40, 0.5)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .seal-invite { animation: none; }
@@ -252,14 +224,14 @@
   }
   /* the read-only link box on the seal page */
   .link-field {
-    @apply block w-full rounded-xl border border-tan/50 bg-parch px-3 py-3 font-type text-sm text-ink outline-none focus:border-oxblood focus:ring-2 focus:ring-oxblood/30;
+    @apply block w-full border border-rouge/60 bg-white/70 px-3 py-3 font-type text-sm text-ink outline-none focus:border-rouge focus:ring-1 focus:ring-rouge;
   }
   /* calm problem message (sending failed) */
   .send-error {
-    @apply rounded-xl border border-[#d8a27a]/50 bg-black/30 px-4 py-3 text-sm leading-relaxed text-cream;
+    @apply border-l-4 border-rouge bg-[#f7dcd6] px-4 py-3 text-sm leading-relaxed text-ink;
   }
   .sound-btn {
-    @apply min-h-[36px] rounded-full border border-tan/50 px-3 text-xs text-tan transition hover:border-tan aria-pressed:text-parch;
+    @apply min-h-[36px] px-2 font-type text-xs text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-rouge;
   }
   /* halves of the folding letter (seal page) */
   .fold-half {
@@ -335,16 +307,16 @@
 /* frame choices in the desk's photo frame panel: a tiny photo inside each frame */
 .frame-choice { position:relative;display:block;width:30px;height:39px;border-radius:4px;outline-offset:2px;opacity:.7;transition:opacity .15s,transform .15s; }
 .frame-choice:hover { opacity:1; }
-.frame-choice[aria-pressed="true"] { opacity:1;outline:2px solid #C9A47A;transform:translateY(-1px); }
-.frame-choice:focus-visible { outline:2px solid #FDF6E8; }
+.frame-choice[aria-pressed="true"] { opacity:1;outline:2px solid #A5121D; }
+.frame-choice:focus-visible { outline:2px solid #2B1D14; }
 .frame-choice-photo { position:absolute;background:linear-gradient(#9fb9cc 55%,#6f8f6a 55%); }
 .dl-photo-read { position:absolute; }
 .media-tools audio { width:100%;height:44px; }
-meter { height:6px; border-radius:9999px; accent-color:#C9A876; }
-meter::-webkit-meter-bar { background: rgba(0,0,0,0.35); border-radius: 9999px; border: none; }
-meter::-webkit-meter-optimum-value { background: #C9A876; border-radius: 9999px; }
-meter::-moz-meter-bar { background: #C9A876; border-radius: 9999px; }
-.voice-letter { margin:1rem auto;max-width:40rem;padding:1rem;border:1px solid rgba(196,164,119,.4);border-radius:1rem;background:rgba(30,19,11,.8); }
+meter { height:6px; border-radius:9999px; accent-color:#A5121D; }
+meter::-webkit-meter-bar { background: rgba(43,29,20,0.18); border-radius: 0; border: none; }
+meter::-webkit-meter-optimum-value { background: #A5121D; }
+meter::-moz-meter-bar { background: #A5121D; }
+.voice-letter { margin:1rem auto;max-width:40rem;padding:1rem;border:1px solid rgba(165,18,29,.6);background:#FBF6EB; }
 .voice-letter audio { width:100%;height:44px; }
 
 /* Voice tag placed on the letter paper */
@@ -359,40 +331,55 @@ meter::-moz-meter-bar { background: #C9A876; border-radius: 9999px; }
 .dl-voice-delete { top:calc(-11px * var(--inv, 1));right:calc(-11px * var(--inv, 1));background:#7A1F2B;color:#FDF6E8;border:calc(2px * var(--inv, 1)) solid #FDF6E8;cursor:pointer; }
 
 
-/* ---------- home page: the desk ---------- */
+/* ---------- home page: a letter you can walk into ---------- */
 @layer components {
-  /* main action, cut like a postage stamp */
-  .btn-stamp {
-    @apply relative isolate inline-flex min-h-[56px] items-center justify-center px-9 font-type text-lg text-parch no-underline transition-transform duration-150 hover:-rotate-1 active:scale-[0.98];
+  /* 1. the first screen is the back of a big envelope */
+  .home-envelope {
+    @apply relative isolate overflow-hidden;
+    --flap: min(58vw, 78svh);
   }
-  .btn-stamp::before {
-    --r: 4px;
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(#7A1F2B, #7A1F2B) center / calc(100% - 16px) calc(100% - 16px) no-repeat, #F3E7D0;
-    -webkit-mask:
-      radial-gradient(circle, transparent 55%, #000 58%) calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3) round,
-      linear-gradient(#000, #000) center / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3) no-repeat;
-    mask:
-      radial-gradient(circle, transparent 55%, #000 58%) calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3) round,
-      linear-gradient(#000, #000) center / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3) no-repeat;
+  @media (min-width: 640px) { .home-envelope { --flap: min(74vw, 78svh); min-height: calc(var(--flap) + 2.5rem); } }
+  .home-flap {
+    @apply pointer-events-none absolute left-0 top-0 -z-10 block w-full;
+    height: var(--flap);
+    filter: drop-shadow(0 2px 2px rgba(80, 45, 25, 0.3)) drop-shadow(0 10px 16px rgba(80, 45, 25, 0.22));
   }
-  /* a scrap of paper with a few handwritten words */
-  .paper-label {
-    @apply pointer-events-none bg-cream px-3 py-1 text-ink shadow-paper;
-    font-family: "La Belle Aurore", cursive;
-    font-size: 1.35rem;
-    line-height: 1.4;
+  .home-title {
+    @apply whitespace-nowrap text-center leading-[0.8];
+    font-size: min(22vw, 34svh);
   }
-  /* the lamp is turned down a little here, so words on bare wood stay readable */
-  .home-page body::before {
-    background-image: linear-gradient(rgba(24, 14, 7, 0.45), rgba(24, 14, 7, 0.3)), url("../assets/ui/bg-desk.jpg");
+  .home-corner {
+    @apply font-type text-xs leading-relaxed text-ink sm:text-sm;
   }
-  .home-loose {
-    @apply pointer-events-none absolute select-none;
-    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5));
+  .home-corner b { @apply font-normal text-rouge; }
+  .home-below { @apply grid grid-cols-2 items-start gap-x-4; }
+  .home-centre { @apply order-first col-span-2; }
+  .home-left { @apply mt-9 max-w-[15rem]; }
+  .home-right { @apply mt-9 justify-self-end; }
+  .home-wax { @apply mx-auto block w-[6.5rem] sm:w-[8.5rem]; }
+  .home-wax img { @apply block h-auto w-full; filter: drop-shadow(0 6px 6px rgba(80, 25, 15, 0.4)); }
+  @media (min-width: 900px) {
+    .home-below { @apply grid-cols-[1fr_24rem_1fr] gap-x-10; }
+    .home-centre { @apply order-none col-span-1; }
+    .home-left { @apply mt-24 max-w-[19rem]; }
+    .home-right { @apply mt-20; }
+  }
+  .home-scrap { @apply block h-auto select-none; }
+
+  /* 2. the note arrives in a little window, the way mail used to */
+  .mail-window {
+    @apply border-2 border-rouge bg-leaf;
+    box-shadow: 5px 5px 0 rgba(165, 18, 29, 0.18);
+  }
+  .mail-bar {
+    @apply flex items-center justify-between gap-3 bg-rouge px-3 py-1.5 font-type text-sm text-parch;
+  }
+  .mail-buttons { @apply flex gap-1; }
+  .mail-buttons i {
+    @apply flex h-[18px] w-[18px] items-center justify-center bg-leaf font-type text-xs not-italic leading-none text-rouge;
+  }
+  .mail-status {
+    @apply grid min-h-[46px] items-center border-t border-rouge/50 px-3 font-type text-xs text-ink;
   }
   /* window onto the 1200 px envelope stage: 1200 x 1400 of it is shown */
   .home-frame {
@@ -403,50 +390,29 @@ meter::-moz-meter-bar { background: #C9A876; border-radius: 9999px; }
   .home-stage {
     @apply absolute left-0 top-0 h-[1900px] w-[1200px] origin-top-left;
   }
-  .home-steps {
-    @apply mt-6 space-y-6;
-  }
-  .home-steps h3 { @apply text-2xl text-cream/70 transition-colors duration-300 sm:text-3xl; }
-  .home-steps p { @apply mt-1 max-w-[24rem] text-sm leading-relaxed text-cream; }
-  .home-making-stage { @apply relative mx-auto mt-8 w-full max-w-[25rem]; }
 
-  .home-making:not(.is-live) { @apply py-16; }
-  /* with motion: the section is tall and its contents stay put while it scrolls */
-  .home-making.is-live { height: 460vh; }
-  .home-making.is-live .home-making-pin {
-    @apply sticky top-0 flex h-screen flex-col justify-center;
-    height: 100svh;
+  /* 3. the magazine page */
+  .mag-photo { @apply block h-full w-full object-cover; }
+  .mag-caption { @apply mt-1.5 font-display text-sm italic leading-snug text-ink; }
+  .mag-step h3 { @apply text-[1.65rem] leading-tight; }
+  .mag-step h3 span, .mark-pink {
+    background: linear-gradient(transparent 12%, #f6c6c0 12%, #f6c6c0 88%, transparent 88%);
+    @apply box-decoration-clone px-1 text-rouge;
   }
-  .home-making.is-live .home-making-stage {
-    margin-top: 0.75rem;
-    width: min(100%, 26rem, calc((100svh - 230px) * 0.857));
-  }
-  .home-making.is-live .home-steps { @apply relative order-last mt-3 h-[7.5rem] space-y-0; }
-  .home-making.is-live .home-making-words { display: contents; }
-  .home-making.is-live .home-steps li {
-    @apply absolute inset-x-0 top-0 opacity-0 transition-opacity duration-300;
-  }
-  .home-making.is-live .home-steps li.is-now { opacity: 1; }
-  .home-steps li.is-now h3 { @apply text-parch; }
+  .mag-step p { @apply mt-2 leading-relaxed; }
 
-  @media (min-width: 1024px) {
-    .home-making-pin { @apply grid grid-cols-[minmax(0,1fr)_minmax(0,34rem)] items-center gap-10; }
-    .home-making.is-live .home-making-pin { display: grid; }
-    .home-making-stage { @apply mt-0 max-w-none; }
-    .home-making.is-live .home-making-words { display: block; }
-    .home-making.is-live .home-making-stage { width: min(100%, calc((100svh - 60px) * 0.857)); margin-top: 0; }
-    .home-making.is-live .home-steps { @apply mt-10 h-auto space-y-7; }
-    .home-making.is-live .home-steps li { position: static; opacity: 1; }
-    .home-steps p { @apply text-cream/90 transition-colors duration-300; }
-    .home-steps li.is-now p { @apply text-cream; }
-  }
-
+  /* 4. six papers in a row, straight, like a sample card */
   .home-sheets {
-    @apply mt-8 flex flex-wrap items-start justify-center gap-y-3 px-4 sm:mt-10 sm:flex-nowrap;
+    @apply grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6 sm:gap-x-4;
   }
-  .home-sheet {
-    @apply h-auto w-[35%] max-w-[17rem] shrink-0 shadow-paper transition-transform duration-300 sm:w-[21%];
-    margin-inline: -2.2%;
+  .home-sheets img { @apply block h-auto w-full shadow-paper; }
+  .home-sheets span { @apply mt-2 block font-type text-xs text-ink; }
+  .home-sheets a { @apply no-underline; }
+  .home-sheets a:hover span { @apply text-rouge underline underline-offset-4; }
+
+  /* tiny web buttons, 88 x 31 like the old days */
+  .web-badge {
+    @apply inline-flex h-[31px] w-[88px] items-center justify-center border text-center font-type text-[10px] leading-[1.15] no-underline;
+    border-color: #d98a86 #7d0a13 #7d0a13 #d98a86;
   }
-  .home-sheets:hover .home-sheet:hover { transform: translateY(-14px); }
 }

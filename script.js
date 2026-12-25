@@ -200,7 +200,7 @@ const savedTemplate = localStorage.getItem('selectedTemplate');
 
 // Show which paper is currently chosen on the template page
 templateCards.forEach(card => {
-  const isChosen = card.dataset.template === (savedTemplate || 'assets/templates/Paper-plain.jpg');
+  const isChosen = card.dataset.template === savedTemplate;
   card.setAttribute('aria-pressed', isChosen ? 'true' : 'false');
 });
 
@@ -310,7 +310,7 @@ if (fontBtn && fontTray) {
     if (traySectionFont) traySectionFont.classList.toggle('hidden', !isFont);
     if (traySectionLayout) traySectionLayout.classList.toggle('hidden', isFont);
     if (traySectionLabel) {
-      traySectionLabel.textContent = isFont ? 'Choose handwriting' : 'Letter formatting';
+      traySectionLabel.textContent = isFont ? 'Choose handwriting' : 'Size and alignment';
     }
   }
 
@@ -467,7 +467,7 @@ if (editor && sessionStorage.getItem('dlArrive') === 'unseal') {
       const field = document.createElement('input');
       field.readOnly = true;
       field.value = url;
-      field.className = 'mt-2 w-full rounded bg-parch/95 px-2 py-1 text-xs text-ink';
+      field.className = 'mt-2 w-full border border-rouge/60 bg-white/70 px-2 py-1 font-type text-xs text-ink';
       note.insertBefore(field, note.firstChild.nextSibling);
       field.focus();
       field.select();

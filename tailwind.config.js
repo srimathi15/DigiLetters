@@ -3,23 +3,29 @@ module.exports = {
   // Every HTML page and every JS file in the project root is scanned,
   // so classes added from JavaScript are compiled too.
   content: ["./*.html", "./*.js", "./src/**/*.{html,js}"],
+  // hover looks only where there is a real mouse, so taps never leave a button pink
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {
-        parch: "#FDF6E8",   // parchment panels
-        cream: "#F3E7D0",   // light text on the desk
-        tan: "#C9A876",     // borders, small labels
-        brass: "#A97B3F",   // accents
-        walnut: "#6B4423",  // secondary buttons
-        desk: "#2A1C12",    // page background behind the wood
-        ink: "#2B1D14",     // letter ink and dark text
-        oxblood: "#7A1F2B", // primary buttons, wax
+        paper: "#F2EADC",   // the page itself (assets/ui/print/paper-grain.webp)
+        leaf: "#FBF6EB",    // a lighter sheet lying on the page
+        rouge: "#A5121D",   // the one printing ink: titles, lines, buttons
+        parch: "#FDF6E8",   // light text on rouge
+        cream: "#F3E7D0",
+        tan: "#C9A876",
+        brass: "#A97B3F",
+        walnut: "#6B4423",
+        ink: "#2B1D14",     // letter ink and body text
+        oxblood: "#7A1F2B", // wax, handles on a selected sticker
         rose: "#C98A86",
         sage: "#7E8F5C",
       },
       fontFamily: {
         // interface
-        display: ["'Cormorant Garamond'", "Georgia", "serif"],
+        script: ["'Pinyon Script'", "cursive"],
+        display: ["'Libre Caslon Condensed'", "Georgia", "serif"],
+        body: ["'Libre Caslon Text'", "Georgia", "serif"],
         type: ["'Special Elite'", "'Courier New'", "monospace"],
         // letter fonts (users pick one)
         caveat: ["Caveat", "cursive"],
@@ -31,7 +37,7 @@ module.exports = {
         aurore: ["'La Belle Aurore'", "cursive"],
       },
       boxShadow: {
-        paper: "0 2px 4px rgba(20,12,6,.35), 0 12px 28px rgba(20,12,6,.45)",
+        paper: "0 1px 3px rgba(60,35,20,.35), 0 7px 20px rgba(60,35,20,.2)",
       },
     },
   },

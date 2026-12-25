@@ -241,14 +241,16 @@
   function refresh() {
     const s=M.snapshot(), n=M.size();
     const limit = (M && M.LIMIT) || 7000000;
-    const limitMb = (limit / 1000000).toFixed(2);
     const meter = $('media-meter');
     if (meter) {
       meter.max = limit;
       meter.value = n;
     }
     const isOver = n > limit;
-    $('media-size').textContent = `${(n/1000000).toFixed(2)} / ${limitMb} MB · ${s.photos.length} photo${s.photos.length===1?'':'s'}${s.voice?' + voice':''}${isOver ? ' · over budget' : ''}`;
+const parts = [];
+    if (s.photos.length) parts.push(`${s.photos.length} photo${s.photos.length===1?'':'s'}`);
+    if (s.voice) parts.push('a voice note');
+    $('media-size').textContent = isOver ? 'Too much for one letter. Take a photo out.' : `${parts.join(' and ')}, ${Math.max(1, Math.round(n / limit * 100))}% of the room used`;
     if (isOver && !recording && !busy) {
       status(`This draft has ${(n/1000000).toFixed(2)} MB of media, which exceeds the ${Math.round(limit/1000000)} MB budget. Reduce media before sending.`);
     } else if (!isOver && $('media-status').textContent.includes('exceeds the')) {
@@ -337,6 +339,20 @@
     } catch(e) { throw new Error(e.message==='The source image cannot be decoded.'?'This image format cannot be read here. Try JPEG or PNG.':e.message); }
     finally {M.revoke(u);}
   }
+  /* where the writing ends, in letter pixels */
+  function textBottom() {
+    const ed = $('letter-editor');
+    if (!ed || !ed.value.trim()) return 0;
+    const probe = ed.cloneNode();
+    probe.removeAttribute('id');
+    probe.value = ed.value;
+    probe.rows = 1;
+    probe.style.cssText += ';position:absolute;visibility:hidden;height:0;min-height:0;';
+    ed.parentNode.appendChild(probe);
+    const bottom = probe.scrollHeight - 12;
+    probe.remove();
+    return bottom;
+  }
   async function addFiles(files) {
     if(busy||recording)return;
     busy=true;buttonStates();let added=0;
@@ -347,7 +363,7 @@
         const p=await compress(file);
         const canvas = $('letter-canvas');
         const scrollY = canvas ? (canvas.scrollTop || 0) : 0;
-        p.y += scrollY;
+        p.y = Math.max(p.y, Math.min(textBottom(), 460)) + scrollY; // below the writing when there is room
         const canvasZ = [...canvas.querySelectorAll('.dl-sticker-wrap, #voice-preview:not(.hidden)')].map(el => parseInt(el.style.zIndex, 10) || 20);
         const photoZ = M.snapshot().photos.map(ph => Number.isFinite(ph.zIndex) ? ph.zIndex : 20);
         const top = Math.max(20, ...canvasZ, ...photoZ);

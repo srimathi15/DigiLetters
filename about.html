@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2A1C12">
+  <meta name="theme-color" content="#F2EADC">
   <meta name="description" content="Why DigiLetters exists: a writing desk for letters that feel real, with no account needed.">
   <meta property="og:title" content="Behind the Letters · DigiLetters">
   <meta property="og:description" content="Why DigiLetters exists: a writing desk for letters that feel real, with no account needed.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DigiLetters">
   <meta property="og:url" content="https://digiletters-by-skye.netlify.app/about">
-  <meta property="og:image" content="https://digiletters-by-skye.netlify.app/assets/ui/og-image-kraft.jpg">
+  <meta property="og:image" content="https://digiletters-by-skye.netlify.app/assets/ui/og-letter.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A sealed vintage letter on a wooden desk">
+  <meta property="og:image:alt" content="The back of a cream envelope with a red wax seal and DigiLetters written across it">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Behind the Letters · DigiLetters">
   <meta name="twitter:description" content="Why DigiLetters exists: a writing desk for letters that feel real, with no account needed.">
-  <meta name="twitter:image" content="https://digiletters-by-skye.netlify.app/assets/ui/og-image-kraft.jpg">
+  <meta name="twitter:image" content="https://digiletters-by-skye.netlify.app/assets/ui/og-letter.jpg">
   <link rel="canonical" href="https://digiletters-by-skye.netlify.app/about">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
@@ -28,21 +28,22 @@
 </head>
 <body>
   <header class="site-header">
-    <a href="index.html" class="site-logo">
-      <img src="assets/ui/logo-seal.png" alt="" width="32" height="32" class="h-8 w-8">
-      DigiLetters
-    </a>
+    <a href="index.html" class="site-logo">DigiLetters</a>
   </header>
 
-  <main class="mx-auto max-w-3xl px-3 pb-6 sm:px-6">
+  <main class="mx-auto max-w-4xl px-3 pb-6 sm:px-6">
+    <h1 id="about-title" class="pb-6 pt-3 text-center text-[3.4rem] leading-[1.05] sm:pb-8 sm:text-[6.5rem]">Behind the Letters</h1>
+
     <!-- The page is itself a letter: visible straight away, no envelope or animation. -->
-    <article class="about-letter mt-2" aria-labelledby="about-title">
-      <img src="assets/stickers/botanical/rose-pressed.png" alt="" class="about-deco right-2 top-3 w-12 rotate-6 opacity-95 sm:right-6 sm:top-6 sm:w-20">
-      <img src="assets/stickers/botanical/autumn-leaves.png" alt="" class="about-deco bottom-3 left-2 w-12 -rotate-12 opacity-85 sm:bottom-5 sm:left-4 sm:w-16">
+    <article class="about-letter" aria-labelledby="about-title">
+      <div class="mb-5 flex justify-end" aria-hidden="true">
+        <span class="relative block w-20 sm:w-24">
+          <img src="assets/stickers/post/post-stamp-pony.png" alt="" class="block h-auto w-full">
+          <img src="assets/stickers/marks/mark-new-york.png" alt="" class="absolute -left-[55%] top-[20%] w-[95%] max-w-none mix-blend-multiply">
+        </span>
+      </div>
 
-      <h1 id="about-title" class="pr-10 font-display text-[2.1rem] leading-tight text-ink sm:pr-20 sm:text-5xl" style="font-family: 'La Belle Aurore', cursive; font-weight: 400;">Behind the Letters</h1>
-
-      <div class="about-body mt-5">
+      <div class="about-body">
         <p>Honestly, this started as a random idea.</p>
         <p>I was scrolling through Pinterest and Instagram, looking at those whimsical websites people make, and I wondered if there was something like that for letters. So I searched. There were websites that did something similar, but none of them quite felt like what I had in mind.</p>
         <p>I didn’t just want somewhere to type a message and send it. I wanted the whole thing. Sitting at a desk, choosing the paper, writing, adding little decorations, moving them around until they feel right. Then putting the letter into an envelope and sealing it.</p>
@@ -65,9 +66,8 @@
 
     <!-- practical notes, kept apart from the story -->
     <section class="panel mx-auto mt-8 max-w-[40rem] p-4 sm:p-7" aria-labelledby="kept-title">
-      <p class="eyebrow">Privacy & retention</p>
-      <h2 id="kept-title" class="mt-1 text-2xl sm:text-3xl">How your letters are kept</h2>
-      <ul class="mt-4 list-disc space-y-3.5 pl-4 text-sm leading-relaxed text-cream/90 sm:space-y-3 sm:pl-5">
+      <h2 id="kept-title" class="text-3xl sm:text-4xl">How your letters are kept</h2>
+      <ul class="mt-4 list-disc space-y-3.5 pl-4 text-sm leading-relaxed text-ink sm:space-y-3 sm:pl-5">
         <li>No account and no sign-in.</li>
         <li>When you send a letter, its text, photos and voice recording are saved in Google Firebase under a long, random link. Anyone with that link can open the letter, so share it only with people you trust.</li>
         <li>Letter pages ask search engines not to index them. This is not access protection—anyone with the link can still open the letter.</li>
@@ -83,8 +83,8 @@
   </main>
 
   <footer class="site-footer">
-    <p class="font-display text-lg font-semibold text-parch">DigiLetters</p>
-    <p class="mt-1">Made for slow, kind words.</p>
+    <p class="font-script text-3xl leading-none text-rouge">DigiLetters</p>
+    <p class="mt-2">Made for slow, kind words.</p>
     <nav aria-label="More from DigiLetters" class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
       <a href="about.html" aria-current="page">Behind the Letters</a>
       <a href="https://www.instagram.com/__theskyediaries__/" target="_blank" rel="noopener">Instagram</a>

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2A1C12">
+  <meta name="theme-color" content="#F2EADC">
   <meta name="robots" content="noindex">
   <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
   <meta property="og:title" content="DigiLetters">
   <meta property="og:description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DigiLetters">
-  <meta property="og:image" content="assets/ui/og-image-kraft.jpg">
+  <meta property="og:image" content="assets/ui/og-letter.jpg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/ui/favicon.png">
   <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
@@ -20,18 +20,14 @@
 </head>
 <body>
   <header class="site-header">
-    <a href="index.html" class="site-logo">
-      <img src="assets/ui/logo-seal.png" alt="" width="32" height="32" class="h-8 w-8">
-      DigiLetters
-    </a>
+    <a href="index.html" class="site-logo">DigiLetters</a>
     <a href="about.html" class="nav-link">Behind the Letters</a>
   </header>
 
-  <!-- Step 3.1: shared look only. The full desk layout arrives in Step 3.2. -->
   <main class="mx-auto max-w-6xl px-3 pb-28 sm:px-6 lg:pb-16">
     <div class="pt-1 text-center">
       <p class="eyebrow">Step 2 of 3</p>
-      <h1 class="mt-1 text-3xl sm:text-5xl">Write your letter</h1>
+      <h1 class="mt-1 text-[3.4rem] leading-[1.05] sm:text-[5.5rem]">Write your letter</h1>
     </div>
 
     <div class="mt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
@@ -39,103 +35,87 @@
       <!-- left: toolbar + letter -->
       <section aria-label="Your letter">
         <div class="mx-auto max-w-[500px]">
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex gap-px border border-ink/25 bg-ink/25">
             <button type="button" class="tool-btn" id="font-btn" aria-expanded="false" aria-controls="font-tray">
-              <span class="flex h-6 w-6 items-center justify-center font-display text-lg font-semibold leading-none">Aa</span>
-              <span class="lg:hidden">Font</span><span class="hidden lg:inline">Handwriting</span>
+              Handwriting
             </button>
             <button type="button" class="tool-btn" id="inspire-btn">
-              <img src="assets/ui/icons/icon-tip.png" alt="">
-              <span class="lg:hidden">Ideas</span><span class="hidden lg:inline">Inspire me</span>
+              Ideas
             </button>
             <button type="button" class="tool-btn lg:hidden" id="stickers-btn" aria-expanded="false" aria-controls="sticker-drawer">
-              <img src="assets/ui/icons/icon-sticker.png" alt="">
               Stickers
             </button>
-            <a href="seal.html" class="btn btn-primary ml-auto hidden text-sm sm:inline-flex">Seal &amp; send</a>
           </div>
 
-          <div class="relative mt-2 min-h-[38px]">
-            <div id="media-tools-row" class="media-tools flex flex-wrap items-center gap-2">
-              <button type="button" class="tool-btn" id="photo-gallery"><img src="assets/ui/icons/icon-photo.png" alt="">Photos</button>
-              <button type="button" class="tool-btn" id="voice-record"><img src="assets/ui/icons/icon-mic.png" alt="">Record voice</button>
-              <button type="button" class="tool-btn hidden" id="voice-stop"><img src="assets/ui/icons/icon-stop.png" alt="">Stop</button>
+          <div class="relative">
+            <div id="media-tools-row" class="media-tools -mt-px flex gap-px border border-ink/25 bg-ink/25">
+              <button type="button" class="tool-btn" id="photo-gallery">Photos</button>
+              <button type="button" class="tool-btn" id="voice-record">Record voice</button>
+              <button type="button" class="tool-btn hidden" id="voice-stop">Stop</button>
               <input id="photo-input" type="file" accept="image/*" multiple hidden>
-              <details class="ml-auto text-xs text-tan self-center">
-                <summary class="cursor-pointer text-xs text-cream/70 hover:text-parch select-none">Media limits</summary>
-                <ul class="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-cream/75">
-                  <li>Photos are compressed on your device before sending.</li>
-                  <li>One voice note per letter, up to 3 minutes (900 KB limit).</li>
-                  <li>Total media budget: 7 MB per letter.</li>
-                </ul>
-              </details>
             </div>
 
             <!-- sticker opacity panel: shown over media tools when an ordinary sticker/washi is selected -->
-            <div id="sticker-opacity-panel" class="absolute inset-x-0 top-0 z-10 hidden items-center justify-between gap-3 rounded-xl border border-tan/30 bg-[rgba(30,19,11,0.92)] px-3 py-1.5 text-xs text-cream shadow-sm" aria-label="Sticker opacity">
+            <div id="sticker-opacity-panel" class="absolute inset-0 z-10 hidden items-center justify-between gap-3 border border-rouge bg-leaf px-3 text-xs text-ink" aria-label="Sticker opacity">
               <div class="flex items-center gap-2.5">
-                <label for="sticker-opacity-slider" class="text-xs uppercase tracking-wider text-tan/90 font-type select-none">Opacity</label>
-                <input type="range" id="sticker-opacity-slider" min="20" max="100" step="1" value="100" class="h-1.5 w-24 sm:w-32 accent-tan cursor-pointer" aria-label="Sticker opacity percentage">
-                <span id="sticker-opacity-val" class="font-type text-xs text-parch w-10 text-right tabular-nums select-none">100%</span>
+                <label for="sticker-opacity-slider" class="text-xs text-rouge font-type select-none">Opacity</label>
+                <input type="range" id="sticker-opacity-slider" min="20" max="100" step="1" value="100" class="h-1.5 w-24 sm:w-32 accent-rouge cursor-pointer" aria-label="Sticker opacity percentage">
+                <span id="sticker-opacity-val" class="font-type text-xs text-ink w-10 text-right tabular-nums select-none">100%</span>
               </div>
-              <button type="button" id="sticker-opacity-reset" class="text-xs text-tan hover:text-parch underline-offset-4 hover:underline select-none">Reset</button>
+              <button type="button" id="sticker-opacity-reset" class="text-xs text-rouge hover:text-ink underline-offset-4 hover:underline select-none">Reset</button>
             </div>
 
             <!-- photo frame panel: shown over media tools when a photo is selected -->
-            <div id="photo-frame-panel" class="absolute inset-x-0 top-0 z-10 hidden items-center gap-3 rounded-xl border border-tan/30 bg-[rgba(30,19,11,0.92)] px-3 py-1 text-xs text-cream shadow-sm" role="group" aria-label="Photo frame">
-              <span class="font-type text-xs uppercase tracking-wider text-tan/90 select-none">Frame</span>
+            <div id="photo-frame-panel" class="absolute inset-0 z-10 hidden items-center gap-3 border border-rouge bg-leaf px-3 text-xs text-ink" role="group" aria-label="Photo frame">
+              <span class="font-type text-xs text-ink select-none">Frame</span>
               <div class="flex items-center gap-2">
                 <button type="button" data-frame-choice="polaroid" aria-pressed="false" aria-label="Polaroid frame" title="Polaroid" class="frame-choice">
                   <span class="frame-choice-photo" style="left:11.2%;top:9.2%;width:78.2%;height:67.7%"></span>
-                  <img src="assets/ui/frame-polaroid.png" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                  <img src="assets/ui/frames/polaroid.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
                 </button>
                 <button type="button" data-frame-choice="deckle" aria-pressed="false" aria-label="Old print frame" title="Old print" class="frame-choice">
                   <span class="frame-choice-photo" style="left:7.72%;top:5.92%;width:84.57%;height:84.02%"></span>
-                  <img src="assets/ui/frame-deckle.png" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                  <img src="assets/ui/frames/deckle.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
                 </button>
                 <button type="button" data-frame-choice="corners" aria-pressed="false" aria-label="Photo corners frame" title="Photo corners" class="frame-choice">
                   <span class="frame-choice-photo" style="left:2.47%;top:1.89%;width:95.06%;height:96.21%"></span>
-                  <img src="assets/ui/frame-corners.png" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                  <img src="assets/ui/frames/corners.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
                 </button>
                 <button type="button" data-frame-choice="tape" aria-pressed="false" aria-label="Taped frame" title="Taped" class="frame-choice">
                   <span class="frame-choice-photo" style="left:6.79%;top:7.57%;width:86.42%;height:87.1%"></span>
-                  <img src="assets/ui/frame-tape.png" alt="" class="absolute inset-0 h-full w-full" draggable="false">
+                  <img src="assets/ui/frames/tape.webp" alt="" class="absolute inset-0 h-full w-full" draggable="false">
                 </button>
               </div>
             </div>
           </div>
 
-          <p id="record-time" class="mt-1.5 text-sm text-cream" role="status"></p>
-          <p id="record-guidance" class="mt-0.5 text-xs text-tan hidden" role="note">Keep this page open while recording.</p>
-          <p id="voice-unavailable" class="mt-1 text-xs text-tan hidden" role="note"></p>
-          <p id="media-status" role="status" class="mt-1 text-sm text-cream"></p>
-          <div id="media-usage" class="mt-1.5 hidden items-center justify-between gap-3 text-xs text-cream/80">
-            <label for="media-meter" id="media-size">Loading media draft…</label>
-            <meter id="media-meter" min="0" max="7000000" value="0" class="h-1.5 w-24 shrink-0 opacity-70 accent-tan sm:w-28" aria-label="Media storage used">0 / 7 MB</meter>
-          </div>
+          <p id="record-time" class="mt-1.5 text-sm text-ink" role="status"></p>
+          <p id="record-guidance" class="mt-0.5 text-xs text-ink hidden" role="note">Keep this page open while recording.</p>
+          <p id="voice-unavailable" class="mt-1 text-xs text-ink hidden" role="note"></p>
+          <p id="media-status" role="status" class="mt-1 text-sm text-ink"></p>
         </div>
 
         <!-- font tray: each button is shown in its own handwriting, plus text size and alignment -->
-        <div id="font-tray" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-parch/95 p-3 shadow-lg" role="region" aria-label="Handwriting and formatting">
+        <div id="font-tray" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf p-3" role="region" aria-label="Handwriting and formatting">
           <!-- section toggle: Font vs Layout -->
-          <div class="mb-2.5 flex items-center justify-between border-b border-tan/30 pb-2">
-            <div class="flex rounded-xl border border-tan/40 bg-white/40 p-0.5 shadow-inner" role="tablist" aria-label="Tray sections">
-              <button type="button" id="tray-tab-font" role="tab" aria-selected="true" aria-controls="tray-section-font" class="rounded-lg px-3 py-1 font-type text-xs text-ink transition hover:bg-cream/70 aria-selected:bg-cream aria-selected:font-bold aria-selected:text-oxblood aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-oxblood outline-none">Font</button>
-              <button type="button" id="tray-tab-layout" role="tab" aria-selected="false" aria-controls="tray-section-layout" class="rounded-lg px-3 py-1 font-type text-xs text-ink transition hover:bg-cream/70 aria-selected:bg-cream aria-selected:font-bold aria-selected:text-oxblood aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-oxblood outline-none">Layout</button>
+          <div class="mb-2.5 flex items-center justify-between border-b border-rouge/50 pb-2">
+            <div class="flex border border-rouge/50 bg-paper p-0.5" role="tablist" aria-label="Tray sections">
+              <button type="button" id="tray-tab-font" role="tab" aria-selected="true" aria-controls="tray-section-font" class=" px-3 py-1 font-type text-xs text-ink transition hover:bg-cream/70 aria-selected:bg-cream aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Font</button>
+              <button type="button" id="tray-tab-layout" role="tab" aria-selected="false" aria-controls="tray-section-layout" class=" px-3 py-1 font-type text-xs text-ink transition hover:bg-cream/70 aria-selected:bg-cream aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Layout</button>
             </div>
-            <p id="tray-section-label" class="text-[11px] uppercase tracking-[0.12em] text-walnut font-type">Choose handwriting</p>
+            <p id="tray-section-label" class="text-xs text-ink font-type">Choose handwriting</p>
           </div>
 
           <!-- Section 1: Font Choices -->
           <div id="tray-section-font" role="tabpanel" aria-labelledby="tray-tab-font">
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <button type="button" class="font-choice font-caveat" data-font="font-caveat">Caveat</button>
-              <button type="button" class="font-choice font-apple" data-font="font-apple">Apple</button>
-              <button type="button" class="font-choice font-shadows" data-font="font-shadows">Shadows</button>
-              <button type="button" class="font-choice font-kalam" data-font="font-kalam">Kalam</button>
-              <button type="button" class="font-choice font-dancing" data-font="font-dancing">Dancing</button>
-              <button type="button" class="font-choice font-cedarville" data-font="font-cedarville">Cedarville</button>
-              <button type="button" class="font-choice font-aurore" data-font="font-aurore">Aurore</button>
+              <button type="button" class="font-choice font-caveat" data-font="font-caveat" aria-label="Caveat handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-apple" data-font="font-apple" aria-label="Apple handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-shadows" data-font="font-shadows" aria-label="Shadows handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-kalam" data-font="font-kalam" aria-label="Kalam handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-dancing" data-font="font-dancing" aria-label="Dancing handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-cedarville" data-font="font-cedarville" aria-label="Cedarville handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-aurore" data-font="font-aurore" aria-label="Aurore handwriting">Dear you,</button>
             </div>
           </div>
 
@@ -143,38 +123,38 @@
           <div id="tray-section-layout" role="tabpanel" aria-labelledby="tray-tab-layout" class="hidden space-y-2.5">
             <!-- Text Size native radio segmented control -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-[11px] uppercase tracking-[0.14em] text-walnut font-type">Text Size</legend>
-              <div class="flex rounded-xl border border-tan/50 bg-white/40 p-0.5 shadow-inner">
+              <legend class="mb-1 text-xs text-ink font-type">Text Size</legend>
+              <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="small" class="peer sr-only">
-                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Small</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Small</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="standard" checked class="peer sr-only">
-                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Standard</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Standard</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="large" class="peer sr-only">
-                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Large</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Large</span>
                 </label>
               </div>
             </fieldset>
 
             <!-- Text Alignment native radio segmented control -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-[11px] uppercase tracking-[0.14em] text-walnut font-type">Alignment</legend>
-              <div class="flex rounded-xl border border-tan/50 bg-white/40 p-0.5 shadow-inner">
+              <legend class="mb-1 text-xs text-ink font-type">Alignment</legend>
+              <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="left" checked class="peer sr-only">
-                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Left</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Left</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="center" class="peer sr-only">
-                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Center</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Center</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="right" class="peer sr-only">
-                  <span class="block rounded-lg py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-oxblood/40 peer-checked:bg-cream peer-checked:font-bold peer-checked:text-oxblood peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-oxblood">Right</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-cream/80 peer-checked:border peer-checked:border-rouge peer-checked:bg-cream peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Right</span>
                 </label>
               </div>
             </fieldset>
@@ -182,33 +162,32 @@
         </div>
 
         <!-- inspiration card, hidden until asked -->
-        <div id="prompt-card" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-[rgba(30,19,11,0.72)] px-4 py-3">
+        <div id="prompt-card" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf px-4 py-3">
           <div class="flex items-start gap-3">
-            <img src="assets/ui/icons/icon-tip.png" alt="" class="mt-1 h-6 w-6 shrink-0">
-            <p id="prompt-display" class="font-display text-lg italic leading-snug text-parch"></p>
+            <p id="prompt-display" class="font-display text-2xl italic leading-snug text-rouge"></p>
           </div>
           <div class="mt-2 flex justify-end gap-4 text-sm">
-            <button type="button" id="prompt-next" class="text-tan underline-offset-4 hover:underline">Another one</button>
-            <button type="button" id="prompt-close" class="text-tan underline-offset-4 hover:underline">Hide</button>
+            <button type="button" id="prompt-next" class="min-h-[40px] px-1 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Another one</button>
+            <button type="button" id="prompt-close" class="min-h-[40px] px-1 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Hide</button>
           </div>
         </div>
 
         <!-- the link to the letter that was just sent, offered once -->
-        <div id="last-link-note" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-[rgba(30,19,11,0.72)] px-4 py-3">
-          <p class="text-sm text-parch">Your last letter was sent, so the desk is clear for a new one.</p>
+        <div id="last-link-note" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf px-4 py-3">
+          <p class="text-sm text-ink">Your last letter was sent, so the desk is clear for a new one.</p>
           <div class="mt-2 flex justify-end gap-4 text-sm">
-            <button type="button" id="last-link-copy" class="px-1 py-2 text-tan underline-offset-4 hover:underline">Copy its link</button>
-            <button type="button" id="last-link-close" class="px-1 py-2 text-tan underline-offset-4 hover:underline">Hide</button>
+            <button type="button" id="last-link-copy" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Copy its link</button>
+            <button type="button" id="last-link-close" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Hide</button>
           </div>
-          <p id="last-link-status" class="mt-1 text-right text-xs text-tan" role="status"></p>
+          <p id="last-link-status" class="mt-1 text-right text-xs text-ink" role="status"></p>
         </div>
 
         <!-- asked before the desk is cleared, because this cannot be undone -->
-        <div id="start-over-card" class="mx-auto mt-3 hidden max-w-[500px] rounded-2xl border border-tan/40 bg-[rgba(30,19,11,0.72)] px-4 py-3">
-          <p class="text-sm text-parch">Clear this letter and start a new one? The writing, stickers, photos and voice note are all removed, and this cannot be undone.</p>
+        <div id="start-over-card" class="mx-auto mt-3 hidden max-w-[500px] border border-rouge/50 bg-leaf px-4 py-3">
+          <p class="text-sm text-ink">Clear this letter and start a new one? The writing, stickers, photos and voice note are all removed, and this cannot be undone.</p>
           <div class="mt-2 flex justify-end gap-4 text-sm">
-            <button type="button" id="start-over-yes" class="px-1 py-2 text-tan underline-offset-4 hover:underline">Clear it</button>
-            <button type="button" id="start-over-no" class="px-1 py-2 text-tan underline-offset-4 hover:underline">Keep writing</button>
+            <button type="button" id="start-over-yes" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Clear it</button>
+            <button type="button" id="start-over-no" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Keep writing</button>
           </div>
         </div>
 
@@ -242,38 +221,53 @@
             </div>
           </div>
           <div id="letter-scroll-cue" class="scroll-cue hidden pointer-events-none" aria-hidden="true">
-            <span class="rounded-full bg-[rgba(30,19,11,0.85)] px-3 py-1 font-type text-xs text-tan shadow-sm border border-tan/30">Scroll for more ↓</span>
+            <span class="bg-leaf px-3 py-1 font-type text-xs text-ink border border-rouge/50">Scroll for more ↓</span>
           </div>
         </div>
 
-        <div class="mx-auto mt-3 flex max-w-[500px] items-center justify-between gap-3 text-sm text-tan">
+        <div class="mx-auto mt-3 flex max-w-[500px] items-center justify-between gap-3 font-type text-xs text-ink">
           <span id="save-hint" class="opacity-0 transition-opacity duration-300" aria-live="polite">Saved</span>
           <span class="hidden sm:inline">Tap a sticker to select it. Drag to move.</span>
-          <button type="button" id="start-over" class="px-1 py-2 shrink-0 text-tan underline-offset-4 hover:text-parch hover:underline">Start a new letter</button>
+          <button type="button" id="start-over" class="px-1 py-2 shrink-0 text-rouge underline-offset-4 hover:text-ink hover:underline">Start a new letter</button>
+        </div>
+
+        <!-- how much room the photos and voice note take, and the limits -->
+        <div class="mx-auto mt-1 max-w-[500px] font-type text-xs text-ink">
+          <div id="media-usage" class="hidden items-center justify-between gap-3">
+            <label for="media-meter" id="media-size">Checking your photos…</label>
+            <meter id="media-meter" min="0" max="7000000" value="0" class="h-1.5 w-24 shrink-0" aria-label="Room used by photos and voice">0 / 7 MB</meter>
+          </div>
+          <details>
+            <summary class="cursor-pointer select-none py-2 underline decoration-ink/30 underline-offset-4 hover:text-rouge">How many photos can I add?</summary>
+            <ul class="mt-1 list-disc space-y-1 pl-4 leading-relaxed">
+              <li>Up to 7 MB in one letter. Photos are made smaller on your device first, so that is plenty for most letters.</li>
+              <li>One voice note, up to 3 minutes.</li>
+            </ul>
+          </details>
         </div>
       </section>
 
       <!-- right on desktop, bottom drawer on phones -->
-      <aside id="sticker-drawer" aria-label="Stickers" class="fixed inset-x-0 bottom-0 z-40 translate-y-full rounded-t-3xl border-t border-tan/40 bg-[rgba(30,19,11,0.96)] px-3 pb-4 pt-2 shadow-paper transition-transform duration-300 lg:sticky lg:top-4 lg:z-auto lg:translate-y-0 lg:rounded-2xl lg:border lg:bg-[rgba(30,19,11,0.62)] lg:p-5 lg:shadow-none lg:transition-none">
-        <div class="mx-auto mb-2 h-1.5 w-12 rounded-full bg-tan/50 lg:hidden"></div>
-        <div class="mb-3 flex items-center justify-between">
+      <aside id="sticker-drawer" aria-label="Stickers" class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-rouge/50 bg-leaf px-3 pb-4 pt-2 shadow-paper transition-transform duration-300 lg:sticky lg:top-4 lg:z-auto lg:translate-y-0 lg:border lg:bg-leaf lg:p-5 lg:shadow-none lg:transition-none">
+                <div class="mb-3 flex items-center justify-between">
           <h2 class="text-2xl">Stickers</h2>
           <button type="button" id="drawer-close" class="btn min-h-[40px] px-4 text-sm lg:hidden">Done</button>
         </div>
-        <p class="mb-3 text-sm text-cream/80">Tap one to add it, or drag it onto your letter.</p>
+        <p class="mb-3 text-sm text-ink">Tap one to add it, or drag it onto your letter.</p>
         <div id="sticker-picker" class="text-ink"></div>
+        <a href="seal.html" class="btn btn-primary mt-5 hidden w-full sm:max-lg:hidden lg:flex">Seal &amp; send</a>
       </aside>
     </div>
 
     <!-- phones: Seal & send stays at the bottom of the screen -->
-    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-tan/30 bg-[rgba(30,19,11,0.92)] px-4 py-3 sm:hidden">
+    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-rouge/50 bg-leaf px-4 py-3 lg:hidden">
       <a href="seal.html" class="btn btn-primary w-full">Seal &amp; send</a>
     </div>
   </main>
 
-  <footer class="site-footer pb-28 sm:pb-10">
-    <p class="font-display text-lg font-semibold text-parch">DigiLetters</p>
-    <p class="mt-1">Made for slow, kind words.</p>
+  <footer class="site-footer pb-28 lg:pb-10">
+    <p class="font-script text-3xl leading-none text-rouge">DigiLetters</p>
+    <p class="mt-2">Made for slow, kind words.</p>
     <nav aria-label="More from DigiLetters" class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
       <a href="about.html">Behind the Letters</a>
       <a href="https://www.instagram.com/__theskyediaries__/" target="_blank" rel="noopener">Instagram</a>
