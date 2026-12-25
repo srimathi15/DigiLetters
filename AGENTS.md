@@ -110,7 +110,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 
 ## The home page
 - index.html + home.js. Styles: `.cover*`, `.note-sheet`, `.mag-*`, `.stop*`,
-  `.sent-*`, `.mail-*`, `.web-badge` in src/input.css.
+  `.mail-*`, `.web-badge` in src/input.css.
 - The cover: the back of a sealed envelope over the whole screen (`html.sealed`,
   set in the page head). Breaking the seal opens it and "Dear you," moves into
   its place as the page title. Once per visit (sessionStorage `coverOpened`),
@@ -124,20 +124,17 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   owner found it odd). Reduced motion: a fade.
 - The note: every sentence is copied word for word from about.html; never write
   new ones.
-- The visitor's line (#my-line, max 60): written once, shown at every stop the
-  way that century sent it (`.piece-*`, [data-line]). It stays in the browser
-  (sessionStorage `homeLine`); script.js puts it on an empty letter only, never
-  on a letter in progress. Every stop answers the same question: what would have
-  happened to your line? Keep it that way when a stop is added.
-- Order: note, history, "And today, like this", the envelope.
+- Order: note, history, "And today, like this" with the six papers.
 - Speed: the opening is about 2 s. Moving layers have will-change and keep their
   shadows on an inner `.cover-shade`; a filter on the moving layer itself makes
   it stutter. The cover uses small webp copies in assets/ui/cover, and
   templates.html shows assets/ui/papers, not the full papers.
-- "The long way round": eight stops in the history of letters, each with a real
-  object and a postmark to tap. Tapped postmarks are printed on the last
-  envelope; nothing is saved. Facts and sources: assets/CREDITS.md. Check a
-  source before changing a date or number.
+- "The long way round": eight stops in the history of letters, one shown at a
+  time (the owner found the long list a drag). The postmarks are the way around;
+  swiping, arrow keys and Back / Next work too. Each stop ends with "Here": what
+  that custom became on this site, and it must be true. Facts and sources:
+  assets/CREDITS.md. Check a source before changing a date or number.
+- The owner does not want a line typed on the home page to appear in the letter.
 - assets/ui/papers/*.webp: small copies of the six papers. Remake them if a
   paper changes.
 
@@ -192,9 +189,10 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - DigiStage.sender(text) reads the signature for the From line: a last line
   after a closing ("Yours,"), after a dash, or a name alone after an empty line.
   Not clearly signed = no From line. When unsure, show nothing.
-- The seal page says "To Meera, from Skye" before sealing, so a missing name can
-  still be written.
-- DigiStage.buildFace() draws the front: From, To (names in the letter's handwriting), a
+- The seal page shows "To Meera, from Skye" before sealing, says the names come
+  from the first and last lines, and links back to the desk to change them.
+- DigiStage.buildFace() draws the front: "From" and "To" in red script, each on one
+  line with its name in the letter's handwriting (no name = "For you", no "To"), a
   real stamp that goes with the wax (STAMPS), and a postmark only when there is
   a real date (sent time / createdAt). turnOver() turns the envelope.
 - Seal page: "Seal letter" folds and closes, then waits (waitForPress) for the

@@ -5,11 +5,8 @@
  *    the seal opens the flap, the sheet inside comes up and becomes the page.
  *    Shown once per visit (sessionStorage coverOpened), never for #links.
  *    Reduced motion or no GSAP: it fades or goes straight away.
- * 2. One line: the visitor writes it once and every stop shows it the way that
- *    century would have sent it. It never leaves the browser; script.js puts it
- *    on an empty letter (sessionStorage homeLine).
- * 3. Postmarks: every stop in the history has one. A tapped postmark is also
- *    printed on the envelope at the end. Nothing is saved.
+ * 2. The history: eight stops side by side, one seen at a time. The postmarks
+ *    above are the way around; swiping and Back / Next work too.
  */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -51,66 +48,52 @@
   const postmark = (place, year) =>
     `<svg viewBox="0 0 200 200" aria-hidden="true">${ring(place, `<text x="100" y="109" font-size="${year.length > 5 ? 21 : 29}">${year}</text>`, 100, 100)}</svg>`;
 
-  /* ---------- the history: collect the postmarks ---------- */
+  /* ---------- the history, one stop at a time ---------- */
 
-  const stops = [...document.querySelectorAll(".stop-mark")];
-  const marks = $("sent-marks");
-  const count = $("sent-count");
-  stops.forEach((button, i) => {
-    const { place, year } = button.dataset;
+  const track = $("stops");
+  const stops = [...track.children];
+  const strip = $("stop-marks");
+  let here = -1;
+  const marks = stops.map((stop, i) => {
+    const { place, year } = stop.dataset;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "stop-mark";
+    button.setAttribute("aria-label", `${stop.querySelector("h3").textContent}, ${year}`);
     button.innerHTML = postmark(place, year);
-    const slot = marks.appendChild(document.createElement("span"));
-    button.addEventListener("click", () => {
-      if (button.getAttribute("aria-pressed") === "true") return;
-      button.setAttribute("aria-pressed", "true");
-      play("wax-press");
-      slot.className = "inked";
-      slot.style.transform = `rotate(${[-9, 6, -4, 11, -12, 5, -7, 9][i % 8]}deg)`;
-      slot.innerHTML = postmark(place, year);
-      const n = marks.querySelectorAll(".inked").length;
-      count.textContent = n === stops.length
-        ? "All eight postmarks. This one has been everywhere."
-        : `${n} of ${stops.length} postmarks collected.`;
-    });
+    button.addEventListener("click", () => go(i));
+    strip.append(button);
+    return button;
   });
-
-  /* ---------- one line, carried through every stop ---------- */
-
-  const line = $("my-line");
-  const places = [...document.querySelectorAll("[data-line]")];
-  function carry() {
-    const words = line.value.trim();
-    places.forEach((place) => { place.textContent = words || line.placeholder; });
-    $("yours-go").textContent = words ? "Keep writing this one" : "Start writing";
-    try {
-      if (words) sessionStorage.setItem("homeLine", words);
-      else sessionStorage.removeItem("homeLine");
-    } catch { /* private window */ }
+  function show(i) {
+    if (i === here) return;
+    here = i;
+    marks.forEach((mark, k) => mark.setAttribute("aria-current", String(k === i)));
+    // keep the postmark in sight without moving the page
+    const mark = marks[i];
+    strip.scrollTo({ left: mark.offsetLeft - (strip.clientWidth - mark.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
+    $("stop-count").textContent = `${i + 1} of ${stops.length}`;
+    $("stop-back").disabled = i === 0;
+    $("stop-next").disabled = i === stops.length - 1;
   }
-  try { line.value = sessionStorage.getItem("homeLine") || ""; } catch { /* private window */ }
-  carry();
-  line.addEventListener("input", carry);
-  line.addEventListener("keydown", (event) => { if (event.key === "Enter") line.blur(); });
-
-  const labels = { grow: ["Shine it on the wall", "Make it small again"], turn: ["Turn it the right way up", "Turn it over again"] };
-  document.querySelectorAll("[data-do]").forEach((button) => {
-    const piece = button.closest(".piece");
-    const kind = button.dataset.do;
-    if (kind === "crack") {
-      button.addEventListener("click", () => {
-        if (piece.classList.contains("is-done")) return;
-        piece.classList.add("is-done");
-        play("wax-crack");
-        button.disabled = true;
-      });
-      return;
-    }
-    button.addEventListener("click", () => {
-      const on = piece.classList.toggle("is-done");
-      button.setAttribute("aria-pressed", String(on));
-      button.textContent = labels[kind][on ? 1 : 0];
-    });
+  function go(i) {
+    const to = stops[Math.max(0, Math.min(stops.length - 1, i))];
+    track.scrollTo({ left: to.offsetLeft, behavior: calm ? "auto" : "smooth" });
+  }
+  const where = () => Math.min(stops.length - 1, Math.max(0, Math.round(track.scrollLeft / (track.clientWidth || 1))));
+  let width = track.clientWidth;
+  track.addEventListener("scroll", () => { if (track.clientWidth === width) show(where()); }, { passive: true });
+  track.addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    go(where() + step);
   });
+  $("stop-back").addEventListener("click", () => go(where() - 1));
+  $("stop-next").addEventListener("click", () => go(where() + 1));
+  // turning a phone keeps the same stop in view
+  window.addEventListener("resize", () => { width = track.clientWidth; track.scrollLeft = stops[here].offsetLeft; });
+  show(0);
 
   /* the next page is fetched early, so it is there when it is wanted */
   window.addEventListener("load", () => setTimeout(() => {

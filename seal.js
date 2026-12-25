@@ -383,8 +383,14 @@ function showNames() {
   if (!box || !letter) return;
   const to = theirName();
   const from = DigiStage.sender(letter.text);
-  if (to === "For you" && !from) box.textContent = "To you. Start with “Dear” and a name, and sign it, to put names on the envelope.";
-  else box.textContent = `To ${to === "For you" ? "you" : to}${from ? `, from ${from}` : ". Sign your letter to add your name."}`;
+  const names = to === "For you" ? "For you" : `To ${to}`;
+  box.querySelector("[data-names]").textContent = from ? `${names}, from ${from}` : names;
+  // where the names come from, or how to add the one that is missing
+  box.querySelector("[data-how]").textContent =
+    to === "For you" && !from ? "Start your letter with “Dear” and their name, and end it with yours, and both go on the envelope."
+    : to === "For you" ? "Start your letter with “Dear” and their name to put it on the envelope."
+    : !from ? "End your letter with your name to put it on the envelope too."
+    : "Taken from the first and last lines of your letter.";
 }
 showNames();
 

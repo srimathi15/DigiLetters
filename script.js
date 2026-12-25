@@ -187,7 +187,7 @@ const templateCards = document.querySelectorAll('[data-template]');
 
 /* Every sheet shows how the letter really begins, in the chosen handwriting. */
 if (templateCards.length) {
-  const text = localStorage.getItem('letterDraft') || sessionStorage.getItem('homeLine') || '';
+  const text = localStorage.getItem('letterDraft') || '';
   const line = text.split('\n').find((l) => l.trim());
   const font = localStorage.getItem('selectedFont');
   document.querySelectorAll('[data-first-line]').forEach((el) => {
@@ -441,18 +441,6 @@ if (editor) {
   const savedDraft = localStorage.getItem('letterDraft');
   if (savedDraft) {
     editor.value = savedDraft;
-  }
-  // a line written on the home page starts an empty letter, never a letter in progress
-  try {
-    const homeLine = (sessionStorage.getItem('homeLine') || '').slice(0, 60);
-    sessionStorage.removeItem('homeLine');
-    if (homeLine && !letterInProgress()) {
-      editor.value = homeLine;
-      localStorage.setItem('letterDraft', homeLine);
-      markEdited();
-    }
-  } catch {
-    /* no session storage: the letter starts empty */
   }
   window.DigiCanvas?.updateDocHeight?.();
 }

@@ -230,7 +230,7 @@
 
   // how letters end, in the same languages as the greetings
   const CLOSING = /^(?:(?:with\s+)?(?:all\s+)?(?:my|lots\s+of|much)?\s*love(?:\s+always)?|yours(?:\s+(?:truly|sincerely|faithfully|always|ever))?|(?:yours\s+)?(?:sincerely|truly|faithfully)|always(?:\s+yours)?|forever(?:\s+yours)?|(?:best|warm|kind|warmest|kindest)\s*(?:wishes|regards)?|regards|hugs|xoxo|from|your\s+friend|con\s+(?:amor|cariño)|un\s+abrazo|besos|avec\s+amour|bisous|je\s+t[’']embrasse|(?:alles\s+)?liebe(?:\s+grüße)?|dein[e]?|con\s+(?:amore|affetto)|un\s+abbraccio|com\s+(?:amor|carinho)|(?:um\s+)?abraço|beijos|அன்புடன்|இப்படிக்கு|प्यार\s+सहित|आपका|आपकी|तुम्हारा|तुम्हारी|爱你的|愛你的)(?=$|[\s,，.!–—-])[\s,，.!–—-]*/iu;
-  const NOT_NAMES = /^(?:i['’\s].*|(?:miss|love|thank|see|hug|kiss|write|call|take|come|good|happy|merry|always|forever|soon|yes|no|ok(?:ay)?|bye|goodbye|goodnight|thanks|xo+|xoxo|amen|p\.?s)\b.*|you|me|again|always|to you|.*\b(?:you|soon|night|day|birthday)\b.*)$/iu;
+  const NOT_NAMES = /^(?:i['’\s].*|(?:hi|hey|hello|how|what|when|where|why|miss|love|thank|see|hug|kiss|write|call|take|come|good|happy|merry|always|forever|soon|yes|no|ok(?:ay)?|bye|goodbye|goodnight|thanks|xo+|xoxo|amen|p\.?s)\b.*|you|me|again|always|to you|.*\b(?:you|soon|night|day|birthday)\b.*)$/iu;
   const looksLikeName = (s) => s.length <= 28 && s.split(/\s+/).length <= 3 && /^[\p{Lu}\p{Lo}]/u.test(s) && !/[?!,;:\d]/.test(s) && !NOT_NAMES.test(s);
 
   /** The name after "From" on the envelope: whoever signs the letter's last
@@ -294,27 +294,27 @@
       const small = document.createElement("span");
       small.className = "env-face-label";
       small.textContent = label;
-      const name = document.createElement("div");
+      const name = document.createElement("span");
       name.className = `env-face-name ${font}`;
-      const ink = document.createElement("span");
-      ink.dir = "auto";
-      ink.textContent = words;
-      name.appendChild(ink);
-      el.append(small, name);
+      name.dir = "auto";
+      name.textContent = words;
+      if (label) el.append(small);
+      el.append(name);
       face.appendChild(el);
-      return { name, ink, size };
+      return { el, small, name, size };
     };
     face.append(stamp, mark);
     const to = addressee(letter.text);
-    const lines = [line("env-face-to", "To", to === "For you" ? "You" : to, 132)];
+    const lines = [to === "For you" ? line("env-face-to", "", to, 140) : line("env-face-to", "To", to, 150)];
     const from = sender(letter.text);
-    if (from) lines.push(line("env-face-from", "From", from, 62));
+    if (from) lines.push(line("env-face-from", "From", from, 64));
     group.appendChild(face);
     // as large as each name allows, and again once the handwriting has loaded
-    const fit = () => lines.forEach(({ name, ink, size }) => {
+    const fit = () => lines.forEach(({ el, small, name, size }) => {
       name.style.fontSize = `${size}px`;
-      const room = name.clientWidth;
-      if (room && ink.offsetWidth > room) name.style.fontSize = `${Math.floor((size * room) / ink.offsetWidth)}px`;
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      const room = el.clientWidth - (small.isConnected ? small.offsetWidth + gap : 0);
+      if (room > 0 && name.offsetWidth > room) name.style.fontSize = `${Math.floor((size * room) / name.offsetWidth)}px`;
     });
     fit();
     document.fonts?.load(`40px ${getComputedStyle(lines[0].name).fontFamily}`, to + from).then(fit, () => {});

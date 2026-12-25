@@ -108,92 +108,125 @@
       </article>
     </section>
 
-    <!-- 2. one line, carried through the history of letters -->
+    <!-- 2. the history of letters, one stop at a time -->
     <section id="history" class="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24" aria-labelledby="history-title">
       <div class="text-center">
         <h2 id="history-title" class="font-script text-[4rem] leading-[0.95] sm:text-[7rem]">The long way round</h2>
-        <p class="mx-auto mt-6 max-w-[38rem] text-balance text-[1.08rem] leading-relaxed sm:text-lg">People have been sending each other letters for about four thousand years. Write one line and see what each century would have done with it. Tap the postmarks as you go.</p>
-        <div class="line-sheet">
-          <label for="my-line" class="font-type text-sm text-rouge">Write one line to someone</label>
-          <input id="my-line" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="I was thinking of you today." aria-describedby="my-line-note">
-        </div>
-        <p id="my-line-note" class="mx-auto mt-4 max-w-[30rem] text-balance text-sm leading-relaxed">Only you can see it. If you start a letter afterwards, it’ll be waiting on the page.</p>
+        <p class="mx-auto mt-6 max-w-[34rem] text-balance text-[1.08rem] leading-relaxed sm:text-lg">People have been sending each other letters for about four thousand years. Tap a postmark to go there, and see what came along to this desk.</p>
       </div>
-      <ol class="route mt-8 sm:mt-12">
-          <li class="stop">
-            <div class="stop-words"><h3>Pressed into clay</h3><p>Traders at Kanesh, in today’s Turkey, got their letters on small clay tablets, wrapped in a second layer of clay. The sender rolled a seal across the outside. To read it, you had to break it.</p><div class="piece piece-clay"><p class="piece-label">Your line, 1900 BC</p><div class="piece-body"><p><span data-line>I was thinking of you today.</span></p><button type="button" data-do="crack"><span>Crack it open</span></button></div></div></div>
-            <button type="button" class="stop-mark" data-place="KANESH" data-year="1900 BC" aria-pressed="false" aria-label="Collect the postmark: Kanesh, 1900 BC"></button>
+      <div id="stop-marks" class="stop-marks" role="group" aria-label="Places and years"></div>
+      <ol id="stops" class="stops" tabindex="0" aria-label="The history of letters, eight stops">
+          <li class="stop" data-place="KANESH" data-year="1900 BC">
             <figure>
             <img src="assets/ui/history/tablet.webp" alt="A clay tablet covered in rows of wedge-shaped writing" width="640" height="419" loading="lazy" class="scrap">
             <figcaption>A copy of a Babylonian tablet. This one is sums, not a letter, but the writing is the same kind.</figcaption>
             </figure>
+            <div class="stop-words">
+              <p class="font-type text-sm text-rouge">Kanesh, 1900 BC</p>
+              <h3>Pressed into clay</h3>
+              <p>Traders at Kanesh, in today’s Turkey, got their letters on small clay tablets, wrapped in a second layer of clay. The sender rolled a seal across the outside. To read it, you had to break it.</p>
+              <p class="stop-kept"><b>Here</b> You still have to break a seal to read it.</p>
+            </div>
           </li>
-          <li class="stop">
-            <div class="stop-words"><h3>Folded, and you paid to get it</h3><p>An envelope counted as an extra sheet and cost more. So you folded the letter up and wrote the address on its back. Whoever received it usually paid.</p><div class="piece piece-folded"><p class="piece-label">Your line, 1830s</p><div class="piece-body"><p><span data-line>I was thinking of you today.</span></p></div></div></div>
-            <button type="button" class="stop-mark" data-place="PENSACOLA" data-year="1830s" aria-pressed="false" aria-label="Collect the postmark: Pensacola, 1830s"></button>
+          <li class="stop" data-place="PENSACOLA" data-year="1830s">
             <figure>
             <img src="assets/ui/history/folded.webp" alt="A folded letter with a round postmark, addressed by hand to Mrs D S Edwards, Brooklyn" width="720" height="483" loading="lazy" class="scrap">
             <figcaption>From Pensacola to Mrs D. S. Edwards in Brooklyn. No envelope, no stamp.</figcaption>
             </figure>
+            <div class="stop-words">
+              <p class="font-type text-sm text-rouge">Pensacola, 1830s</p>
+              <h3>Folded, and you paid to get it</h3>
+              <p>An envelope counted as an extra sheet and cost more. So you folded the letter up and wrote the address on its back. Whoever received it usually paid.</p>
+              <p class="stop-kept"><b>Here</b> The letter still folds up. Nobody has to pay to open it.</p>
+            </div>
           </li>
-          <li class="stop">
-            <div class="stop-words"><h3>One penny, any distance</h3><p>Britain turned it round: the sender paid, and it cost a penny to anywhere in the country. The first stamp, the Penny Black, came out that May.</p><div class="piece piece-penny"><p class="piece-label">Your line, 1840</p><div class="piece-body"><p><span data-line>I was thinking of you today.</span></p><b aria-hidden="true">Paid<br>1d</b></div></div></div>
-            <button type="button" class="stop-mark" data-place="LONDON" data-year="1840" aria-pressed="false" aria-label="Collect the postmark: London, 1840"></button>
+          <li class="stop" data-place="LONDON" data-year="1840">
             <figure>
             <img src="assets/ui/history/mulready.webp" alt="An 1840 cover with a drawing of Britannia sending out letters, addressed to Miss Crowfoot, Beccles, Suffolk" width="720" height="457" loading="lazy" class="scrap">
             <figcaption>The penny envelope sold beside it. People found the drawing so silly that they printed joke versions.</figcaption>
             </figure>
+            <div class="stop-words">
+              <p class="font-type text-sm text-rouge">London, 1840</p>
+              <h3>One penny, any distance</h3>
+              <p>Britain turned it round: the sender paid, and it cost a penny to anywhere in the country. The first stamp, the Penny Black, came out that May.</p>
+              <p class="stop-kept"><b>Here</b> Every envelope still gets a stamp. Yours is free.</p>
+            </div>
           </li>
-          <li class="stop">
-            <div class="stop-words"><h3>Carried in by pigeon</h3><p>Paris was surrounded and the post couldn’t get in. So letters were photographed until they were tiny, rolled into a quill and tied to a pigeon. In the city they were shone onto a wall and copied out by hand.</p><div class="piece piece-pigeon"><p class="piece-label">Your line, 1870</p><div class="piece-body"><p><span data-line>I was thinking of you today.</span></p></div><button type="button" class="quiet-link px-0" data-do="grow" aria-pressed="false">Shine it on the wall</button></div></div>
-            <button type="button" class="stop-mark" data-place="PARIS" data-year="1870" aria-pressed="false" aria-label="Collect the postmark: Paris, 1870"></button>
+          <li class="stop" data-place="PARIS" data-year="1870">
             <figure>
             <img src="assets/ui/history/pigeon.webp" alt="A sheet of tiny photographed columns of text" width="560" height="388" loading="lazy">
             <figcaption>Whole pages of letters, shrunk to fit on a bird.</figcaption>
             </figure>
+            <div class="stop-words">
+              <p class="font-type text-sm text-rouge">Paris, 1870</p>
+              <h3>Carried in by pigeon</h3>
+              <p>Paris was surrounded and the post couldn’t get in. So letters were photographed until they were tiny, rolled into a quill and tied to a pigeon. In the city they were shone onto a wall and copied out by hand.</p>
+              <p class="stop-kept"><b>Here</b> Your photos are still made small before they travel.</p>
+            </div>
           </li>
-          <li class="stop">
-            <div class="stop-words"><h3>Owney, who liked mailbags</h3><p>A stray dog moved into the Albany post office, and when the mailbags went onto the trains, he went too. He rode with the post for nine years. Clerks along the way hung tags on him to show where he’d been.</p><div class="piece piece-tag"><p class="piece-label">Your line, 1888</p><div class="piece-body"><p><span data-line>I was thinking of you today.</span></p></div></div></div>
-            <button type="button" class="stop-mark" data-place="ALBANY" data-year="1888" aria-pressed="false" aria-label="Collect the postmark: Albany, 1888"></button>
+          <li class="stop" data-place="ALBANY" data-year="1888">
             <figure>
             <img src="assets/ui/history/owney.webp" alt="A scruffy terrier lying on a patterned cloth, wearing a harness covered in metal tags" width="760" height="496" loading="lazy">
             <figcaption>Owney in the 1890s, wearing his tags.</figcaption>
             </figure>
+            <div class="stop-words">
+              <p class="font-type text-sm text-rouge">Albany, 1888</p>
+              <h3>Owney, who liked mailbags</h3>
+              <p>A stray dog moved into the Albany post office, and when the mailbags went onto the trains, he went too. He rode with the post for nine years. Clerks along the way hung tags on him to show where he’d been.</p>
+              <p class="stop-kept"><b>Here</b> There’s a whole box of things to stick on.</p>
+            </div>
           </li>
-          <li class="stop">
-            <div class="stop-words"><h3>The upside-down plane</h3><p>America’s first airmail stamp had a plane on it. One sheet of a hundred was printed with the plane flying upside down, and a man bought it over the counter for $24.</p><div class="piece piece-flip"><p class="piece-label">Your line, 1918</p><div class="piece-body"><p><span data-line>I was thinking of you today.</span></p></div><button type="button" class="quiet-link px-0" data-do="turn" aria-pressed="false">Turn it the right way up</button></div></div>
-            <button type="button" class="stop-mark" data-place="WASHINGTON" data-year="1918" aria-pressed="false" aria-label="Collect the postmark: Washington, 1918"></button>
+          <li class="stop" data-place="WASHINGTON" data-year="1918">
             <figure>
-            <img src="assets/ui/history/jenny.webp" alt="A red and blue 24 cent stamp with its biplane printed upside down" width="460" height="416" loading="lazy" class="scrap" style="max-width:19rem">
+            <img src="assets/ui/history/jenny.webp" alt="A red and blue 24 cent stamp with its biplane printed upside down" width="460" height="416" loading="lazy" class="scrap">
             <figcaption>One of the hundred.</figcaption>
             </figure>
+            <div class="stop-words">
+              <p class="font-type text-sm text-rouge">Washington, 1918</p>
+              <h3>The upside-down plane</h3>
+              <p>America’s first airmail stamp had a plane on it. One sheet of a hundred was printed with the plane flying upside down, and a man bought it over the counter for $24.</p>
+              <p class="stop-kept"><b>Here</b> You can turn a stamp upside down, on purpose.</p>
+            </div>
           </li>
-          <li class="stop">
-            <div class="stop-words"><h3>Thirty-seven sacks into one</h3><p>In the war, letters were photographed onto film, flown over and printed again on the other side. 150,000 letters went from 37 mail sacks to one.</p><div class="piece piece-film"><p class="piece-label">Your line, 1942</p><div class="piece-body"><p><span data-line>I was thinking of you today.</span></p></div></div></div>
-            <button type="button" class="stop-mark" data-place="AT SEA" data-year="1942" aria-pressed="false" aria-label="Collect the postmark: At Sea, 1942"></button>
+          <li class="stop" data-place="AT SEA" data-year="1942">
             <figure>
-            <img src="assets/ui/history/vmail.webp" alt="A cartoon form letter with tick boxes such as: I’m hoping you’re well and happy, thinking of me, coming back soon" width="620" height="614" loading="lazy" style="max-width:25rem">
+            <img src="assets/ui/history/vmail.webp" alt="A cartoon form letter with tick boxes such as: I’m hoping you’re well and happy, thinking of me, coming back soon" width="620" height="614" loading="lazy">
             <figcaption>For anyone stuck for words: a tick-box V-Mail.</figcaption>
             </figure>
+            <div class="stop-words">
+              <p class="font-type text-sm text-rouge">At Sea, 1942</p>
+              <h3>Thirty-seven sacks into one</h3>
+              <p>In the war, letters were photographed onto film, flown over and printed again on the other side. 150,000 letters went from 37 mail sacks to one.</p>
+              <p class="stop-kept"><b>Here</b> Stuck for words? The bird on the desk has a few first lines.</p>
+            </div>
           </li>
-          <li class="stop">
-            <div class="stop-words"><h3>Then the @</h3><p>Ray Tomlinson sent the first email between two computers in the same room. He said later that the test messages were so forgettable, he’d forgotten them.</p></div>
-            <button type="button" class="stop-mark" data-place="CAMBRIDGE" data-year="1971" aria-pressed="false" aria-label="Collect the postmark: Cambridge, 1971"></button>
+          <li class="stop" data-place="CAMBRIDGE" data-year="1971">
             <figure>
             <div class="mail-window">
               <div class="mail-bar"><span>1 new message</span><span class="mail-buttons" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
-              <dl class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-y-1.5 p-4 font-type text-sm text-ink"><dt>Message:</dt><dd data-line>I was thinking of you today.</dd><dt>Envelope:</dt><dd>none</dd><dt>Wax:</dt><dd>none</dd><dt>Paper:</dt><dd>none</dd><dt>Arrived:</dt><dd>before you could change your mind</dd></dl>
+              <dl class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-y-1.5 p-4 font-type text-sm text-ink"><dt>Message:</dt><dd>I was thinking of you today.</dd><dt>Envelope:</dt><dd>none</dd><dt>Wax:</dt><dd>none</dd><dt>Paper:</dt><dd>none</dd><dt>Arrived:</dt><dd>before you could change your mind</dd></dl>
             </div>
             </figure>
+            <div class="stop-words">
+              <p class="font-type text-sm text-rouge">Cambridge, 1971</p>
+              <h3>Then the @</h3>
+              <p>Ray Tomlinson sent the first email between two computers in the same room. He said later that the test messages were so forgettable, he’d forgotten them.</p>
+              <p class="stop-kept"><b>Here</b> It arrives just as fast. But this one has an envelope.</p>
+            </div>
           </li>
       </ol>
+      <div class="mt-5 flex items-center justify-center gap-6 font-type">
+        <button type="button" id="stop-back" class="quiet-link">Back</button>
+        <p id="stop-count" class="text-sm">1 of 8</p>
+        <button type="button" id="stop-next" class="quiet-link">Next</button>
+      </div>
     </section>
 
     <!-- 3. how it is done here, today -->
-    <section id="how" class="mt-10 border-y border-rouge/60 bg-leaf" aria-labelledby="how-title">
+    <section id="how" class="mt-14 sm:mt-20 border-y border-rouge/60 bg-leaf" aria-labelledby="how-title">
       <div class="mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-4 py-12 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
         <figure>
-          <img src="assets/ui/print/porch.webp" alt="A letter carrier hands a letter to a woman on her front porch" width="720" height="988" loading="lazy" class="mag-photo max-h-[30rem] lg:max-h-none">
+          <img src="assets/ui/print/porch.webp" alt="A letter carrier hands a letter to a woman on her front porch" width="720" height="988" loading="lazy" class="mag-photo max-h-[20rem] object-[50%_30%] lg:max-h-none">
           <figcaption class="mag-caption">A letter arriving, some time around 1900.</figcaption>
         </figure>
 
@@ -226,20 +259,6 @@
         <a href="templates.html"><img src="assets/ui/papers/blotchy.webp" alt="" width="400" height="480" loading="lazy"><span>Tea-stained</span></a>
         <a href="templates.html"><img src="assets/ui/papers/crumpled.webp" alt="" width="400" height="480" loading="lazy"><span>Kissed</span></a>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. your line, in its envelope -->
-    <section class="px-4 pt-16 sm:px-6 sm:pt-24" aria-labelledby="yours-title">
-      <div class="sent-envelope">
-        <div id="sent-marks" class="sent-marks" aria-hidden="true"></div>
-        <p id="sent-count" class="mt-3 font-type text-sm" role="status">No postmarks yet.</p>
-        <div class="mt-9 sm:mt-12 sm:pl-[22%]">
-          <p class="mb-6 font-aurore text-2xl leading-relaxed text-ink [overflow-wrap:anywhere] sm:text-3xl" data-line>I was thinking of you today.</p>
-          <h2 id="yours-title" class="font-script text-[3.4rem] leading-[0.95] sm:text-[5.6rem]">And then, yours</h2>
-          <p class="mt-5 max-w-[26rem] text-[1.05rem] leading-relaxed">Sometimes you have something to say, and you just want to sit down and write&nbsp;it.</p>
-          <a id="yours-go" href="templates.html" class="btn btn-primary mt-7 px-8 text-lg">Start writing</a>
         </div>
       </div>
     </section>

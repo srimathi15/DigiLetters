@@ -230,14 +230,14 @@
   .env-face[data-colour="kraft"] { --env: rgb(248 209 163 / 0.86); }
   .env-face[data-colour="ivory"] { --env: rgb(252 236 212 / 0.84); }
   .env-face[data-colour="sage"] { --env: rgb(140 22 28 / 0.93); --pen: #fdf6e8; --label: #fdf6e8; }
-  .env-face-line { @apply absolute; color: var(--pen, #2b1d14); }
-  .env-face-to { @apply left-[300px] right-[80px] top-[352px]; }
-  .env-face-from { @apply left-[64px] top-[52px] w-[340px]; }
-  .env-face-label { @apply absolute left-0 top-0 font-type text-[30px] leading-none; color: var(--label, #8a1a1c); }
-  .env-face-name { @apply flex items-end whitespace-nowrap leading-[1.1]; }
-  .env-face-to .env-face-name { @apply ml-[84px] h-[190px] border-b-2 pb-1; border-color: color-mix(in srgb, currentColor 45%, transparent); }
-  .env-face-to .env-face-label { @apply top-[158px]; }
-  .env-face-from .env-face-name { @apply h-[96px] pt-[34px]; }
+  /* one line of ink each: a script "To" and then the name in the letter's handwriting */
+  .env-face-line { @apply absolute flex items-baseline whitespace-nowrap; color: var(--pen, #2b1d14); }
+  .env-face-to { @apply left-[70px] right-[70px] top-[362px] h-[230px] justify-center gap-[30px]; }
+  .env-face-from { @apply left-[62px] top-[56px] h-[100px] w-[355px] gap-[14px]; }
+  .env-face-label { @apply shrink-0 font-script leading-none; color: var(--label, #8a1a1c); }
+  .env-face-to .env-face-label { font-size: 104px; }
+  .env-face-from .env-face-label { font-size: 50px; }
+  .env-face-name { @apply leading-[1.3]; }
   .env-face-stamp { @apply absolute right-[58px] top-[50px] w-[205px]; filter: drop-shadow(0 2px 2px rgba(60, 25, 10, 0.4)); }
   .env-face-mark { @apply absolute right-[70px] top-[44px] w-[590px]; color: var(--pen, #3d2317); }
   .env-face-mark svg { @apply block w-full; }
@@ -542,99 +542,31 @@ meter::-moz-meter-bar { background: #861419; }
   .home-sheets a { @apply no-underline; }
   .home-sheets a:hover span { @apply text-rouge underline underline-offset-4; }
 
-  /* the long way round: a route with a postmark at every stop */
-  .route { @apply relative; }
-  .route::before {
-    content: "";
-    @apply absolute bottom-0 right-[3.4rem] top-0 border-l-2 border-dashed border-rouge/50 lg:left-1/2 lg:right-auto;
-  }
-  .stop {
-    @apply relative grid grid-cols-[minmax(0,1fr)_6.8rem] items-start gap-x-4 gap-y-5 py-9 sm:py-12 lg:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)] lg:items-center lg:gap-x-10;
-  }
-  .stop h3 { @apply text-[2.1rem] leading-[1] sm:text-[2.9rem]; }
-  .stop p { @apply mt-3 max-w-[27rem] text-[1.02rem] leading-relaxed; }
-  .stop figure { @apply col-span-1 lg:col-span-1; }
-  .stop figure img { @apply block h-auto w-full max-w-[30rem]; }
+  /* the long way round: the postmarks are the way around, one stop shows at a time */
+  .stop-marks { @apply relative -mx-4 mt-8 flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-10 sm:justify-between sm:px-0; }
+  .stop-marks::-webkit-scrollbar { display: none; }
+  .stop-mark { @apply block h-[5.4rem] w-[5.4rem] shrink-0 bg-transparent p-1 text-rouge sm:h-auto sm:w-[11.5%] sm:max-w-[8rem]; }
+  .stop-mark svg { @apply block h-full w-full opacity-50 transition-opacity duration-200; }
+  .stop-mark:hover svg { @apply opacity-70; }
+  .stop-mark[aria-current="true"] svg { @apply opacity-100; }
+  .stops { @apply relative mt-5 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] sm:mt-8; }
+  .stops::-webkit-scrollbar { display: none; }
+  .stop { @apply grid w-full shrink-0 snap-start content-start gap-y-6 px-1 lg:grid-cols-2 lg:content-center lg:items-center lg:gap-x-16 lg:px-6; }
+  .stop h3 { @apply mt-1 text-[2.1rem] leading-[1] sm:text-[3.2rem]; }
+  .stop-words { @apply max-w-[29rem]; }
+  .stop h3 + p { @apply mt-3 text-[1.02rem] leading-relaxed sm:text-lg sm:leading-relaxed; }
+  .stop figure { @apply lg:justify-self-end; }
+  .stop figure img { @apply block h-[13.5rem] w-auto max-w-full object-contain object-left-bottom sm:h-[19rem] lg:h-[23rem] lg:max-w-[30rem]; }
   .stop figcaption { @apply mag-caption max-w-[27rem]; }
   .stop .scrap { filter: drop-shadow(0 2px 3px rgba(80, 45, 25, 0.35)) drop-shadow(0 8px 12px rgba(80, 45, 25, 0.18)); }
-  @media (min-width: 1024px) {
-    .stop:nth-child(even) .stop-words { order: 3; }
-    .stop:nth-child(even) .stop-mark { order: 2; }
-    .stop:nth-child(even) figure { order: 1; justify-self: end; }
-  }
-  @media (max-width: 1023px) {
-    .stop figure { @apply relative col-span-2 row-start-2 w-fit bg-paper pb-2; }
-    .stop-mark { @apply col-start-2 row-start-1; }
-  }
-  .stop-mark {
-    @apply relative block h-[6.8rem] w-[6.8rem] justify-self-center rounded-full bg-paper p-1.5 text-rouge lg:h-40 lg:w-40;
-  }
-  .stop-mark svg { @apply block h-full w-full opacity-40 transition-opacity duration-200; }
-  .stop-mark:hover svg { @apply opacity-70; }
-  .stop-mark[aria-pressed="true"] svg { opacity: 1; animation: dl-stamp 0.28s ease-out; }
-  @keyframes dl-stamp { from { transform: scale(1.35); opacity: 0.2; } }
-  @media (prefers-reduced-motion: reduce) { .stop-mark[aria-pressed="true"] svg { animation: none; } }
-
-  /* one line, written by the visitor and shown the way each century sent it */
-  .line-sheet {
-    @apply mx-auto mt-9 w-full max-w-[34rem] px-6 pb-7 pt-5 text-left shadow-paper sm:px-9;
-    background: #feefdc url("../assets/ui/papers/plain.webp") center / cover;
-  }
-  .line-sheet label { @apply block; }
-  .line-sheet input {
-    @apply mt-2 block w-full rounded-none border-0 border-b border-rouge/60 bg-transparent px-0 py-2 font-aurore text-[1.45rem] leading-normal text-ink outline-none placeholder:text-ink/60 focus:border-b-2 focus:border-rouge sm:text-[2rem];
-  }
-  .piece { @apply mt-6 max-w-[25rem]; }
-  .stop .piece p { @apply m-0; overflow-wrap: anywhere; }
-  .stop .piece-label { @apply mb-2 font-type text-sm text-rouge; }
-  .piece-body { @apply relative px-5 py-5 font-aurore; background: #fff6e6; box-shadow: 0 1px 2px rgba(80, 45, 25, 0.35); }
-  .stop .piece-body p { @apply text-[1.35rem] leading-snug; }
-  .piece-clay .piece-body { @apply overflow-hidden py-7; background: #c4966a url("../assets/ui/print/paper-grain.webp") 0 0 / 520px; background-blend-mode: multiply; box-shadow: inset 0 0 18px rgba(80, 40, 15, 0.45); clip-path: polygon(1% 6%, 30% 0, 71% 3%, 99% 1%, 100% 60%, 98% 97%, 60% 100%, 22% 97%, 2% 99%, 0 45%); }
-  .stop .piece-clay .piece-body p { @apply font-type text-lg; color: #3a1f0f; text-shadow: 0 1px 0 rgba(255, 230, 190, 0.6); }
-  .piece-clay button { @apply absolute inset-0 flex w-full items-center justify-center font-type text-base; color: #2e170a; }
-  .piece-clay button::before, .piece-clay button::after { content: ""; @apply absolute inset-0; background: #dcb48c url("../assets/ui/print/paper-grain.webp") 0 0 / 520px; background-blend-mode: multiply; transition: transform 0.45s ease-in, opacity 0.45s ease-in; }
-  .piece-clay button::before { clip-path: polygon(0 0, 47% 0, 52% 22%, 45% 41%, 54% 63%, 48% 80%, 51% 100%, 0 100%); }
-  .piece-clay button::after { clip-path: polygon(46.8% 0, 100% 0, 100% 100%, 50.8% 100%, 47.8% 80%, 53.8% 63%, 44.8% 41%, 51.8% 22%); }
-  .piece-clay button span { @apply relative z-10 underline underline-offset-4; }
-  .piece-clay.is-done button { @apply pointer-events-none; }
-  .piece-clay.is-done button span { @apply invisible; }
-  .piece-clay.is-done button::before { transform: translate(-60%, 40%) rotate(-14deg); opacity: 0; }
-  .piece-clay.is-done button::after { transform: translate(60%, 40%) rotate(12deg); opacity: 0; }
-  .piece-folded .piece-body { background: linear-gradient(transparent 49.4%, rgba(110, 70, 35, 0.28) 50%, transparent 53%), linear-gradient(90deg, transparent 32.5%, rgba(110, 70, 35, 0.22) 33%, transparent 34.6%, transparent 65.6%, rgba(110, 70, 35, 0.22) 66%, transparent 67.6%), #fbeccb; }
-  .piece-penny .piece-body { @apply flex items-center justify-between gap-4; }
-  .piece-penny b { @apply shrink-0 border-2 border-rouge px-2 pb-1 pt-1.5 text-center font-type text-sm font-normal leading-tight text-rouge; }
-  .piece-pigeon .piece-body { @apply flex min-h-[6rem] items-center justify-center text-center; }
-  .stop .piece-pigeon .piece-body p { transform: scale(0.11); transition: transform 0.5s ease-out; }
-  .stop .piece-pigeon.is-done .piece-body p { transform: none; }
-  .piece-tag .piece-body { @apply inline-block rounded-full py-4 pl-14 pr-8; background: #d9ab54; box-shadow: inset 0 0 0 2px #a87a2c, 0 2px 3px rgba(80, 45, 25, 0.4); }
-  .piece-tag .piece-body::before { content: ""; @apply absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper; box-shadow: inset 0 0 0 2px #a87a2c; }
-  .stop .piece-tag .piece-body p { @apply font-type text-base uppercase leading-tight; color: #3a2205; }
-  .piece-flip .piece-body { @apply overflow-hidden; }
-  .stop .piece-flip .piece-body p { transform: rotate(180deg); transition: transform 0.45s ease-in-out; }
-  .stop .piece-flip.is-done .piece-body p { transform: none; }
-  .piece-film .piece-body { @apply max-w-[17rem] py-6; background: #241c18; }
-  .stop .piece-film .piece-body p { @apply text-lg; color: #f4e6cf; }
-  .mail-window dd { overflow-wrap: anywhere; }
-  @media (prefers-reduced-motion: reduce) { .piece * , .piece *::before, .piece *::after { transition: none !important; } }
+  .stop-kept { @apply mt-4 border-t border-rouge/50 pt-3 leading-relaxed; }
+  .stop-kept b { @apply mr-1 font-type text-sm font-normal text-rouge; }
 
   /* the Y2K one: mail arriving in a window */
   .mail-window { @apply w-full max-w-[25rem] border-2 border-rouge bg-leaf; box-shadow: 5px 5px 0 rgba(134, 20, 25, 0.2); }
   .mail-bar { @apply flex items-center justify-between gap-3 bg-rouge px-3 py-1.5 font-type text-sm text-parch; }
   .mail-buttons { @apply flex gap-1; }
   .mail-buttons i { @apply flex h-[18px] w-[18px] items-center justify-center bg-leaf font-type text-xs not-italic leading-none text-rouge; }
-
-  /* the envelope at the end that collects the postmarks */
-  .sent-envelope {
-    @apply relative mx-auto w-full max-w-[52rem] overflow-hidden bg-leaf p-5 shadow-paper sm:p-9;
-    background: #fdeedb url("../assets/ui/cover/paper-sand.webp") 0 0 / 1000px;
-    background-blend-mode: soft-light;
-    border: 10px solid;
-    border-image: repeating-linear-gradient(115deg, #861419 0 16px, #fdeedb 16px 30px, #cf7f6f 30px 46px, #fdeedb 46px 60px) 10;
-  }
-  .sent-marks { @apply grid grid-cols-4 gap-2 sm:grid-cols-8; }
-  .sent-marks span { @apply block aspect-square rounded-full border border-dashed border-rouge/40; }
-  .sent-marks span.inked { @apply border-transparent text-rouge; }
-  .sent-marks svg { @apply block h-full w-full scale-110; }
 
   /* tiny web buttons, 88 x 31 like the old days */
   .web-badge {
