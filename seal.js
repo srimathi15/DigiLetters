@@ -674,7 +674,7 @@ async function sendLetter() {
     for (const key of ["to", "from"]) if (record[key] === undefined && outside[key]) record[key] = outside[key];
     const id = await store.saveLetter(record);
     // have the link's picture drawn now, so it is waiting when the link is pasted
-    if (location.protocol === "https:") fetch(`/preview/${id}.jpg`, { priority: "low" }).catch(() => {});
+    preparePicture(id);
     localStorage.setItem(SENT_KEY, JSON.stringify({ id, fingerprint, sentAt: Date.now() }));
     // This letter is done. The desk clears itself next time it is opened,
     // unless the writer unseals it or edits it first (see script.js).
@@ -750,6 +750,20 @@ async function copyLink() {
     clearTimeout(copyLink.timer);
     copyLink.timer = setTimeout(() => (copyBtn.textContent = "Copy link"), 2500);
   }
+}
+
+/* Sharing goes out at once, so the chat app would ask for the picture before it is
+   drawn and fall back to a small one. Share waits for it, 3 seconds at most. */
+function preparePicture(id) {
+  if (location.protocol !== "https:") return;
+  const picture = fetch(`/preview/${id}.jpg`).then((r) => r.blob()).catch(() => {});
+  if (!shareBtn || !navigator.share) return;
+  shareBtn.disabled = true;
+  shareBtn.textContent = "One moment…";
+  Promise.race([picture, new Promise((done) => setTimeout(done, 3000))]).then(() => {
+    shareBtn.disabled = false;
+    shareBtn.textContent = "Share";
+  });
 }
 
 async function shareLink() {

@@ -20,6 +20,9 @@ const INK = { kraft: ["#2b1d14", "#8a1a1c"], ivory: ["#2b1d14", "#8a1a1c"], sage
 const SEALS = ["red-floral", "quill", "gold-wheat", "green-moon"];
 const WIDTH = 1200;
 const HEIGHT = 630;
+const MIDDLE = WIDTH / 2;
+const ROOM = 560; // widest line: inside the middle 630 x 630 square
+const SENT_WIDTH = 960; // 960 x 504 as sent (also in letter-link.js and view.html): loads faster
 
 const read = (file) => {
   for (const root of [process.env.LAMBDA_TASK_ROOT, process.cwd()]) {
@@ -82,6 +85,23 @@ function write(kit, words) {
   return shapes.length ? { shapes: shapes.join(""), width: x } : null;
 }
 
+/* The words on up to three lines, as large as they can be: { lines, px }. */
+function largest(kit, words) {
+  const all = words.split(" ");
+  let best = null;
+  const attempt = (lines) => {
+    const drawn = lines.map((l) => write(kit, l.join(" ")));
+    const px = Math.min(220, ROOM / Math.max(...drawn.map((d) => d.width)), 300 / drawn.length);
+    if (!best || px > best.px * 1.08) best = { lines: drawn, px }; // fewer lines when it is close
+  };
+  attempt([all]);
+  for (let a = 1; a < all.length; a++) attempt([all.slice(0, a), all.slice(a)]);
+  for (let a = 1; a < all.length - 1; a++) {
+    for (let b = a + 1; b < all.length; b++) attempt([all.slice(0, a), all.slice(a, b), all.slice(b)]);
+  }
+  return best;
+}
+
 /* Emoji are left out; the length limit is the same as everywhere else. */
 const plain = (value) => (typeof value === "string" ? value : "")
   .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{1F1E6}-\u{1F1FF}\uFE0F\u20E3]/gu, "")
@@ -93,28 +113,32 @@ export async function draw(letter) {
   const kit = await prepare();
   const colour = INK[letter.envelope] ? letter.envelope : "kraft";
   const seal = SEALS.includes(letter.seal) ? letter.seal : "red-floral";
-  const to = write(kit, plain(letter.to));
-  const from = write(kit, plain(letter.from));
   const [ink, label] = INK[colour];
-  /* "To Meera" on one line, as large as the name allows */
-  const line = (word, name, size, room, x, y, centred) => {
-    const small = word ? write(kit, `${word} `) : null;
-    const lead = small ? small.width * 0.72 : 0;
-    const px = Math.min(size, room / (lead + name.width));
-    const left = centred ? x - ((lead + name.width) * px) / 2 : x;
-    return `<g transform="translate(${left} ${y}) scale(${px})">` +
-      (small ? `<g fill="${label}" transform="scale(0.72)">${small.shapes}</g>` : "") +
-      `<g fill="${ink}" transform="translate(${lead} 0)">${name.shapes}</g></g>`;
-  };
+  /* Chat apps often show only the middle square, so all writing stays inside it.
+     The name takes one, two or three lines, whichever lets it be largest. */
+  const name = plain(letter.to);
+  const to = largest(kit, write(kit, name) ? name : "For you");
+  const named = write(kit, name);
+  const line = (shape, fill, px, y, x = MIDDLE - (shape.width * px) / 2) =>
+    `<g fill="${fill}" transform="translate(${x} ${y}) scale(${px})">${shape.shapes}</g>`;
+  const step = to.px * 1.02;
+  const base = (named ? 338 : 330) + to.px * 0.3 - ((to.lines.length - 1) * step) / 2;
+  const writing = to.lines.map((l, n) => line(l, ink, to.px, base + n * step));
+  if (named) writing.push(line(write(kit, "To"), label, 104, 142));
+  const from = write(kit, plain(letter.from));
+  if (from) {
+    const word = write(kit, "From ");
+    const px = Math.min(68, ROOM / (word.width * 0.8 + from.width));
+    const left = MIDDLE - ((word.width * 0.8 + from.width) * px) / 2;
+    writing.push(line(word, label, px * 0.8, 568, left), line(from, ink, px, 568, left + word.width * 0.8 * px));
+  }
   const paper = read(`netlify/preview/${colour}-${seal}.jpg`).toString("base64");
   const drawing = new Resvg(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}">` +
-    `<image href="data:image/jpeg;base64,${paper}" width="${WIDTH}" height="${HEIGHT}"/>` +
-    (from ? line("From", from, 84, 760, 64, 128, false) : "") +
-    line(to ? "To" : "", to || write(kit, "For you"), 220, 1040, WIDTH / 2, 438, true) +
-    "</svg>", { font: { loadSystemFonts: false } });
+    `<image href="data:image/jpeg;base64,${paper}" width="${WIDTH}" height="${HEIGHT}"/>${writing.join("")}</svg>`,
+    { font: { loadSystemFonts: false }, fitTo: { mode: "width", value: SENT_WIDTH } });
   const image = drawing.render();
-  const jpg = jpeg.encode({ data: image.pixels, width: image.width, height: image.height }, 86).data;
+  const jpg = jpeg.encode({ data: image.pixels, width: image.width, height: image.height }, 80).data;
   image.free();
   drawing.free();
   return jpg;
@@ -145,7 +169,7 @@ export default async (request) => {
   } catch (err) {
     console.error("letter-picture:", err.name); // never the letter's ID
   }
-  return send(read("assets/ui/link-letter.jpg"), 300);
+  return send(read("assets/ui/link-letter-2.jpg"), 300);
 };
 
 export const config = { path: "/preview/:file" };

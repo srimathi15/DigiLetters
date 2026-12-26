@@ -326,6 +326,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - netlify/functions/letter-picture.mjs draws that picture: envelope colour, stamp, To and
   From. It asks Firestore for four fields only (envelope, seal, to, from), never the text,
   under the same rules as everyone. Anything unexpected = the plain "For you" picture.
+- Chat apps may show only the middle square of the picture, so all writing stays inside it (ROOM):
+  "To", the name on one to three lines, "From". Sent as 960 x 504, about 40 KB.
 - So seal.js saves the names with every letter, also when they are only read from the text.
   Letters sent before this show "For you" or only the names that were typed.
 - HarfBuzz shapes the names (Tamil and Hindi must join correctly), Resvg paints. Latin,
@@ -333,6 +335,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   Fonts and empty envelopes: netlify/preview (its README.md). Never log a letter's ID.
 - The first drawing can take 5 s (Netlify wakes the function), too slow for a chat app, so
   seal.js asks for the picture as soon as the letter is saved and Netlify keeps it a day.
+  Share waits for it (preparePicture, 3 s at most); sharing sooner gave a small, cropped picture.
 - The writer is told on the seal page that the names show in the chat; keep that true.
 
 ## Firebase
@@ -400,9 +403,9 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - assets/CREDITS.md: where every real object came from (all CC0)
 - assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json
 - assets/seal: 4 wax seals (webp), each whole + two cracked halves
-- assets/ui: link-home.jpg and link-letter.jpg (link previews: the site, a letter; 1200 x 630).
+- assets/ui: link-home.jpg (1200 x 630) and link-letter-2.jpg (960 x 504): link previews of the site, a letter.
   Chat apps remember a preview by its address, so a changed picture needs a new file name
-  (og-letter.jpg is the old name). Also: , icons/ (128 px), photo frame, photo corner, voice tag (kept for the planned photos and
+  (og-letter.jpg and link-letter.jpg are old names). Also: , icons/ (128 px), photo frame, photo corner, voice tag (kept for the planned photos and
   voice note), hero,
   favicons, link previews, "letter not found" envelopes
 - assets/sounds: wax-crack, wax-press, paper-in/out/fold/turn, gymnopedie (CREDITS.md)

@@ -14,7 +14,7 @@
 [functions]
   directory = "netlify/functions"
 [functions."letter-picture"]
-  included_files = ["netlify/preview/*", "assets/ui/link-letter.jpg", "node_modules/@resvg/resvg-wasm/index_bg.wasm", "node_modules/harfbuzzjs/hb.wasm"]
+  included_files = ["netlify/preview/*", "assets/ui/link-letter-2.jpg", "node_modules/@resvg/resvg-wasm/index_bg.wasm", "node_modules/harfbuzzjs/hb.wasm"]
 
 # Security and privacy headers for every page.
 [[headers]]

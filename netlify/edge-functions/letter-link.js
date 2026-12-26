@@ -13,7 +13,7 @@ export default async (request, context) => {
   const page = await context.next();
   if (page.status !== 200) return page;
   const html = (await page.text())
-    .replaceAll(/https:\/\/[^"]*\/assets\/ui\/link-letter\.jpg/g, `${url.origin}/preview/${id}.jpg`)
+    .replaceAll(/https:\/\/[^"]*\/assets\/ui\/link-letter-2\.jpg/g, `${url.origin}/preview/${id}.jpg`)
     .replaceAll("The front of a peach envelope with an old stamp, addressed: For you", "The front of a sealed envelope, addressed by hand");
   const headers = new Headers(page.headers);
   for (const name of ["content-length", "content-encoding", "etag"]) headers.delete(name);
