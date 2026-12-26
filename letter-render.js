@@ -448,9 +448,9 @@
       // when this runs, so scrollHeight is 0, and web fonts may not have loaded yet.
       // The text is in normal flow, so the surface grows with it by itself; we only
       // set the minimum needed to hold the stickers/photos/voice tag, plus the same
-      // 40px of breathing room under the text that the desk uses.
+      // room under the text that the desk uses (handwriting.js).
       parentEl.style.boxSizing = "border-box";
-      parentEl.style.paddingBottom = "40px";
+      parentEl.style.paddingBottom = `${DigiHand.roomBelow(letter.paper, letter.createdAt)}px`;
       parentEl.style.minHeight = `${Math.max(VIEW_H, maxDecoBottom)}px`;
     }
 

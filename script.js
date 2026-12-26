@@ -265,6 +265,7 @@ function applyTemplate(paperUrl) {
       piece.style.backgroundImage = `url('${assetUrl(template)}')`;
     });
   }
+  window.DigiCanvas?.updateDocHeight?.(); // the room under the writing goes with the paper
   if (editor) {
     editor.style.backgroundImage = 'none';
     editor.style.backgroundColor = 'transparent';
@@ -413,29 +414,17 @@ function setDrawer(open) {
 
 if (stickersBtn && drawer) {
   stickersBtn.addEventListener('click', () => {
-    setDrawer(drawer.classList.contains('translate-y-full'));
+    const open = drawer.classList.contains('translate-y-full');
+    setDrawer(open);
+    // on a short screen the box would leave little of the letter to see: bring the paper up
+    const top = document.querySelector('.desk-mat').getBoundingClientRect().top;
+    if (open && window.innerHeight - drawer.offsetHeight - Math.max(top, 0) < 260) window.scrollBy({ top: top - 8 });
   });
   document.getElementById('drawer-close')?.addEventListener('click', () => setDrawer(false));
   setDrawer(false);
   // on desktop the panel is always shown beside the letter
   phoneLayout.addEventListener('change', () => setDrawer(false));
-  // On phones, close the drawer after a sticker is added so it can be seen.
-  // For a moment afterwards, a stray click from that same tap is ignored, so it
-  // cannot land on the Seal & send bar that was underneath the sticker.
-  let ignoreClicksUntil = 0;
-  document.addEventListener('click', (e) => {
-    if (performance.now() < ignoreClicksUntil && !drawer.contains(e.target)) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, true);
-  ['sticker-selected', 'sticker-place'].forEach(name => {
-    document.addEventListener(name, () => {
-      if (!phoneLayout.matches) return;
-      setDrawer(false);
-      ignoreClicksUntil = performance.now() + 500;
-    });
-  });
+  // The box stays open while stickers are added; Done closes it.
 }
 
 /* ---------- autosave ---------- */

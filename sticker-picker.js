@@ -56,7 +56,7 @@ function injectStyles() {
       min-height: 40px;
       min-width: 0;
       padding: 6px 1px;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       border: 0;
       border-bottom: 2px solid transparent;
       background: none;

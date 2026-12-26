@@ -16,7 +16,6 @@
   const SHEET = 700;        // height of a sheet
   const ONE_SHEET = 960;    // a letter this long still goes on one (longer) sheet
   const TOP = 44;           // empty paper above the writing, same as .letter-ink
-  const FOOT = 84;          // and under it
   const PIECE = 300;        // real top and bottom of the paper (letter-render.js)
 
   function picture(src) {
@@ -130,7 +129,7 @@
   /* ---------- sheets ---------- */
 
   /* [{ from, to, shift, height }]: which part of the letter each sheet holds. */
-  function divide(lines, things, height) {
+  function divide(lines, things, height, foot) {
     if (height <= ONE_SHEET) return [{ from: -Infinity, to: Infinity, shift: 0, height }];
     const all = [...lines, ...things].sort((a, b) => a.top - b.top);
     const end = Math.max(...all.map((i) => i.bottom));
@@ -140,7 +139,7 @@
     let from = 0;
     while (sheets.length < 60) {
       const first = sheets.length === 0;
-      const room = first ? SHEET - FOOT : SHEET - FOOT - TOP;
+      const room = first ? SHEET - foot : SHEET - foot - TOP;
       const shift = first ? 0 : TOP - from;
       if (end <= from + room + 1) {
         sheets.push({ from, to: Infinity, shift, height: SHEET });
@@ -153,7 +152,7 @@
       if (!cut || cut < from + room * 0.35) cut = places.find((y) => y > from + room && y <= from + room * most) || cut;
       // nothing but a pile for pages on end: then at least never through a line
       if (!cut) cut = ends(lines).filter((y) => y > from + 1 && y <= from + room && clean(y, lines)).pop() || from + room;
-      sheets.push({ from, to: cut, shift, height: Math.max(SHEET, Math.ceil(cut - from + FOOT + (first ? 0 : TOP))) });
+      sheets.push({ from, to: cut, shift, height: Math.max(SHEET, Math.ceil(cut - from + foot + (first ? 0 : TOP))) });
       const rest = all.filter((i) => i.bottom > cut + 0.5);
       if (!rest.length) break;
       from = Math.max(cut, Math.min(...rest.map((i) => i.top)));
@@ -228,7 +227,8 @@
       const things = readThings(letter, media);
       const scrolls = letter.layout === "shared-scroll";
       const lowest = Math.max(0, ...lines.map((l) => l.bottom));
-      const height = scrolls ? Math.ceil(surface.offsetHeight) : lowest <= 600 ? 600 : Math.ceil(lowest + FOOT);
+      const foot = TOP + DigiHand.roomBelow(letter.paper, letter.createdAt); // empty paper under the writing
+      const height = scrolls ? Math.ceil(surface.offsetHeight) : lowest <= 600 ? 600 : Math.ceil(lowest + TOP + 40);
       const colour = style.color;
 
       const [paper, middle] = await Promise.all([
@@ -245,7 +245,7 @@
       ]);
 
       const made = [];
-      for (const sheet of divide(lines, things, height)) {
+      for (const sheet of divide(lines, things, height, foot)) {
         const canvas = document.createElement("canvas");
         canvas.width = W * SHARP;
         canvas.height = Math.round(sheet.height * SHARP);

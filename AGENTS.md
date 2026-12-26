@@ -91,7 +91,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   `.nav-link`, aria-current="page" on the about page) on the right. There is
   no header "Write a letter" button; each page has its own main action.
 - Footer (`.site-footer`): DigiLetters, "Made for slow, kind words.", links
-  to Behind the Letters, Instagram and Email. write and seal add
+  to Behind the Letters, A history of letters (index.html#history; the way there on phones), Instagram and Email. write and seal add
   extra bottom padding so their fixed phone bars do not cover it.
 - Under the footer links, on every page: "By Srimathi, who also prints The Bedroom
   Broadcast", the owner's portfolio, https://bedroom-broadcast.vercel.app/ (new tab,
@@ -179,6 +179,10 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   mark (`.shows-line`) shows which line.
 - The sheet (#letter-editor) is not a textarea: writing.js makes a contenteditable with one <div> per line
   behave like one (.value, .focus(), input events, 5000 at most, pasted text becomes plain).
+- DigiHand.roomBelow(): extra empty paper under the writing on Roses and Kissed, so the last lines never touch the flower
+  or the lips. The desk, letter-render.js and keep.js all use it. Letters sent before ROOM_SINCE keep the paper their writer
+  saw: that time must be the moment this first went live. The folded letter on the seal page shows no rose under a long text.
+- "Scroll for more" hangs from the bottom edge of the paper (`.scroll-cue`), never over the writing.
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
 - letter-render.js (`DigiLetter.readLetter()`, `DigiLetter.renderLetter(el)`)
   draws a saved letter exactly as on the desk. Use it anywhere a finished
@@ -191,11 +195,13 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - 1024 px and wider: three columns, everything out; the sheet is sized so the
   whole paper and the seal button fit a 768 px high window. Below that: one
   fixed bar (`.dock`) and two drawers (`.desk-drawer`).
-- Sticker drawer on phones: two rows that scroll sideways; lifting a sticker up
+- Sticker drawer on phones: stays open until Done, so several can be added (the paper is brought up on short screens);
+  two rows that scroll sideways; lifting a sticker up
   drags it. A cancelled touch is a scroll and must never add a sticker.
 - Stickers and photos all work by keyboard (add, arrows, Tab for size and turn,
   Delete). A tapped sticker lands on the part of the paper that can be seen.
-- Labels in the bar are capped by screen width, so 200% text never overlaps.
+- Labels in the bar are 14 px, capped by screen width (12 px at 320 px wide), so 200% text never overlaps. What people tap or
+  need to read is 14 px or more; the footer is 13 px; the mail window and the badges stay small on purpose.
 - Ideas stay gentle: nothing about death or last letters.
 - `.bird-line` on the empty paper ("Not sure how to begin? Ask the bird") opens the same ideas. CSS shows
   it only while nothing is written; it is never saved, sent or drawn.
@@ -316,7 +322,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   100). A link opened before goes straight to the letter.
 - Under the letter, in order: "Keep this letter" (#keep-btn) beside "Replay the opening" (#replay-btn, quiet
   text control, `.quiet-link`, hidden only when GSAP is missing), the
-  "Scroll inside the letter" hint, then "Write a letter back" (the main
+  "Scroll inside the letter" hint (screen readers only; the label on the paper is what people see), then "Write a letter back" (the main
   button). Fade-ins use gsap.fromTo with explicit end values; gsap.from left
   the replay control invisible.
 - "Write a letter back" (and the problem link, data-write-back):

@@ -89,6 +89,23 @@
 
     const drawn = document.createElement("div");
     DigiLetter.renderLetter(drawn, letter, media, { foldPreview: true });
+    // a long letter runs on past this one sheet, so what is printed at its foot
+    // (the rose, the kisses) comes later: here the plain middle of the paper goes on
+    const room = DigiHand.roomBelow(letter.paper);
+    if (room > 40) {
+      const host = document.createElement("div");
+      host.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden";
+      host.append(drawn);
+      document.body.append(host);
+      const end = drawn.querySelector(".letter-ink").scrollHeight - 44;
+      host.remove();
+      if (end > 600 - 34 - room) {
+        const plain = document.createElement("div");
+        plain.style.cssText = "position:absolute;left:0;right:0;top:300px;bottom:0;background-size:500px 200px";
+        plain.style.backgroundImage = `url('${assetUrl(DigiLetter.middlePaper(letter.paper))}')`;
+        drawn.prepend(plain);
+      }
+    }
     drawn.style.position = "absolute";
     drawn.style.left = "0";
     // the back of a sheet has no printed corners, only the paper itself

@@ -55,7 +55,7 @@
   }
   /* shared footer */
   .site-footer {
-    @apply mx-auto mt-16 max-w-6xl px-4 pb-10 text-center font-type text-xs text-ink;
+    @apply mx-auto mt-16 max-w-6xl px-4 pb-10 text-center font-type text-[0.8125rem] text-ink;
   }
   .site-footer::before {
     content: "";
@@ -404,18 +404,16 @@
   }
   .dl-paper-top { top: 0; background-position: center top; }
   .dl-paper-bottom { bottom: 0; background-position: center bottom; }
+  .read-frame.has-more { margin-bottom: 2rem; }
   /* subtle remaining content cue */
   .scroll-cue {
     pointer-events: none;
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    top: 100%; /* hangs from the edge of the paper, never over the writing */
     display: flex;
-    height: 3rem;
-    align-items: flex-end;
     justify-content: center;
-    padding-bottom: 0.5rem;
     transition: opacity 0.2s ease;
     z-index: 25;
   }
@@ -467,14 +465,14 @@
   .dock-status { @apply max-lg:px-3; }
   .dock-status p:not(:empty) { @apply py-1.5; }
   .dock-row { @apply mx-auto flex max-w-xl items-stretch lg:grid lg:grid-cols-3 lg:gap-2; }
-  .dock-btn { @apply flex min-w-0 flex-1 flex-col items-center justify-end gap-1 px-0.5 pb-1.5 pt-2 font-type text-[length:min(0.72rem,3.1vw)] leading-none text-ink underline-offset-4 hover:text-rouge hover:underline aria-expanded:text-rouge aria-expanded:underline disabled:opacity-45 sm:text-[length:min(0.875rem,2.6vw)] lg:py-2; }
+  .dock-btn { @apply flex min-w-0 flex-auto flex-col items-center justify-end gap-1 px-0.5 pb-1.5 pt-2 font-type text-[length:min(0.875rem,3.8vw)] leading-none text-ink underline-offset-4 hover:text-rouge hover:underline aria-expanded:text-rouge aria-expanded:underline disabled:opacity-45 sm:text-[length:min(0.875rem,2.6vw)] lg:py-2; }
   .dock-btn img { @apply h-[36px] w-auto max-w-full object-contain lg:h-12; }
   .dock-btn:hover img { transform: translateY(-2px); }
   #voice-record:has(+ #voice-stop:not(.hidden)) { display: none; }
-  .dock-seal { @apply flex min-w-0 flex-[1.15] flex-col items-center justify-end gap-1 bg-rouge px-1 pb-1.5 pt-2 font-type text-[length:min(0.72rem,3.1vw)] leading-none text-parch no-underline hover:bg-[#6b0e13] sm:text-sm lg:col-span-3 lg:mt-1 lg:flex-row lg:justify-center lg:gap-3 lg:py-1 lg:text-lg; }
+  .dock-seal { @apply flex min-w-0 flex-auto flex-col items-center justify-end gap-1 bg-rouge px-1 pb-1.5 pt-2 font-type text-[length:min(0.875rem,3.8vw)] leading-none text-parch no-underline hover:bg-[#6b0e13] sm:text-sm lg:col-span-3 lg:mt-1 lg:flex-row lg:justify-center lg:gap-3 lg:py-1 lg:text-lg; }
   .dock-seal img { @apply h-[36px] w-[36px] lg:h-11 lg:w-11; }
   /* what can be done with the sticker or photo that is selected */
-  .desk-panel { @apply min-h-[46px] border border-rouge bg-leaf px-3 text-xs text-ink max-lg:absolute max-lg:inset-x-0 max-lg:bottom-full max-lg:border-x-0 lg:mb-2; }
+  .desk-panel { @apply min-h-[46px] border border-rouge bg-leaf px-3 text-sm text-ink max-lg:absolute max-lg:inset-x-0 max-lg:bottom-full max-lg:border-x-0 lg:mb-2; }
 }
 
 /* Photos reuse the existing polaroid artwork. Its window is transparent. */
@@ -623,7 +621,7 @@ meter::-moz-meter-bar { background: #861419; }
   /* six papers in a row, straight, like a sample card */
   .home-sheets { @apply grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6 sm:gap-x-4; }
   .home-sheets img { @apply block h-auto w-full shadow-paper; }
-  .home-sheets span { @apply mt-2 block font-type text-xs text-ink sm:text-sm; }
+  .home-sheets span { @apply mt-2 block font-type text-sm text-ink; }
   .home-sheets a { @apply no-underline; }
   .home-sheets a:hover span { @apply text-rouge underline underline-offset-4; }
 

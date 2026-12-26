@@ -452,6 +452,7 @@ function updateReadMore() {
   const more = scrollEl.scrollHeight > scrollEl.clientHeight + 2;
   const atBottom = (scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 10);
   $("read-more")?.classList.toggle("hidden", !more);
+  readFrame.classList.toggle("has-more", more); // room for the label that hangs from the paper
   const cue = $("read-scroll-cue");
   if (cue) {
     cue.classList.toggle("hidden", !more || atBottom);

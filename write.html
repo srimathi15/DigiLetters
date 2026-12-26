@@ -43,8 +43,8 @@
           <!-- section toggle: Font vs Layout -->
           <div class="mb-2.5 flex items-center lg:hidden justify-between border-b border-rouge/50 pb-2">
             <div class="flex border border-rouge/50 bg-paper p-0.5" role="tablist" aria-label="Tray sections">
-              <button type="button" id="tray-tab-font" role="tab" aria-selected="true" aria-controls="tray-section-font" class=" px-3 py-1 font-type text-xs text-ink transition hover:bg-leaf aria-selected:bg-leaf aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Font</button>
-              <button type="button" id="tray-tab-layout" role="tab" aria-selected="false" aria-controls="tray-section-layout" class=" px-3 py-1 font-type text-xs text-ink transition hover:bg-leaf aria-selected:bg-leaf aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Layout</button>
+              <button type="button" id="tray-tab-font" role="tab" aria-selected="true" aria-controls="tray-section-font" class=" px-3 py-1 font-type text-sm text-ink transition hover:bg-leaf aria-selected:bg-leaf aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Font</button>
+              <button type="button" id="tray-tab-layout" role="tab" aria-selected="false" aria-controls="tray-section-layout" class=" px-3 py-1 font-type text-sm text-ink transition hover:bg-leaf aria-selected:bg-leaf aria-selected:font-bold aria-selected:text-rouge aria-selected:shadow-sm focus-visible:ring-2 focus-visible:ring-rouge outline-none">Layout</button>
             </div>
             <p id="tray-section-label" class="hidden">Choose handwriting</p>
             <button type="button" id="tray-close" class="btn min-h-[40px] px-4 text-sm">Done</button>
@@ -68,56 +68,56 @@
           <div id="tray-section-layout" role="tabpanel" aria-labelledby="tray-tab-layout" class="hidden space-y-2.5 lg:!mt-4 lg:!block">
             <!-- size, for the line or the whole letter, as chosen below -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">Size</legend>
+              <legend class="mb-1 text-sm text-ink font-type">Size</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="s" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Small</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Small</span>
                 </label>
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="m" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Medium</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Medium</span>
                 </label>
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="l" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Large</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Large</span>
                 </label>
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="xl" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Bigger</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Bigger</span>
                 </label>
               </div>
             </fieldset>
             <!-- what the size above and the format below change (script.js) -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">For</legend>
+              <legend class="mb-1 text-sm text-ink font-type">For</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="align-what" value="line" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">This line</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">This line</span>
                 </label>
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="align-what" value="all" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">The whole letter</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">The whole letter</span>
                 </label>
               </div>
             </fieldset>
-            <p id="line-hint" class="hidden font-type text-xs leading-snug text-ink">Tap a line on the paper. A red mark shows which one.</p>
+            <p id="line-hint" class="hidden font-type text-sm leading-snug text-ink">Tap a line on the paper. A red mark shows which one.</p>
             <!-- where the writing sits -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">Format</legend>
+              <legend class="mb-1 text-sm text-ink font-type">Format</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="l" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Left</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Left</span>
                 </label>
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="c" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Middle</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Middle</span>
                 </label>
-                <label class="relative flex-1 cursor-pointer select-none text-center">
+                <label class="relative flex-auto cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="r" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Right</span>
+                  <span class="block py-2 px-1 font-type text-sm text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Right</span>
                 </label>
               </div>
             </fieldset>
@@ -145,7 +145,7 @@
             <button type="button" id="last-link-copy" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Copy its link</button>
             <button type="button" id="last-link-close" class="px-1 py-2 font-type text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Hide</button>
           </div>
-          <p id="last-link-status" class="mt-1 text-right text-xs text-ink" role="status"></p>
+          <p id="last-link-status" class="mt-1 text-right text-sm text-ink" role="status"></p>
         </div>
 
         <!-- asked before the desk is cleared, because this cannot be undone -->
@@ -214,20 +214,20 @@
             </div>
           </div>
           <div id="letter-scroll-cue" class="scroll-cue hidden pointer-events-none" aria-hidden="true">
-            <span class="bg-leaf px-3 py-1 font-type text-xs text-ink border border-rouge/50">Scroll for more ↓</span>
+            <span class="border border-rouge/50 bg-leaf px-3 py-1 font-type text-sm leading-tight text-ink">Scroll for more ↓</span>
           </div>
         </div>
         </div>
 
-        <div class="mx-auto mt-2 flex items-center justify-between gap-3 font-type text-xs text-ink">
+        <div class="mx-auto mt-3 flex items-center justify-between gap-3 font-type text-sm text-ink">
           <a href="templates.html" class="px-1 py-2 text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Change the paper</a>
           <span id="save-hint" class="opacity-0 transition-opacity duration-300" aria-live="polite">Saved</span>
           <button type="button" id="start-over" class="shrink-0 px-1 py-2 text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge">Start again</button>
         </div>
-        <p id="voice-unavailable" class="mt-1 hidden text-xs text-ink" role="note"></p>
+        <p id="voice-unavailable" class="mt-1 hidden text-sm text-ink" role="note"></p>
 
         <!-- how much room the photos and voice note take, and the limits -->
-        <div class="mx-auto mt-1 max-w-[31.25rem] font-type text-xs text-ink">
+        <div class="mx-auto mt-1 max-w-[31.25rem] font-type text-sm text-ink">
           <div id="media-usage" class="hidden items-center justify-between gap-3">
             <label for="media-meter" id="media-size">Checking your photos…</label>
             <meter id="media-meter" min="0" max="7000000" value="0" class="h-1.5 w-24 shrink-0" aria-label="Room used by photos and voice">0 / 7 MB</meter>
@@ -249,7 +249,7 @@
             <img src="assets/ui/desk/stamp-box.webp" alt="" title="A French stamp box, about 1900. Timbres means stamps."><h2>Stickers</h2>
             <button type="button" id="drawer-close" class="btn ml-auto min-h-[40px] px-4 text-sm lg:hidden">Done</button>
           </div>
-          <p id="sticker-hint" class="mb-2 text-sm text-ink lg:mb-0">Tap one to put it on your letter.</p>
+          <p id="sticker-hint" class="mb-2 text-sm text-ink lg:mb-0">Tap the ones you want on your letter.</p>
           <div id="sticker-picker" class="text-ink"></div>
         </aside>
 
@@ -258,22 +258,22 @@
             <!-- sticker opacity panel: shown over media tools when an ordinary sticker is selected -->
             <div id="sticker-opacity-panel" class="desk-panel hidden items-center justify-between gap-3" role="group" aria-label="Sticker strength">
               <div class="flex min-w-0 flex-1 items-center gap-2.5">
-                <label for="sticker-opacity-slider" class="text-xs text-rouge font-type select-none">Strength</label>
+                <label for="sticker-opacity-slider" class="text-sm text-rouge font-type select-none">Strength</label>
                 <input type="range" id="sticker-opacity-slider" min="20" max="100" step="1" value="100" class="h-1.5 w-24 min-w-0 flex-1 cursor-pointer accent-rouge" aria-label="How strong the sticker looks, in percent">
-                <span id="sticker-opacity-val" class="font-type text-xs text-ink w-10 text-right tabular-nums select-none">100%</span>
+                <span id="sticker-opacity-val" class="font-type text-sm text-ink w-10 text-right tabular-nums select-none">100%</span>
               </div>
-              <button type="button" id="sticker-opacity-reset" class="min-h-[40px] px-1 font-type text-xs text-rouge underline underline-offset-4 select-none">Reset</button>
+              <button type="button" id="sticker-opacity-reset" class="min-h-[40px] px-1 font-type text-sm text-rouge underline underline-offset-4 select-none">Reset</button>
             </div>
 
             <!-- the voice note's name: shown while its tag is selected -->
             <div id="voice-name-panel" class="desk-panel hidden items-center gap-3 py-1.5" role="group" aria-label="Voice note name">
-              <label for="voice-name" class="select-none font-type text-xs text-rouge">Its name</label>
+              <label for="voice-name" class="select-none font-type text-sm text-rouge">Its name</label>
               <input id="voice-name" type="text" maxlength="28" autocomplete="off" enterkeyhint="done" placeholder="Voice note" aria-label="Name of the voice note" dir="auto" class="min-h-[40px] w-full min-w-0 flex-1 border-0 border-b border-rouge/50 bg-transparent px-1 font-body text-base text-ink outline-none focus:border-rouge">
             </div>
 
             <!-- photo frame panel: shown over media tools when a photo is selected -->
             <div id="photo-frame-panel" class="desk-panel hidden items-center gap-3 py-2.5" role="group" aria-label="Photo frame">
-              <span class="font-type text-xs text-ink select-none">Frame</span>
+              <span class="font-type text-sm text-ink select-none">Frame</span>
               <div class="flex items-center gap-3">
                 <button type="button" data-frame-choice="polaroid" aria-pressed="false" aria-label="Polaroid frame" title="Polaroid" class="frame-choice">
                   <span class="frame-choice-photo" style="left:11.2%;top:9.2%;width:78.2%;height:67.7%"></span>
@@ -293,7 +293,7 @@
                 </button>
               </div>
             </div>
-          <div class="dock-status font-type text-xs text-ink">
+          <div class="dock-status font-type text-sm text-ink">
             <p id="record-time" role="status"></p>
             <p id="record-guidance" class="hidden" role="note">Keep this page open while recording.</p>
             <p id="media-status" role="status"></p>
@@ -320,6 +320,7 @@
     <p class="mt-2">Made for slow, kind words.</p>
     <nav aria-label="More from DigiLetters" class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
       <a href="about.html">Behind the Letters</a>
+      <a href="index.html#history">A history of letters</a>
       <a href="https://www.instagram.com/__theskyediaries__/" target="_blank" rel="noopener">Instagram</a>
       <a href="mailto:srimathiravichandran115@gmail.com">Email</a>
     </nav>

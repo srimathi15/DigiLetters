@@ -87,5 +87,15 @@ window.DigiHand = (() => {
     }));
   }
 
-  return { HANDS, SIZES, ALL_HANDS: [...HANDS, ...OLD_HANDS], ALL_SIZES: [...SIZES, ...OLD_SIZES], HAND, SIZE, SIDE, LINE_SIZE, BIG, pack, shorten, fill };
+  /* Empty paper under the writing (letter pixels, on top of the 44 of .letter-ink), so the
+     last lines stay clear of what is printed at the bottom of the sheet. A letter sent
+     before ROOM_SINCE keeps the paper its writer saw. */
+  const ROOM = { "Paper-floral.jpg": 88, "Paper-crumpled.jpg": 62 };
+  const ROOM_SINCE = Date.UTC(2026, 11, 26, 18, 0);
+  function roomBelow(paper, sent) {
+    if (sent && new Date(sent).getTime() < ROOM_SINCE) return 40;
+    return ROOM[String(paper || "").split("/").pop()] || 40;
+  }
+
+  return { roomBelow, HANDS, SIZES, ALL_HANDS: [...HANDS, ...OLD_HANDS], ALL_SIZES: [...SIZES, ...OLD_SIZES], HAND, SIZE, SIDE, LINE_SIZE, BIG, pack, shorten, fill };
 })();

@@ -1044,10 +1044,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Tap a thumbnail: the sticker lands on the letter
   document.addEventListener("sticker-selected", (e) => {
     if (!e.detail) return;
-    // the middle of the part that can be seen, not hidden under the bar on phones
+    // the middle of the part that can be seen, not hidden under the bar or the open stamp box on phones
     const sheet = canvas.getBoundingClientRect();
     const dock = document.querySelector(".dock");
-    const floor = dock && getComputedStyle(dock).position === "fixed" ? dock.getBoundingClientRect().top - 50 : window.innerHeight;
+    const floor = dock && getComputedStyle(dock).position === "fixed" ? Math.min(dock.getBoundingClientRect().top - 50, document.getElementById("sticker-drawer")?.getBoundingClientRect().top ?? Infinity) : window.innerHeight;
     const top = Math.max(sheet.top, 0);
     const bottom = Math.min(sheet.bottom, floor);
     const middle = bottom - top > 80 ? (top + bottom) / 2 : (sheet.top + sheet.bottom) / 2;
@@ -1154,7 +1154,7 @@ function updateDocHeight() {
     editor.style.height = "auto";
     const sh = editor.scrollHeight;
     editor.style.height = `${Math.max(520, sh)}px`;
-    textBottom = sh + 40;
+    textBottom = sh + DigiHand.roomBelow(localStorage.getItem("selectedTemplate"));
   }
 
   let decoBottom = 0;
