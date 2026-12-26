@@ -330,6 +330,14 @@
     $("keep-pages")?.replaceChildren();
   }
 
+  /* the whole box if it fits on the screen, otherwise from its title down */
+  function bringIntoView(box) {
+    box.scrollIntoView({
+      block: box.offsetHeight <= window.innerHeight ? "nearest" : "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }
+
   async function open(letter, media) {
     close();
     const mine = turn;
@@ -340,7 +348,7 @@
     voiceBtn.classList.add("hidden");
     box.classList.remove("hidden");
     title.focus({ preventScroll: true });
-    box.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    bringIntoView(box);
     let sheets;
     try {
       sheets = await pages(letter, media);
@@ -394,6 +402,7 @@
         await save([file], [place]);
       };
     }
+    bringIntoView(box);
   }
 
   window.DigiKeep = { pages, voice, divide, open, close };
