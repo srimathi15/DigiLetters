@@ -317,6 +317,11 @@ function showPrompt() {
 
 if (inspireBtn && promptDisplay) {
   inspireBtn.addEventListener('click', showPrompt);
+  // the line on the empty paper; it steps aside for the card, so the focus goes there
+  document.getElementById('ask-bird')?.addEventListener('click', () => {
+    showPrompt();
+    document.getElementById('prompt-next')?.focus({ preventScroll: true });
+  });
   document.getElementById('prompt-next')?.addEventListener('click', showPrompt);
   document.getElementById('prompt-close')?.addEventListener('click', () => {
     promptCard.classList.add('hidden');

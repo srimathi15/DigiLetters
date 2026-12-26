@@ -184,6 +184,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   Delete). A tapped sticker lands on the part of the paper that can be seen.
 - Labels in the bar are capped by screen width, so 200% text never overlaps.
 - Ideas stay gentle: nothing about death or last letters.
+- `.bird-line` on the empty paper ("Not sure how to begin? Ask the bird") opens the same ideas. CSS shows
+  it only while nothing is written; it is never saved, sent or drawn.
 
 ## The seal page
 - The stage is 1200 x 1900 stage pixels, scaled to fit (seal.js). Letter at

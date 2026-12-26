@@ -169,6 +169,15 @@
   .font-choice.font-kalam { @apply text-xl; }
   .font-choice.font-cedarville, .font-choice.font-aurore { @apply px-1 text-lg; }
   .letter-ink::placeholder { color: rgba(43, 29, 20, 0.45); }
+
+  /* "Not sure how to begin? Ask the bird": on the desk, only while nothing is written.
+     Sizes are letter pixels. Only the button can be tapped; the rest is paper. */
+  .bird-line { @apply pointer-events-none absolute inset-x-0 z-10 px-12 font-type text-ink/75; display: none; top: 104px; font-size: 17px; line-height: 56px; }
+  .bird-line button { @apply pointer-events-auto min-h-[56px] text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge; font: inherit; line-height: 56px; }
+  #letter-editor:placeholder-shown ~ .bird-line { display: block; }
+  #letter-editor.text-align-center ~ .bird-line { @apply text-center; }
+  #letter-editor.text-align-right ~ .bird-line { @apply text-right; }
+  .desk-mid:has(#prompt-card:not(.hidden)) #letter-editor:placeholder-shown ~ .bird-line { display: none; }
 }
 
 @layer components {

@@ -172,6 +172,8 @@
               <div class="dl-paper-top" aria-hidden="true"></div>
               <div class="dl-paper-bottom" aria-hidden="true"></div>
               <textarea id="letter-editor" class="letter-ink relative z-10 block w-full resize-none border-0 bg-transparent outline-none focus:outline-none" placeholder="Dear…" aria-label="Your letter" maxlength="5000"></textarea>
+              <!-- only while the paper is empty (input.css); never part of the letter -->
+              <p class="bird-line">Not sure how to begin? <button type="button" id="ask-bird">Ask the bird</button></p>
               <div id="voice-preview" class="dl-voice-wrap z-20 hidden">
                 <img id="voice-tag-img" src="assets/ui/voice-tag.webp" alt="" loading="lazy" class="pointer-events-none block h-full w-full select-none" draggable="false">
                 <div class="pointer-events-none absolute inset-y-0 left-[36%] right-[5%] flex items-center">
