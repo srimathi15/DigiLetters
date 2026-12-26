@@ -76,15 +76,17 @@
     .about-letter { padding: 3.25rem 3.75rem 3.75rem; }
   }
   .about-letter .about-body {
-    font-family: 'Beth Ellen', cursive;
-    font-size: 1.2rem;
-    line-height: 1.75;
+    /* the same hand and size as the note on the home page (.note-sheet) */
+    font-family: 'La Belle Aurore', cursive;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    word-spacing: -0.16em;
   }
   @media (min-width: 640px) {
-    .about-letter .about-body { font-size: 1.4rem; }
+    .about-letter .about-body { font-size: 1.7rem; }
   }
   /* one line pulled into the middle, as on the desk */
-  .about-letter .about-middle { @apply mx-auto max-w-[30rem] py-3 text-center text-rouge; font-size: 1.25em; line-height: 1.65; text-wrap: balance; }
+  .about-letter .about-middle { @apply mx-auto max-w-[30rem] py-3 text-center text-rouge; font-size: 1.2em; line-height: 1.4; text-wrap: balance; }
   .about-letter .about-body p + p { margin-top: 1.1rem; }
   .about-letter a {
     @apply text-rouge underline decoration-rouge/50 underline-offset-4 hover:decoration-rouge;
@@ -571,8 +573,9 @@ meter::-moz-meter-bar { background: #861419; }
     @apply relative mx-auto w-full max-w-[34rem] px-7 pb-9 pt-8 text-ink shadow-paper sm:px-12 sm:pb-12 sm:pt-11;
     background: #feefdc url("../assets/templates/Paper-plain.jpg") center / cover;
   }
-  .note-sheet .words p { @apply font-aurore text-[1.35rem] leading-[1.65] sm:text-[1.55rem]; }
+  .note-sheet .words p { @apply font-aurore text-[1.5rem] leading-[1.5] sm:text-[1.7rem]; word-spacing: -0.16em; }
   .note-sheet .words p + p { @apply mt-4; }
+  .note-sheet .words p:first-child { @apply pt-3 sm:pt-0; } /* clear of the postmark on phones */
 
   /* the broken seal beside "Start writing": pressed together, the envelope closes again */
   .reseal { @apply inline-flex min-h-[72px] items-center gap-3 text-left; }

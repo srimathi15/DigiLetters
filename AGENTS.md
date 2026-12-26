@@ -427,7 +427,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - about.html "Behind the Letters": the page is a letter on Paper-plain.jpg
   (`.about-letter`, flowing text, not the 500 x 600 canvas), with a real
   stamp and postmark. Story text is approved by the owner; do not
-  reword it or add personal details. Written in Beth Ellen, with one of its own sentences pulled into the
+  reword it or add personal details. Written in La Belle Aurore, the same hand and size
+  as the note on the home page (the owner found Beth Ellen too much there, and the two must match), with one of its own sentences pulled into the
   middle in red (`.about-middle`), at the owner's request. Signed "— Srimathi". Then a
   "How your letters are kept" panel (removal requests by Instagram or email,
   no promised response time). The 30-day retention line is live: the nightly
