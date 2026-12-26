@@ -622,6 +622,7 @@ function hasUnsentDraft() {
     text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
     ...(l.textSize && l.textSize !== "standard" ? { textSize: l.textSize } : {}),
     ...(l.textAlign && l.textAlign !== "left" ? { textAlign: l.textAlign } : {}),
+    ...(l.aligns ? { aligns: l.aligns } : {}),
     ...(l.layout ? { layout: l.layout } : {}),
     ...(l.to !== undefined ? { to: l.to } : {}),
     ...(l.from !== undefined ? { from: l.from } : {}),
@@ -640,7 +641,7 @@ function hasUnsentDraft() {
 
 async function startFreshLetter() {
   try { await window.DigiMedia?.clear(); } catch { return; }
-  ["letterDraft", "letterStickers", "letterSealed", "envelopeNames", "sentLetter", "selectedTemplate"].forEach((k) =>
+  ["letterDraft", "letterAligns", "letterStickers", "letterSealed", "envelopeNames", "sentLetter", "selectedTemplate"].forEach((k) =>
     localStorage.removeItem(k)
   );
   window.location.href = "templates.html";

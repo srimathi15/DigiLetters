@@ -35,6 +35,12 @@ module.exports = {
         dancing: ["'Dancing Script'", "cursive"],
         cedarville: ["'Cedarville Cursive'", "cursive"],
         aurore: ["'La Belle Aurore'", "cursive"],
+        haviland: ["'Mr De Haviland'", "cursive"],
+        beth: ["'Beth Ellen'", "cursive"],
+        nothing: ["'Nothing You Could Do'", "cursive"],
+        reenie: ["'Reenie Beanie'", "cursive"],
+        squarepeg: ["'Square Peg'", "cursive"],
+        typed: ["'Special Elite'", "'Courier New'", "monospace"],
       },
       boxShadow: {
         paper: "0 0 0 1px rgba(120,60,25,.10), 0 2px 4px rgba(90,45,20,.28), 0 10px 26px rgba(90,45,20,.22)",

@@ -3,7 +3,7 @@ rules_version = '2';
 // DigiLetters Firestore Security Rules.
 //
 // These match the rules checked against the Firebase console on 31 Oct 2026,
-// including the optional whole-letter formatting fields (textSize, textAlign).
+// including the optional whole-letter formatting fields (textSize, textAlign, aligns).
 // A file in the repository does not prove what is live: compare with the console.
 //
 // Key protections:
@@ -22,13 +22,15 @@ service cloud.firestore {
     }
     function baseOk(d) {
       return d.text is string && d.text.size() <= 5000
-        && d.font in ['font-caveat','font-apple','font-shadows','font-kalam','font-dancing','font-cedarville','font-aurore']
+        && d.font in ['font-caveat','font-apple','font-shadows','font-kalam','font-dancing','font-cedarville','font-aurore','font-beth','font-nothing','font-haviland','font-squarepeg','font-reenie','font-typed']
         && d.paper in ['assets/templates/Paper-plain.jpg','assets/templates/Paper-speckled.jpg','assets/templates/Paper-floral.jpg','assets/templates/Paper-ornate.jpg','assets/templates/Paper-blotchy.jpg','assets/templates/Paper-crumpled.jpg']
         && d.stickers is list && d.stickers.size() <= 30
         && d.envelope in ['kraft','ivory','sage']
         && d.seal in ['red-floral','quill','gold-wheat','green-moon']
-        && (!('textSize' in d.keys()) || d.textSize in ['small','standard','large'])
+        && (!('textSize' in d.keys()) || d.textSize in ['small','standard','large','s','m','l','xl'])
         && (!('textAlign' in d.keys()) || d.textAlign in ['left','center','right'])
+        // where each line sits, one letter per line: l, c or r
+        && (!('aligns' in d.keys()) || (d.aligns is string && d.aligns.size() <= 5001 && d.aligns.matches('^[lcr]+$')))
         && (!('layout' in d.keys()) || d.layout in ['shared-scroll'])
         // names typed on the envelope; missing means they are read from the text
         && (!('to' in d.keys()) || (d.to is string && d.to.size() <= 40))
@@ -36,12 +38,12 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
     function validV1(d) {
-      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','textSize','textAlign','layout','to','from'])
+      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','textSize','textAlign','aligns','layout','to','from'])
         && d.keys().hasAll(['v','text','font','paper','stickers','envelope','seal','createdAt'])
         && d.v == 1 && baseOk(d) && (d.text.size() > 0 || d.stickers.size() > 0);
     }
     function validV2(d) {
-      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','voice','mediaDocs','mediaBytes','textSize','textAlign','layout','to','from'])
+      return d.keys().hasOnly(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','voice','mediaDocs','mediaBytes','textSize','textAlign','aligns','layout','to','from'])
         && d.keys().hasAll(['v','text','font','paper','stickers','envelope','seal','createdAt','photos','mediaDocs','mediaBytes'])
         && d.v == 2 && baseOk(d)
         && d.photos is list && d.photos.size() <= 60

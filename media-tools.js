@@ -377,15 +377,7 @@ const parts = [];
   function textBottom() {
     const ed = $('letter-editor');
     if (!ed || !ed.value.trim()) return 0;
-    const probe = ed.cloneNode();
-    probe.removeAttribute('id');
-    probe.value = ed.value;
-    probe.rows = 1;
-    probe.style.cssText += ';position:absolute;visibility:hidden;height:0;min-height:0;';
-    ed.parentNode.appendChild(probe);
-    const bottom = probe.scrollHeight - 12;
-    probe.remove();
-    return bottom;
+    return ed.textEnd() + 32;
   }
   async function addFiles(files) {
     if(busy||recording)return;

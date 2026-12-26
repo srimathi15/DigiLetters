@@ -53,51 +53,69 @@
           <!-- Section 1: Font Choices -->
           <div id="tray-section-font" role="tabpanel" aria-labelledby="tray-tab-font">
             <div class="grid grid-cols-2 gap-1.5 sm:max-lg:grid-cols-4">
-              <button type="button" class="font-choice font-caveat" data-font="font-caveat" aria-label="Caveat handwriting">Dear you,</button>
-              <button type="button" class="font-choice font-apple" data-font="font-apple" aria-label="Apple handwriting">Dear you,</button>
-              <button type="button" class="font-choice font-shadows" data-font="font-shadows" aria-label="Shadows handwriting">Dear you,</button>
-              <button type="button" class="font-choice font-kalam" data-font="font-kalam" aria-label="Kalam handwriting">Dear you,</button>
-              <button type="button" class="font-choice font-dancing" data-font="font-dancing" aria-label="Dancing handwriting">Dear you,</button>
-              <button type="button" class="font-choice font-cedarville" data-font="font-cedarville" aria-label="Cedarville handwriting">Dear you,</button>
               <button type="button" class="font-choice font-aurore" data-font="font-aurore" aria-label="Aurore handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-apple" data-font="font-apple" aria-label="Apple handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-beth" data-font="font-beth" aria-label="Beth Ellen handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-nothing" data-font="font-nothing" aria-label="Nothing You Could Do handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-haviland" data-font="font-haviland" aria-label="De Haviland handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-squarepeg" data-font="font-squarepeg" aria-label="Square Peg handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-reenie" data-font="font-reenie" aria-label="Reenie Beanie handwriting">Dear you,</button>
+              <button type="button" class="font-choice font-typed" data-font="font-typed" aria-label="Typewriter">Dear you,</button>
             </div>
           </div>
 
           <!-- Section 2: Layout Formatting -->
           <div id="tray-section-layout" role="tabpanel" aria-labelledby="tray-tab-layout" class="hidden space-y-2.5 lg:!mt-4 lg:!block">
-            <!-- Text Size native radio segmented control -->
+            <!-- size: the whole letter -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">Text Size</legend>
+              <legend class="mb-1 text-xs text-ink font-type">Text size</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="text-size" value="small" class="peer sr-only">
+                  <input type="radio" name="text-size" value="s" class="peer sr-only">
                   <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Small</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="text-size" value="standard" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Standard</span>
+                  <input type="radio" name="text-size" value="m" checked class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Medium</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="text-size" value="large" class="peer sr-only">
+                  <input type="radio" name="text-size" value="l" class="peer sr-only">
                   <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Large</span>
+                </label>
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="text-size" value="xl" class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Biggest</span>
                 </label>
               </div>
             </fieldset>
 
-            <!-- Text Alignment native radio segmented control -->
+            <!-- side: the line the cursor is on, or every line -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">Alignment</legend>
+              <legend class="mb-1 text-xs text-ink font-type">Move</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="text-align" value="left" checked class="peer sr-only">
+                  <input type="radio" name="align-what" value="line" checked class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">This line</span>
+                </label>
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="align-what" value="all" class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">The whole letter</span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset class="border-0 p-0 m-0">
+              <legend class="mb-1 text-xs text-ink font-type">To the</legend>
+              <div class="flex border border-rouge/50 bg-paper p-0.5">
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="text-align" value="l" checked class="peer sr-only">
                   <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Left</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="text-align" value="center" class="peer sr-only">
+                  <input type="radio" name="text-align" value="c" class="peer sr-only">
                   <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Middle</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="text-align" value="right" class="peer sr-only">
+                  <input type="radio" name="text-align" value="r" class="peer sr-only">
                   <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Right</span>
                 </label>
               </div>
@@ -171,7 +189,7 @@
                    sheet repeats behind them (see applyTemplate in script.js) -->
               <div class="dl-paper-top" aria-hidden="true"></div>
               <div class="dl-paper-bottom" aria-hidden="true"></div>
-              <textarea id="letter-editor" class="letter-ink relative z-10 block w-full resize-none border-0 bg-transparent outline-none focus:outline-none" placeholder="Dear…" aria-label="Your letter" maxlength="5000"></textarea>
+              <div id="letter-editor" class="letter-ink is-empty relative z-10 block w-full bg-transparent outline-none focus:outline-none" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your letter" aria-placeholder="Dear…" data-placeholder="Dear…" spellcheck="true" autocapitalize="sentences"></div>
               <!-- only while the paper is empty (input.css); never part of the letter -->
               <p class="bird-line">Not sure how to begin? <button type="button" id="ask-bird">Ask the bird</button></p>
               <div id="voice-preview" class="dl-voice-wrap z-20 hidden">
@@ -310,6 +328,8 @@
   <script src="asset-url.js"></script>
   <script src="sound.js" data-effects="" data-music="now"></script>
   <script src="media-draft.js"></script>
+  <script src="handwriting.js"></script>
+  <script src="writing.js"></script>
   <script src="script.js"></script>
   <script type="module" src="sticker-picker.js"></script>
   <script src="assets/vendor/interactjs/interact.min.js"></script>

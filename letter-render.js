@@ -16,15 +16,8 @@
   const LETTER_H = 600;   // the letter folded into the envelope, and older letters
   const VIEW_H = 700;     // the window a scrolling letter is read through
   const DEFAULT_PAPER = "assets/templates/Paper-plain.jpg";
-  const LETTER_FONTS = [
-    "font-caveat", "font-apple", "font-shadows", "font-kalam",
-    "font-dancing", "font-cedarville", "font-aurore",
-  ];
-  const DEFAULT_FONT = "font-caveat";
-  const TEXT_SIZES = ["small", "standard", "large"];
-  const DEFAULT_SIZE = "standard";
+  const { ALL_HANDS: LETTER_FONTS, ALL_SIZES: TEXT_SIZES, HAND, SIZE } = DigiHand;
   const TEXT_ALIGNS = ["left", "center", "right"];
-  const DEFAULT_ALIGN = "left";
 
   function calculateRotatedBottom(x, y, w, h, rot) {
     if (!rot) return y + h;
@@ -76,15 +69,15 @@
     }
     const font = localStorage.getItem("selectedFont");
     const rawSize = localStorage.getItem("selectedTextSize");
-    const rawAlign = localStorage.getItem("selectedTextAlign");
+    const text = localStorage.getItem("letterDraft") || "";
     const rawLayout = localStorage.getItem("letterLayout");
     return {
-      text: localStorage.getItem("letterDraft") || "",
-      font: LETTER_FONTS.includes(font) ? font : DEFAULT_FONT,
+      text,
+      font: LETTER_FONTS.includes(font) ? font : HAND,
       paper: localStorage.getItem("selectedTemplate") || DEFAULT_PAPER,
       stickers: Array.isArray(stickers) ? stickers : [],
-      textSize: TEXT_SIZES.includes(rawSize) ? rawSize : DEFAULT_SIZE,
-      textAlign: TEXT_ALIGNS.includes(rawAlign) ? rawAlign : DEFAULT_ALIGN,
+      textSize: TEXT_SIZES.includes(rawSize) ? rawSize : SIZE,
+      ...DigiHand.shorten(text, localStorage.getItem("letterAligns")), // textAlign, and aligns when lines differ
       ...(rawLayout === "shared-scroll" ? { layout: "shared-scroll" } : {}),
       ...readNames(),
     };
@@ -173,8 +166,9 @@
       container.style.backgroundPosition = "center";
     }
 
-    // Same classes as the write page textarea, so line breaks match.
-    const fontClass = LETTER_FONTS.includes(letter.font) ? letter.font : DEFAULT_FONT;
+    // No size in a letter means "standard", from before December 2026.
+    // Same classes as the sheet on the desk, so line breaks match.
+    const fontClass = LETTER_FONTS.includes(letter.font) ? letter.font : HAND;
     const sizeClass = (letter.textSize && letter.textSize !== "standard" && TEXT_SIZES.includes(letter.textSize))
       ? `text-size-${letter.textSize}`
       : "";
@@ -202,7 +196,8 @@
       text.style.overflow = "hidden";
       text.style.zIndex = "10";
     }
-    text.textContent = letter.text;
+    if (letter.aligns) DigiHand.fill(text, letter.text, letter.aligns);
+    else text.textContent = letter.text;
     parentEl.appendChild(text);
 
     letter.stickers.forEach((s, i) => {

@@ -45,17 +45,21 @@
   function readLines(ink, origin) {
     const style = getComputedStyle(ink);
     const lineHeight = parseFloat(style.lineHeight);
-    const node = ink.firstChild;
+    // spaces that are drawn narrower than the font has them: then each word is placed by itself
+    const wordByWord = (parseFloat(style.wordSpacing) || 0) !== 0;
     const lines = [];
-    if (!node) return { lines, style };
-    const text = node.data;
+    const nodes = [];
+    const words = document.createTreeWalker(ink, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) nodes.push(words.currentNode);
+    if (!nodes.length) return { lines, style };
     const range = document.createRange();
+    for (const node of nodes) {
     let line = null;
     let at = 0;
-    for (const letter of text) {
+    for (const letter of node.data) {
       const from = at;
       at += letter.length;
-      if (letter === "\n") { line = null; continue; }
+      if (letter === "\n" || (wordByWord && letter === " ")) { line = null; continue; }
       range.setStart(node, from);
       range.setEnd(node, at);
       // at a line break some browsers give two boxes: the empty end of one line, then the letter
@@ -69,12 +73,13 @@
       line.text += letter;
       if (box.width > 0 && letter.trim()) line.x = Math.min(line.x, box.left);
     }
+    }
     // where the writing line runs inside such a box
     const probe = document.createElement("span");
     probe.style.cssText = "display:inline-block;width:0;height:0";
-    ink.insertBefore(probe, node);
-    range.setStart(node, 0);
-    range.setEnd(node, 1);
+    nodes[0].parentNode.insertBefore(probe, nodes[0]);
+    range.setStart(nodes[0], 0);
+    range.setEnd(nodes[0], 1);
     const first = lines[0];
     const drop = first ? probe.getBoundingClientRect().bottom - (range.getClientRects()[0]?.top ?? first.boxTop) : 0;
     probe.remove();

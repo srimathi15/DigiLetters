@@ -64,8 +64,10 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - Headings: Libre Caslon Condensed (`font-display`)
 - Reading text: Libre Caslon Text (`font-body`, the body default)
 - Labels, links and buttons: Special Elite (`font-type`)
-- Letter fonts: Caveat, Homemade Apple, Shadows Into Light, Kalam,
-  Dancing Script, Cedarville Cursive, La Belle Aurore
+- Letter fonts on the desk: La Belle Aurore, Homemade Apple, Beth Ellen, Nothing You Could Do,
+  Mr De Haviland, Square Peg, Reenie Beanie, and Special Elite as the typewriter. The owner found the
+  earlier ones a let-down: only hands that look like a real person's. Caveat, Shadows Into Light, Kalam,
+  Dancing Script and Cedarville Cursive stay for letters already sent.
 - Colours live in tailwind.config.js. Page: paper, leaf (lighter sheet), rouge,
   ink, parch (text on rouge). The rest belong to letters and older parts.
 - Y2K touches stay few: the mail window at the 1971 stop and the 88 x 31 badges.
@@ -162,10 +164,14 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   (canvas.dataset.scale). Any pointer maths must divide screen pixels by
   that scale. Saved sticker positions (localStorage `letterStickers`) are in
   letter pixels, so a letter looks the same on every screen.
-- Handwriting: `.letter-ink` plus one font class (font-caveat, font-apple,
-  font-shadows, font-kalam, font-dancing, font-cedarville, font-aurore).
-  Each font has its own size and line height in src/input.css. Default is
-  font-caveat. Saved in localStorage `selectedFont`.
+- Handwriting: handwriting.js (DigiHand) lists the hands and sizes, new and old. `.letter-ink` plus one
+  font class and one size class (text-size-s, m, l, xl; m is the default). src/input.css gives each font
+  --hand (size), --lead (line height) and --gap (word spacing). Saved in `selectedFont`, `selectedTextSize`.
+  No size, or small / standard / large, means a letter from before December 2026: never change those rules.
+- One line can sit left, middle or right: `letterAligns`, one letter (l, c, r) per line of the text. In a
+  sent letter it is the field `aligns`, only when lines differ; if all are the same it is `textAlign`.
+- The sheet (#letter-editor) is not a textarea: writing.js makes a contenteditable with one <div> per line
+  behave like one (.value, .focus(), input events, 5000 at most, pasted text becomes plain).
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
 - letter-render.js (`DigiLetter.readLetter()`, `DigiLetter.renderLetter(el)`)
   draws a saved letter exactly as on the desk. Use it anywhere a finished
@@ -349,7 +355,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - letter-store.js: `saveLetter(record)` returns the new ID, `loadLetter(id)`
   returns the letter or null, `readSendable()` builds the record from this
   device. Errors have a `code`: offline, timeout, refused, invalid, failed.
-- Record (version 1): v, text (max 5000), font, paper, stickers (max 30, each
+- Record (version 1): v, text (max 5000), font, optional textSize / textAlign / aligns, paper, stickers (max 30, each
   file, name, x, y, width, height, rotation), envelope, seal, createdAt
   (server time), and optional to / from (max 40, names on the envelope). cleanLetter() whitelists every field before saving and again
   after loading, so a hand-made record can never inject other images or fonts.
@@ -375,7 +381,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   envelope, seal, sound and sentLetter), then opens templates.html.
 - A second tap never sends twice. Failures show a calm message plus Try
   again, and the letter stays on the device.
-- The write page textarea has maxlength 5000 to match the rules.
+- The write page stops at 5000 characters (writing.js) to match the rules.
 - On localhost / 127.0.0.1 the panel shows a note that the link only opens on
   this computer. To test on a phone, open the site on the phone at the
   computer's Wi-Fi address (for example http://<wifi-address>:5500).
@@ -420,7 +426,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - about.html "Behind the Letters": the page is a letter on Paper-plain.jpg
   (`.about-letter`, flowing text, not the 500 x 600 canvas), with a real
   stamp and postmark. Story text is approved by the owner; do not
-  reword it or add personal details. Signed "— Srimathi". Then a
+  reword it or add personal details. Written in Beth Ellen, with one of its own sentences pulled into the
+  middle in red (`.about-middle`), at the owner's request. Signed "— Srimathi". Then a
   "How your letters are kept" panel (removal requests by Instagram or email,
   no promised response time). The 30-day retention line is live: the nightly
   cleanup job is on and has been checked (see "Media" below).

@@ -351,6 +351,20 @@ await t('formatting', 'v1 with standard and left explicitly', true, () => setDoc
 // Valid optional settings in v2
 await t('formatting', 'v2 with valid textSize and textAlign', true, () => batchLetter(ID(), v2({ textSize: 'small', textAlign: 'center', mediaDocs: 0 }), []));
 
+// The hands, sizes and single lines added in December 2026
+for (const font of ['font-beth', 'font-nothing', 'font-haviland', 'font-squarepeg', 'font-reenie', 'font-typed'])
+  await t('formatting', `v1 with ${font}`, true, () => setDoc(doc(db, 'letters', ID()), v1({ font })));
+for (const textSize of ['s', 'm', 'l', 'xl'])
+  await t('formatting', `v1 with textSize ${textSize}`, true, () => setDoc(doc(db, 'letters', ID()), v1({ textSize })));
+await t('formatting', 'v1 with one line in the middle', true, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 'm', aligns: 'lclr' })));
+await t('formatting', 'v2 with one line in the middle', true, () => batchLetter(ID(), v2({ textSize: 'xl', aligns: 'lcl', mediaDocs: 0 }), []));
+await t('formatting', 'v1 with the longest aligns', true, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: 'c'.repeat(5001) })));
+await t('formatting', 'v1 with aligns too long denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: 'c'.repeat(5002) })));
+await t('formatting', 'v1 with other letters in aligns denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: 'lxl' })));
+await t('formatting', 'v1 with empty aligns denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: '' })));
+await t('formatting', 'v1 with aligns as a list denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: ['c'] })));
+await t('formatting', 'v1 with an unknown font denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ font: 'font-arial' })));
+
 // Denied invalid textSize
 await t('formatting', 'v1 with invalid textSize "huge" denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 'huge' })));
 await t('formatting', 'v1 with numeric textSize 14 denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 14 })));

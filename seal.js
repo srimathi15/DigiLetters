@@ -588,6 +588,7 @@ function currentFingerprint() {
     text: l.text, font: l.font, paper: l.paper, stickers: l.stickers,
     ...(l.textSize && l.textSize !== "standard" ? { textSize: l.textSize } : {}),
     ...(l.textAlign && l.textAlign !== "left" ? { textAlign: l.textAlign } : {}),
+    ...(l.aligns ? { aligns: l.aligns } : {}),
     ...(l.layout ? { layout: l.layout } : {}),
     ...(l.to !== undefined ? { to: l.to } : {}),
     ...(l.from !== undefined ? { from: l.from } : {}),
@@ -708,7 +709,7 @@ async function writeAnother(event) {
   event.preventDefault();
   if (readSent()) {
     try { await window.DigiMedia?.clear(); } catch { showSendError("failed");return; }
-    ["letterDraft", "letterStickers", "letterSealed", "envelopeNames", "selectedTemplate", "letterFinished", "letterDraftSnapshot_preSharedScroll"].forEach((k) =>
+    ["letterDraft", "letterAligns", "letterStickers", "letterSealed", "envelopeNames", "selectedTemplate", "letterFinished", "letterDraftSnapshot_preSharedScroll"].forEach((k) =>
       localStorage.removeItem(k)
     );
     // the paper chooser offers the link to the letter just sent, once

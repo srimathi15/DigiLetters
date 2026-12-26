@@ -76,14 +76,16 @@
     .about-letter { padding: 3.25rem 3.75rem 3.75rem; }
   }
   .about-letter .about-body {
-    font-family: 'La Belle Aurore', cursive;
-    font-size: 1.25rem;
-    line-height: 1.8;
+    font-family: 'Beth Ellen', cursive;
+    font-size: 1.2rem;
+    line-height: 1.75;
   }
   @media (min-width: 640px) {
-    .about-letter .about-body { font-size: 1.375rem; }
+    .about-letter .about-body { font-size: 1.4rem; }
   }
-  .about-letter .about-body p + p { margin-top: 1rem; }
+  /* one line pulled into the middle, as on the desk */
+  .about-letter .about-middle { @apply mx-auto max-w-[30rem] py-3 text-center text-rouge; font-size: 1.25em; line-height: 1.65; text-wrap: balance; }
+  .about-letter .about-body p + p { margin-top: 1.1rem; }
   .about-letter a {
     @apply text-rouge underline decoration-rouge/50 underline-offset-4 hover:decoration-rouge;
   }
@@ -160,24 +162,49 @@
   .letter-ink.font-dancing.text-size-large    { font-size: 26px; line-height: 1.5;  }
   .letter-ink.font-cedarville.text-size-large { font-size: 24px; line-height: 1.65; }
   .letter-ink.font-aurore.text-size-large     { font-size: 24px; line-height: 1.7;  }
-  /* font picker buttons, each written in its own font */
-  .font-choice:last-child:nth-child(odd) { @apply col-span-2; }
-  .font-choice {
-    @apply min-h-[48px] truncate border border-ink/25 bg-leaf px-2 text-2xl leading-tight text-ink transition-colors hover:border-rouge aria-pressed:border-rouge aria-pressed:text-rouge aria-pressed:ring-1 aria-pressed:ring-rouge;
+
+  /* The hands and sizes of today (handwriting.js). --hand evens out the fonts (letter
+     pixels at step 1), --lead the line height, --gap a correction where the spaces of the font are too wide or too narrow.
+     The rules above are for letters already sent: leave them as they are. */
+  .font-aurore    { --hand: 27; --lead: 1.4;  --gap: -0.16em; }
+  .font-apple     { --hand: 20; --lead: 1.85; --gap: 0.12em; }
+  .font-beth      { --hand: 21; --lead: 1.7;  --gap: 0em; }
+  .font-nothing   { --hand: 25; --lead: 1.5;  --gap: -0.08em; }
+  .font-haviland  { --hand: 42; --lead: 1.02; --gap: 0.09em; }
+  .font-squarepeg { --hand: 40; --lead: 1.05; --gap: 0em; }
+  .font-reenie    { --hand: 36; --lead: 1.1;  --gap: -0.06em; }
+  .font-typed     { --hand: 20; --lead: 1.7;  --gap: 0em; }
+  .letter-ink.text-size-s  { --step: 0.92; }
+  .letter-ink.text-size-m  { --step: 1.15; }
+  .letter-ink.text-size-l  { --step: 1.45; }
+  .letter-ink.text-size-xl { --step: 1.85; }
+  .letter-ink.text-size-s, .letter-ink.text-size-m, .letter-ink.text-size-l, .letter-ink.text-size-xl {
+    font-size: calc(var(--hand) * var(--step) * 1px); line-height: var(--lead); word-spacing: var(--gap);
   }
-  .font-choice.font-apple { @apply text-base; }
-  .font-choice.font-kalam { @apply text-xl; }
-  .font-choice.font-cedarville, .font-choice.font-aurore { @apply px-1 text-lg; }
-  .letter-ink::placeholder { color: rgba(43, 29, 20, 0.45); }
+  /* one line on its own side (writing.js, handwriting.js) */
+  .letter-ink .ln-c { text-align: center; }
+  .letter-ink .ln-r { text-align: right; }
+
+  /* the sheet on the desk */
+  #letter-editor { cursor: text; white-space: pre-wrap; overflow-wrap: break-word; }
+  #letter-editor.is-empty::before { content: attr(data-placeholder); position: absolute; left: 48px; right: 48px; top: 44px; color: rgba(43, 29, 20, 0.45); pointer-events: none; }
+  #letter-editor.is-empty:has(.ln-c)::before { text-align: center; }
+  #letter-editor.is-empty:has(.ln-r)::before { text-align: right; }
+
+  /* font picker buttons, each written in its own font */
+  .font-choice {
+    @apply min-h-[48px] truncate border border-ink/25 bg-leaf px-1 leading-tight text-ink transition-colors hover:border-rouge aria-pressed:border-rouge aria-pressed:text-rouge aria-pressed:ring-1 aria-pressed:ring-rouge;
+  }
+  .font-choice { font-size: calc(var(--hand) * 0.055rem); word-spacing: var(--gap); }
 
   /* "Not sure how to begin? Ask the bird": on the desk, only while nothing is written.
      Sizes are letter pixels. Only the button can be tapped; the rest is paper. */
   .bird-line { @apply pointer-events-none absolute inset-x-0 z-10 px-12 font-type text-ink/75; display: none; top: 104px; font-size: 17px; line-height: 56px; }
   .bird-line button { @apply pointer-events-auto min-h-[56px] text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge; font: inherit; line-height: 56px; }
-  #letter-editor:placeholder-shown ~ .bird-line { display: block; }
-  #letter-editor.text-align-center ~ .bird-line { @apply text-center; }
-  #letter-editor.text-align-right ~ .bird-line { @apply text-right; }
-  .desk-mid:has(#prompt-card:not(.hidden)) #letter-editor:placeholder-shown ~ .bird-line { display: none; }
+  #letter-editor.is-empty ~ .bird-line { display: block; }
+  #letter-editor.is-empty:has(.ln-c) ~ .bird-line { @apply text-center; }
+  #letter-editor.is-empty:has(.ln-r) ~ .bird-line { @apply text-right; }
+  .desk-mid:has(#prompt-card:not(.hidden)) #letter-editor.is-empty ~ .bird-line { display: none; }
 }
 
 @layer components {
@@ -406,7 +433,8 @@
     @apply relative block aspect-[5/6] overflow-hidden bg-leaf bg-cover bg-center transition-transform duration-300;
     box-shadow: 0 1px 2px rgba(50, 5, 8, 0.6), 0 5px 14px rgba(50, 5, 8, 0.45);
   }
-  .paper-words { @apply absolute left-[14%] right-[12%] top-[12%] line-clamp-3 text-base leading-snug text-ink [overflow-wrap:anywhere] sm:text-xl; }
+  .paper-words { @apply absolute left-[14%] right-[12%] top-[12%] line-clamp-3 text-ink [overflow-wrap:anywhere]; font-size: calc(var(--hand) * 0.042rem); line-height: var(--lead); word-spacing: var(--gap); }
+  @media (min-width: 640px) { .paper-words { font-size: calc(var(--hand) * 0.05rem); } }
   .paper-choice:hover .paper-sheet, .paper-choice:focus-visible .paper-sheet { transform: translateY(-6px); }
   @media (prefers-reduced-motion: reduce) { .paper-sheet { transition: none; } }
   .desk-mid { @apply mx-auto w-full max-w-[33.75rem]; }

@@ -54,6 +54,8 @@ const TIMEOUT_MS = 25000;
 export const FONTS = [
   "font-caveat", "font-apple", "font-shadows", "font-kalam",
   "font-dancing", "font-cedarville", "font-aurore",
+  // offered on the desk since December 2026 (handwriting.js), with apple and aurore
+  "font-beth", "font-nothing", "font-haviland", "font-squarepeg", "font-reenie", "font-typed",
 ];
 export const PAPERS = [
   "assets/templates/Paper-plain.jpg",
@@ -65,7 +67,7 @@ export const PAPERS = [
 ];
 export const ENVELOPES = ["kraft", "ivory", "sage"];
 export const SEALS = ["red-floral", "quill", "gold-wheat", "green-moon"];
-export const TEXT_SIZES = ["small", "standard", "large"];
+export const TEXT_SIZES = ["small", "standard", "large", "s", "m", "l", "xl"];
 export const MAX_NAME = 40;
 export const MAX_LINE = 140;
 export const TEXT_ALIGNS = ["left", "center", "right"];
@@ -216,9 +218,12 @@ export function cleanLetter(raw) {
     .filter(Boolean)
     .slice(0, MAX_STICKERS);
   const textSize = pick(raw.textSize, TEXT_SIZES, null);
+  // one letter (l, c, r) per line of the text, only when the lines differ
+  const text = typeof raw.text === "string" ? raw.text.slice(0, MAX_TEXT) : "";
+  const aligns = typeof raw.aligns === "string" && /^[lcr]+$/.test(raw.aligns) && raw.aligns.length === text.split("\n").length ? raw.aligns : "";
   const textAlign = pick(raw.textAlign, TEXT_ALIGNS, null);
   const base = {
-    text: typeof raw.text === "string" ? raw.text.slice(0, MAX_TEXT) : "",
+    text,
     font: pick(raw.font, FONTS, DEFAULTS.font),
     paper: pick(raw.paper, PAPERS, DEFAULTS.paper),
     stickers,
@@ -226,6 +231,7 @@ export function cleanLetter(raw) {
     seal: pick(raw.seal, SEALS, DEFAULTS.seal),
     ...(textSize && textSize !== "standard" ? { textSize } : {}),
     ...(textAlign && textAlign !== "left" ? { textAlign } : {}),
+    ...(aligns ? { aligns } : {}),
     ...(layout ? { layout } : {}),
     ...typedNames(raw),
   };
@@ -347,6 +353,7 @@ export async function saveLetter(record, options = {}) {
           stickers: letter.stickers,
           ...(letter.textSize ? { textSize: letter.textSize } : {}),
           ...(letter.textAlign ? { textAlign: letter.textAlign } : {}),
+    ...(letter.aligns ? { aligns: letter.aligns } : {}),
           ...(letter.layout ? { layout: letter.layout } : {}),
           ...typedNames(letter),
           envelope: letter.envelope,
@@ -429,6 +436,7 @@ export async function saveLetter(record, options = {}) {
     stickers: letter.stickers,
     ...(letter.textSize ? { textSize: letter.textSize } : {}),
     ...(letter.textAlign ? { textAlign: letter.textAlign } : {}),
+    ...(letter.aligns ? { aligns: letter.aligns } : {}),
     ...(letter.layout ? { layout: letter.layout } : {}),
     ...typedNames(letter),
     envelope: letter.envelope,

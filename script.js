@@ -26,7 +26,7 @@ window.markEdited = markEdited;
    because choosing a paper is the other way a new letter begins. */
 (function clearFinishedLetter() {
   if (localStorage.getItem('letterFinished') !== '1') return;
-  ['letterDraft', 'letterStickers', 'letterSealed', 'envelopeNames', 'selectedTemplate', 'letterFinished', 'mediaRevision', 'letterDraftSnapshot_preSharedScroll']
+  ['letterDraft', 'letterAligns', 'letterStickers', 'letterSealed', 'envelopeNames', 'selectedTemplate', 'letterFinished', 'mediaRevision', 'letterDraftSnapshot_preSharedScroll']
     .forEach((key) => localStorage.removeItem(key));
   try {
     // the photos and the voice note live in IndexedDB, not localStorage
@@ -77,7 +77,6 @@ const pickedPaper = (() => {
     const template = localStorage.getItem("selectedTemplate");
     const font = localStorage.getItem("selectedFont");
     const size = localStorage.getItem("selectedTextSize");
-    const align = localStorage.getItem("selectedTextAlign");
     if (isNonEmptyDraft) {
       const snap = {
         timestamp: new Date().toISOString(),
@@ -86,7 +85,6 @@ const pickedPaper = (() => {
         selectedTemplate: template || "",
         selectedFont: font || "",
         selectedTextSize: size || "",
-        selectedTextAlign: align || "",
       };
       localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
     }
@@ -100,24 +98,17 @@ const pickedPaper = (() => {
 
 /* ---------- handwriting (font), size, and alignment ---------- */
 
-const LETTER_FONTS = [
-  'font-caveat', 'font-apple', 'font-shadows', 'font-kalam',
-  'font-dancing', 'font-cedarville', 'font-aurore'
-];
-const DEFAULT_FONT = 'font-caveat';
-const TEXT_SIZES = ['small', 'standard', 'large'];
-const DEFAULT_SIZE = 'standard';
-const TEXT_ALIGNS = ['left', 'center', 'right'];
-const DEFAULT_ALIGN = 'left';
-
+const { ALL_HANDS, ALL_SIZES, HAND, SIZE } = DigiHand;
 const fontButtons = document.querySelectorAll('[data-font]');
 const sizeRadios = document.querySelectorAll('input[name="text-size"]');
 const alignRadios = document.querySelectorAll('input[name="text-align"]');
+const alignWhat = document.querySelectorAll('input[name="align-what"]');
+const wholeLetter = () => [...alignWhat].some((radio) => radio.checked && radio.value === 'all');
 
 function applyFont(fontClass) {
-  if (!LETTER_FONTS.includes(fontClass)) fontClass = DEFAULT_FONT;
+  if (!ALL_HANDS.includes(fontClass)) fontClass = HAND;
   if (editor) {
-    editor.classList.remove(...LETTER_FONTS);
+    editor.classList.remove(...ALL_HANDS);
     editor.classList.add(fontClass);
   }
   fontButtons.forEach(button => {
@@ -127,12 +118,10 @@ function applyFont(fontClass) {
 }
 
 function applyTextSize(size) {
-  if (!TEXT_SIZES.includes(size)) size = DEFAULT_SIZE;
+  if (!ALL_SIZES.includes(size)) size = SIZE;
   if (editor) {
-    editor.classList.remove('text-size-small', 'text-size-standard', 'text-size-large');
-    if (size !== 'standard') {
-      editor.classList.add(`text-size-${size}`);
-    }
+    editor.classList.remove(...ALL_SIZES.map((s) => `text-size-${s}`));
+    editor.classList.add(`text-size-${size}`);
   }
   sizeRadios.forEach(radio => {
     radio.checked = radio.value === size;
@@ -140,18 +129,10 @@ function applyTextSize(size) {
   window.DigiCanvas?.updateDocHeight?.();
 }
 
-function applyTextAlign(align) {
-  if (!TEXT_ALIGNS.includes(align)) align = DEFAULT_ALIGN;
-  if (editor) {
-    editor.classList.remove('text-align-left', 'text-align-center', 'text-align-right');
-    if (align !== 'left') {
-      editor.classList.add(`text-align-${align}`);
-    }
-  }
-  alignRadios.forEach(radio => {
-    radio.checked = radio.value === align;
-  });
-  window.DigiCanvas?.updateDocHeight?.();
+/* The buttons show where the line with the cursor sits. */
+function showSide() {
+  const side = editor?.side(wholeLetter());
+  alignRadios.forEach((radio) => { radio.checked = radio.value === side; });
 }
 
 fontButtons.forEach(button => {
@@ -174,21 +155,15 @@ sizeRadios.forEach(radio => {
   });
 });
 
-alignRadios.forEach(radio => {
-  radio.addEventListener('change', () => {
-    if (radio.checked) {
-      applyTextAlign(radio.value);
-      localStorage.setItem('selectedTextAlign', radio.value);
-      markEdited();
-      showSaved();
-    }
-  });
+alignRadios.forEach((radio) => {
+  radio.addEventListener('change', () => { if (radio.checked) editor.setSide(radio.value, wholeLetter()); });
 });
+alignWhat.forEach((radio) => radio.addEventListener('change', showSide));
 
 if (editor) {
-  applyFont(localStorage.getItem('selectedFont') || DEFAULT_FONT);
-  applyTextSize(localStorage.getItem('selectedTextSize') || DEFAULT_SIZE);
-  applyTextAlign(localStorage.getItem('selectedTextAlign') || DEFAULT_ALIGN);
+  applyFont(localStorage.getItem('selectedFont') || HAND);
+  applyTextSize(localStorage.getItem('selectedTextSize') || SIZE);
+  editor.addEventListener('linechange', showSide);
 }
 
 if (document.fonts && document.fonts.ready) {
@@ -208,7 +183,7 @@ if (templateCards.length) {
   const font = localStorage.getItem('selectedFont');
   document.querySelectorAll('[data-first-line]').forEach((el) => {
     if (line) el.textContent = line.trim().slice(0, 120);
-    if (font && /^font-[a-z]+$/.test(font)) el.classList.replace('font-caveat', font);
+    if (font && /^font-[a-z]+$/.test(font)) el.classList.replace('font-aurore', font);
   });
 }
 
@@ -456,6 +431,9 @@ if (editor) {
   let typingTimer = null;
   editor.addEventListener('input', () => {
     localStorage.setItem('letterDraft', editor.value);
+    if (/[cr]/.test(editor.aligns)) localStorage.setItem('letterAligns', editor.aligns);
+    else localStorage.removeItem('letterAligns');
+    showSide();
     markEdited();
     window.DigiCanvas?.typed?.();
     clearTimeout(typingTimer);
@@ -464,7 +442,8 @@ if (editor) {
 
   const savedDraft = localStorage.getItem('letterDraft');
   if (savedDraft) {
-    editor.value = savedDraft;
+    editor.write(savedDraft, localStorage.getItem('letterAligns'));
+    showSide();
   }
   window.DigiCanvas?.updateDocHeight?.();
 }
@@ -562,7 +541,7 @@ async function clearTheLetter() {
   } catch {
     /* the letter is cleared anyway; leftover media is replaced on the next edit */
   }
-  ['letterDraft', 'letterStickers', 'letterSealed', 'envelopeNames', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
+  ['letterDraft', 'letterAligns', 'letterStickers', 'letterSealed', 'envelopeNames', 'selectedTemplate', 'letterFinished', 'letterDraftSnapshot_preSharedScroll']
     .forEach((key) => localStorage.removeItem(key));
   try { sessionStorage.removeItem('showLastLink'); } catch {}
 }
