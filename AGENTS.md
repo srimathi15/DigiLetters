@@ -181,7 +181,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   behave like one (.value, .focus(), input events, 5000 at most, pasted text becomes plain).
 - DigiHand.roomBelow(): extra empty paper under the writing on Roses and Kissed, so the last lines never touch the flower
   or the lips. The desk, letter-render.js and keep.js all use it. Letters sent before ROOM_SINCE keep the paper their writer
-  saw: that time must be the moment this first went live. The folded letter on the seal page shows no rose under a long text.
+  saw; never move that time (it is when this went live). The folded letter on the seal page shows no rose under a long text.
 - "Scroll for more" hangs from the bottom edge of the paper (`.scroll-cue`), never over the writing.
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
 - letter-render.js (`DigiLetter.readLetter()`, `DigiLetter.renderLetter(el)`)
