@@ -29,8 +29,8 @@ service cloud.firestore {
         && d.seal in ['red-floral','quill','gold-wheat','green-moon']
         && (!('textSize' in d.keys()) || d.textSize in ['small','standard','large','s','m','l','xl'])
         && (!('textAlign' in d.keys()) || d.textAlign in ['left','center','right'])
-        // where each line sits, one letter per line: l, c or r
-        && (!('aligns' in d.keys()) || (d.aligns is string && d.aligns.size() <= 5001 && d.aligns.matches('^[lcr]+$')))
+        // where each line sits, one letter per line: l, c or r (a capital: a bigger line)
+        && (!('aligns' in d.keys()) || (d.aligns is string && d.aligns.size() <= 5001 && d.aligns.matches('^[lcrLCR]+$')))
         && (!('layout' in d.keys()) || d.layout in ['shared-scroll'])
         // names typed on the envelope; missing means they are read from the text
         && (!('to' in d.keys()) || (d.to is string && d.to.size() <= 40))

@@ -6,12 +6,14 @@
 (() => {
   const sheet = document.getElementById("letter-editor");
   if (!sheet) return;
-  const { SIDE, fill } = DigiHand;
+  const { SIDE, BIG, fill } = DigiHand;
   const MOST = 5000; // the same as MAX_TEXT in letter-store.js
   const MARK = "\uE000"; // stands in for the cursor while the lines are rebuilt
   let last = null; // where the cursor was, also after a button took the focus
 
   const sideOf = (row) => (row.classList?.contains(SIDE.c) ? "c" : row.classList?.contains(SIDE.r) ? "r" : "l");
+
+  const lookOf = (row) => (row.classList?.contains(BIG) ? sideOf(row).toUpperCase() : sideOf(row)); // a capital is a bigger line
 
   /* { text, aligns } from whatever the browser has made of the lines. */
   function read() {
@@ -28,7 +30,7 @@
         if (!open) start(side);
         if (node.nextSibling) open = false; // a last <br> only holds the line open
       } else if (/^(DIV|P|LI|UL|OL|BLOCKQUOTE|H[1-6])$/.test(node.nodeName)) {
-        const own = sideOf(node) === "l" ? side : sideOf(node);
+        const own = lookOf(node) === "l" ? side : lookOf(node);
         open = false;
         if (!node.childNodes.length) start(own);
         node.childNodes.forEach((child) => walk(child, own));
@@ -127,6 +129,23 @@
     }
     sheet.dispatchEvent(new Event("input", { bubbles: true }));
   };
+  /* the line with the cursor (or the chosen lines), written bigger */
+  sheet.isBig = () => rowsNow().every((row) => row.classList.contains(BIG));
+  sheet.setBig = (yes) => {
+    for (const row of rowsNow()) {
+      row.classList.toggle(BIG, yes);
+      if (!row.className) row.removeAttribute("class");
+    }
+    sheet.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  /* Enter after a bigger line: the next one is written as usual again. */
+  function nextLine() {
+    const chosen = getSelection();
+    const row = [...sheet.children].find((r) => chosen.anchorNode && r.contains(chosen.anchorNode));
+    if (!row || row.textContent || !row.previousElementSibling || !row.classList.contains(BIG)) return;
+    row.classList.remove(BIG);
+    if (!row.className) row.removeAttribute("class");
+  }
   document.addEventListener("selectionchange", () => {
     const chosen = getSelection();
     if (!chosen.rangeCount || !sheet.contains(chosen.anchorNode) || !sheet.contains(chosen.focusNode)) return;
@@ -159,7 +178,10 @@
     put(e.clipboardData?.getData("text/plain") || "");
   });
   // before the listeners of the other scripts, so they read tidy lines
-  sheet.addEventListener("input", (e) => (e.isComposing ? mark() : tidy()));
+  sheet.addEventListener("input", (e) => {
+    if (e.inputType === "insertParagraph") nextLine();
+    return e.isComposing ? mark() : tidy();
+  });
   sheet.addEventListener("compositionend", () => {
     tidy();
     sheet.dispatchEvent(new Event("input", { bubbles: true }));

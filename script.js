@@ -102,6 +102,7 @@ const { ALL_HANDS, ALL_SIZES, HAND, SIZE } = DigiHand;
 const fontButtons = document.querySelectorAll('[data-font]');
 const sizeRadios = document.querySelectorAll('input[name="text-size"]');
 const alignRadios = document.querySelectorAll('input[name="text-align"]');
+const biggerBtn = document.getElementById('bigger-btn');
 const alignWhat = document.querySelectorAll('input[name="align-what"]');
 const wholeLetter = () => [...alignWhat].some((radio) => radio.checked && radio.value === 'all');
 
@@ -129,10 +130,11 @@ function applyTextSize(size) {
   window.DigiCanvas?.updateDocHeight?.();
 }
 
-/* The buttons show where the line with the cursor sits. */
+/* The buttons show where the line with the cursor sits, and whether it is a bigger one. */
 function showSide() {
   const side = editor?.side(wholeLetter());
   alignRadios.forEach((radio) => { radio.checked = radio.value === side; });
+  biggerBtn?.setAttribute('aria-pressed', String(Boolean(editor?.isBig())));
 }
 
 fontButtons.forEach(button => {
@@ -159,6 +161,10 @@ alignRadios.forEach((radio) => {
   radio.addEventListener('change', () => { if (radio.checked) editor.setSide(radio.value, wholeLetter()); });
 });
 alignWhat.forEach((radio) => radio.addEventListener('change', showSide));
+biggerBtn?.addEventListener('click', () => {
+  editor.setBig(!editor.isBig());
+  showSide();
+});
 
 if (editor) {
   applyFont(localStorage.getItem('selectedFont') || HAND);
@@ -431,7 +437,7 @@ if (editor) {
   let typingTimer = null;
   editor.addEventListener('input', () => {
     localStorage.setItem('letterDraft', editor.value);
-    if (/[cr]/.test(editor.aligns)) localStorage.setItem('letterAligns', editor.aligns);
+    if (/[^l]/.test(editor.aligns)) localStorage.setItem('letterAligns', editor.aligns);
     else localStorage.removeItem('letterAligns');
     showSide();
     markEdited();

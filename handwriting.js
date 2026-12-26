@@ -14,6 +14,7 @@ window.DigiHand = (() => {
   const HAND = "font-aurore";
   const SIZE = "m";
   const SIDE = { c: "ln-c", r: "ln-r" };
+  const BIG = "ln-big";
 
   /* An unfinished letter from before moves to the closest new hand and size, once. */
   (function moveOver() {
@@ -33,30 +34,33 @@ window.DigiHand = (() => {
     } catch { /* storage is off: the defaults are used */ }
   })();
 
-  /* One letter per line of the text: l, c or r. Anything else means "all left". */
+  /* One letter per line of the text: l, c or r, and a capital when the line is
+     written bigger. Anything else means "all left". */
   function sides(text, aligns) {
     const count = text.split("\n").length;
-    return typeof aligns === "string" && aligns.length === count && /^[lcr]+$/.test(aligns) ? aligns : "l".repeat(count);
+    return typeof aligns === "string" && aligns.length === count && /^[lcr]+$/i.test(aligns) ? aligns : "l".repeat(count);
   }
 
   /* How a letter keeps it: one word when every written line sits the same, else a letter per line. */
   function shorten(text, aligns) {
     const all = sides(text, aligns);
     const used = new Set(text.split("\n").map((line, i) => (line.trim() ? all[i] : "")).filter(Boolean));
-    if (used.size > 1) return { textAlign: "left", aligns: all };
+    if (used.size > 1 || /[LCR]/.test([...used].join(""))) return { textAlign: "left", aligns: all };
     return { textAlign: used.has("c") ? "center" : used.has("r") ? "right" : "left" };
   }
 
-  /* The text as one block per line, each on its own side. */
+  /* The text as one block per line, each on its own side and in its own size. */
   function fill(el, text, aligns) {
     const all = sides(text, aligns);
     el.replaceChildren(...text.split("\n").map((line, i) => {
       const row = document.createElement("div");
-      if (SIDE[all[i]]) row.className = SIDE[all[i]];
+      const side = all[i].toLowerCase();
+      const look = [SIDE[side], all[i] !== side && BIG].filter(Boolean).join(" ");
+      if (look) row.className = look;
       row.append(line || document.createElement("br"));
       return row;
     }));
   }
 
-  return { HANDS, SIZES, ALL_HANDS: [...HANDS, ...OLD_HANDS], ALL_SIZES: [...SIZES, ...OLD_SIZES], HAND, SIZE, SIDE, sides, shorten, fill };
+  return { HANDS, SIZES, ALL_HANDS: [...HANDS, ...OLD_HANDS], ALL_SIZES: [...SIZES, ...OLD_SIZES], HAND, SIZE, SIDE, BIG, sides, shorten, fill };
 })();

@@ -41,10 +41,9 @@
     return { host, surface: sheet.querySelector(".dl-letter-surface") || sheet, ink: sheet.querySelector(".letter-ink") };
   }
 
-  /* Each written line: { text, x, y (baseline), top, bottom }, as the browser broke it. */
+  /* Each written line: { text, font, x, y (baseline), top, bottom }, as the browser broke it. */
   function readLines(ink, origin) {
     const style = getComputedStyle(ink);
-    const lineHeight = parseFloat(style.lineHeight);
     // spaces that are drawn narrower than the font has them: then each word is placed by itself
     const wordByWord = (parseFloat(style.wordSpacing) || 0) !== 0;
     const lines = [];
@@ -54,6 +53,8 @@
     if (!nodes.length) return { lines, style };
     const range = document.createRange();
     for (const node of nodes) {
+    const own = getComputedStyle(node.parentElement); // a line can be bigger than the rest
+    const lineHeight = parseFloat(own.lineHeight);
     let line = null;
     let at = 0;
     for (const letter of node.data) {
@@ -67,7 +68,7 @@
       const box = boxes.find((b) => b.width > 0) || boxes[0];
       if (!box) { if (line) line.text += letter; continue; }
       if (!line || Math.abs(box.top - line.boxTop) > lineHeight / 2) {
-        line = { text: "", boxTop: box.top, height: box.height, x: Infinity };
+        line = { text: "", boxTop: box.top, height: box.height, x: Infinity, node, size: own.fontSize, lineHeight };
         lines.push(line);
       }
       line.text += letter;
@@ -77,17 +78,20 @@
     // where the writing line runs inside such a box
     const probe = document.createElement("span");
     probe.style.cssText = "display:inline-block;width:0;height:0";
-    nodes[0].parentNode.insertBefore(probe, nodes[0]);
-    range.setStart(nodes[0], 0);
-    range.setEnd(nodes[0], 1);
-    const first = lines[0];
-    const drop = first ? probe.getBoundingClientRect().bottom - (range.getClientRects()[0]?.top ?? first.boxTop) : 0;
-    probe.remove();
+    const drops = {}; // for each size of writing
+    for (const { node, size, boxTop } of lines) {
+      if (size in drops) continue;
+      node.parentNode.insertBefore(probe, node);
+      range.setStart(node, 0);
+      range.setEnd(node, 1);
+      drops[size] = probe.getBoundingClientRect().bottom - (range.getClientRects()[0]?.top ?? boxTop);
+      probe.remove();
+    }
     const written = lines.filter((l) => l.text.trim()).map((l) => {
       const middle = l.boxTop - origin.top + l.height / 2;
       return {
-        text: l.text.trim(), x: l.x - origin.left, y: l.boxTop - origin.top + drop,
-        top: middle - lineHeight / 2, bottom: middle + lineHeight / 2,
+        text: l.text.trim(), font: `${l.size} ${style.fontFamily}`, x: l.x - origin.left, y: l.boxTop - origin.top + drops[l.size],
+        top: middle - l.lineHeight / 2, bottom: middle + l.lineHeight / 2,
       };
     });
     return { lines: written, style };
@@ -225,7 +229,6 @@
       const scrolls = letter.layout === "shared-scroll";
       const lowest = Math.max(0, ...lines.map((l) => l.bottom));
       const height = scrolls ? Math.ceil(surface.offsetHeight) : lowest <= 600 ? 600 : Math.ceil(lowest + FOOT);
-      const font = `${style.fontSize} ${style.fontFamily}`;
       const colour = style.color;
 
       const [paper, middle] = await Promise.all([
@@ -252,8 +255,11 @@
         drawPaper(ctx, paper, middle, sheet.height);
         const here = (item) => item.bottom > sheet.from + 0.5 && item.top < sheet.to - 0.5;
         ctx.fillStyle = colour;
-        ctx.font = font;
-        for (const line of lines) if (here(line)) ctx.fillText(line.text, line.x, line.y + sheet.shift);
+        for (const line of lines) {
+          if (!here(line)) continue;
+          ctx.font = line.font;
+          ctx.fillText(line.text, line.x, line.y + sheet.shift);
+        }
         for (const thing of things) {
           if (!here(thing) || (thing.kind === "sticker" && !thing.image)) continue;
           ctx.save();

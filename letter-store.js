@@ -218,9 +218,9 @@ export function cleanLetter(raw) {
     .filter(Boolean)
     .slice(0, MAX_STICKERS);
   const textSize = pick(raw.textSize, TEXT_SIZES, null);
-  // one letter (l, c, r) per line of the text, only when the lines differ
+  // one letter (l, c, r) per line of the text, a capital for a bigger line; only when needed
   const text = typeof raw.text === "string" ? raw.text.slice(0, MAX_TEXT) : "";
-  const aligns = typeof raw.aligns === "string" && /^[lcr]+$/.test(raw.aligns) && raw.aligns.length === text.split("\n").length ? raw.aligns : "";
+  const aligns = typeof raw.aligns === "string" && /^[lcr]+$/i.test(raw.aligns) && raw.aligns.length === text.split("\n").length ? raw.aligns : "";
   const textAlign = pick(raw.textAlign, TEXT_ALIGNS, null);
   const base = {
     text,

@@ -186,6 +186,9 @@
   /* one line on its own side (writing.js, handwriting.js) */
   .letter-ink .ln-c { text-align: center; }
   .letter-ink .ln-r { text-align: right; }
+  /* one line a step bigger than the rest */
+  .letter-ink .ln-big { font-size: 1.28em; word-spacing: var(--gap); }
+  #letter-editor.is-empty:has(.ln-big)::before { font-size: 1.28em; }
 
   /* the sheet on the desk */
   #letter-editor { cursor: text; white-space: pre-wrap; overflow-wrap: break-word; }
