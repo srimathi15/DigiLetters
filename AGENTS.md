@@ -36,6 +36,8 @@ code and rules really do.
 - npm run build       Finite build for Netlify: minified CSS, then
   scripts/copy-public.js copies the public files into dist/ (published).
   A new page or browser script must be added to the FILES list there.
+- Netlify rewrites links in the live pages (href="seal.html" becomes "/seal"). Never look for a link
+  by its address in a script or a test: use a class or an id.
 - Code versions: the build also puts ?v=<hash of code> on every script and stylesheet
   of ours, and on imports between them, and writes dist/_headers so browsers keep those
   files. Import other scripts only as "./name.js" so the build finds them.

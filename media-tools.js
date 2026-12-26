@@ -805,7 +805,8 @@ const parts = [];
   }
   initVoiceInteract();
   initVoiceName();
-  document.querySelectorAll('a[href="seal.html"]').forEach(a=>a.addEventListener('click',async e=>{
+  // by class: Netlify turns seal.html into /seal, so the address cannot be looked for
+  document.querySelectorAll('a.dock-seal').forEach(a=>a.addEventListener('click',async e=>{
     if(busy||recording){e.preventDefault();status('Finish adding media or stop recording before sealing.');return;}
     e.preventDefault();
     try {
