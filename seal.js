@@ -633,6 +633,7 @@ function showSendState() {
     const local = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(window.location.hostname);
     $("local-note")?.classList.toggle("hidden", !local);
   } else {
+    wakePicture();
     $("sealed-eyebrow").textContent = "Sealed";
     $("sealed-heading").textContent = "Write the names on it";
     if (sealedSummary) sealedSummary.textContent = "They show in the chat too, on the picture of your link. You can leave either one empty.";
@@ -750,6 +751,14 @@ async function copyLink() {
     clearTimeout(copyLink.timer);
     copyLink.timer = setTimeout(() => (copyBtn.textContent = "Copy link"), 2500);
   }
+}
+
+/* After a quiet spell Netlify needs about 5 s for the first picture. Waking it while the
+   names are being written means the real one comes quickly. Nothing about the letter is sent. */
+function wakePicture() {
+  if (wakePicture.done || location.protocol !== "https:") return;
+  wakePicture.done = true;
+  fetch("/preview/wake.jpg", { priority: "low" }).catch(() => {});
 }
 
 /* Sharing goes out at once, so the chat app would ask for the picture before it is

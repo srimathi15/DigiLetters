@@ -164,6 +164,11 @@ const send = (body, seconds) => new Response(body, {
 export default async (request) => {
   const id = new URL(request.url).pathname.replace(/^\/preview\//, "").replace(/\.jpg$/, "");
   try {
+    // asked by seal.js while the names are written, so the drawing tools are ready
+    if (id === "wake") {
+      await prepare();
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    }
     const letter = UUID.test(id) ? await outside(id) : null;
     if (letter) return send(await draw(letter), 86400);
   } catch (err) {
