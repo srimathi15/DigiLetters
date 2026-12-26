@@ -129,7 +129,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   sizes the flap, title, seal and seams for any screen; the title must never
   cross the flap's edge. Everything printed on it is sized in `--u`, so the
   envelope grows and shrinks as one piece; check phone, phone sideways, tablet,
-  laptop and a wide monitor after any change. What fills it has a reason: three
+  laptop and a wide monitor after any change. layOut() runs whenever the cover changes size (ResizeObserver):
+  Safari changes it after loading without a resize event. What fills it has a reason: three
   real postmarks from 1830s-40s letters (offices stamped the backs of letters
   that passed through) and one lipstick kiss. No filler, and no S.W.A.K. (the
   owner found it odd). Reduced motion: a fade.

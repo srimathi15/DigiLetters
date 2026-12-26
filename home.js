@@ -77,7 +77,7 @@
     go(where() + step);
   });
   // turning a phone keeps the same stop in view
-  window.addEventListener("resize", () => { width = track.clientWidth; track.scrollLeft = stops[here].offsetLeft; });
+  new ResizeObserver(() => { width = track.clientWidth; track.scrollLeft = stops[here].offsetLeft; }).observe(track);
   show(0);
 
   /* the next pages are fetched early, so they are there when they are wanted */
@@ -140,7 +140,7 @@
     const under = $("cover-line");
     const mark = $("cover-mark");
     const stamp = $("cover-stamp");
-    const size = wide ? Math.min(w * 0.138, h * 0.28) : Math.min(w * 0.205, h * 0.2);
+    const size = wide ? Math.min(w * 0.138, h * 0.28) : Math.min(w * 0.205, h * 0.15); // on a nearly square screen the seal needs the room
     const titleTop = wide ? h * 0.15 : h * 0.32;
     title.style.fontSize = `${size}px`;
     title.style.top = `${titleTop}px`;
@@ -235,7 +235,9 @@
   }
 
   cover.addEventListener("click", open);
-  window.addEventListener("resize", layOut);
+  // The envelope watches itself: Safari settles the size of the screen after the first
+  // drawing and says nothing, which left the seal below the edge of the screen.
+  new ResizeObserver(layOut).observe(cover);
   $("reseal").addEventListener("click", () => {
     if (opening) return;
     if (!hasGsap || calm) {
