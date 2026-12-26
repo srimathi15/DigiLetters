@@ -522,7 +522,7 @@ function showReading(from, releaseStage) {
   if (!from || !hasGsap || reducedMotion || !from.width) {
     if (releaseStage) releaseStage();
     if (hasGsap && !reducedMotion) {
-      gsap.fromTo(["#read-actions", "#read-dates", "#replay-btn"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
+      gsap.fromTo(["#read-actions", "#read-dates", "#keep-btn", "#replay-btn"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
     }
     return;
   }
@@ -570,7 +570,7 @@ function showReading(from, releaseStage) {
   );
   // fromTo with explicit end values: the controls always finish fully visible
   gsap.fromTo(
-    ["#read-actions", "#read-dates", "#read-more", "#replay-btn"],
+    ["#read-actions", "#read-dates", "#read-more", "#keep-btn", "#replay-btn"],
     { autoAlpha: 0, y: 12 },
     { autoAlpha: 1, y: 0, duration: 0.45, delay: 0.55 + hold, ease: "power1.out", clearProps: "transform" }
   );
@@ -579,6 +579,7 @@ function showReading(from, releaseStage) {
 function replayOpening() {
   if (!hasGsap || !currentLetter) return;
   hideDraftAsk();
+  window.DigiKeep?.close();
   const audio = readLetter.querySelector("audio");
   if (audio) {
     audio.pause();
@@ -597,6 +598,13 @@ function replayOpening() {
 }
 
 replayBtn?.addEventListener("click", replayOpening);
+$("keep-btn")?.addEventListener("click", () => {
+  if (currentLetter) window.DigiKeep?.open(currentLetter, currentLetter.preparedMedia);
+});
+$("keep-close")?.addEventListener("click", () => {
+  DigiKeep.close();
+  $("keep-btn").focus({ preventScroll: true });
+});
 
 /* ---------- write a letter back ---------- */
 

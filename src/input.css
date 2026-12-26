@@ -296,6 +296,11 @@
   #env-back { clip-path: polygon(3% 36%, 97% 36%, 97% 37.6%, 50% 67.6%, 3% 37.6%); }
   .fold-shadow { @apply absolute left-0 top-0 h-[600px] w-[500px]; transform-origin: 50% 0; box-shadow: 0 7px 14px rgba(60, 32, 14, 0.38); }
   /* where the sheet was folded, still faintly there while it is read */
+  /* the saved copy: small sheets side by side, one alone in the middle */
+  .keep-pages { @apply mt-4 grid grid-cols-2 items-start gap-4 empty:hidden; }
+  .keep-pages.is-one { @apply mx-auto max-w-[15rem] grid-cols-1; }
+  .keep-pages.is-many { @apply grid-cols-3 gap-3; }
+  .keep-pages img { @apply block h-auto w-full shadow-paper; }
   .read-crease {
     @apply pointer-events-none absolute left-0 h-[7px] w-[500px];
     margin-top: -3px;

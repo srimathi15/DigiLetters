@@ -293,7 +293,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   sender's desk for all 6 papers x 7 fonts.
 - localStorage openedLetters: IDs opened on this device (newest first, max
   100). A link opened before goes straight to the letter.
-- Under the letter, in order: "Replay the opening" (#replay-btn, quiet
+- Under the letter, in order: "Keep this letter" (#keep-btn) beside "Replay the opening" (#replay-btn, quiet
   text control, `.quiet-link`, hidden only when GSAP is missing), the
   "Scroll inside the letter" hint, then "Write a letter back" (the main
   button). Fade-ins use gsap.fromTo with explicit end values; gsap.from left
@@ -303,6 +303,16 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   seal.js) asks first; otherwise it clears letterDraft, letterStickers,
   letterSealed, sentLetter, selectedTemplate and opens templates.html.
   Font, envelope, seal and sound choices are kept.
+
+## Keep this letter (keep.js, only on view.html)
+- Makes JPEG pictures of the opened letter (1500 px wide) and a sound file of the voice
+  note, all on the reader's device. No service, no upload, no Firebase change.
+- renderLetter() lays the letter out off screen; every line is then drawn where the browser
+  put it, so a change in letter-render.js must be matched in keep.js (paper, photos, voice tag).
+- Up to 960 letter pixels = one sheet; longer = sheets of 700 with the same paper. A sheet
+  never cuts a line, sticker or photo; a pile of overlapping photos makes a taller sheet.
+- iPhone and iPad use the share sheet ("Save Image" goes to Photos), all others download.
+  .m4a recordings are saved as they are, others as .wav, which opens everywhere.
 
 ## The picture in a chat (names preview)
 - netlify/edge-functions/letter-link.js: only for chat apps (by user agent), points the

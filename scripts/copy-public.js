@@ -15,7 +15,7 @@ const FILES = [
   "index.html", "about.html", "templates.html", "write.html", "seal.html", "view.html", "404.html",
   // browser scripts
   "asset-url.js", "sound.js", "home.js", "lines.js", "script.js", "sticker-canvas.js", "sticker-picker.js", "letter-render.js", "stage-common.js",
-  "seal.js", "view.js", "letter-store.js", "firebase.js", "media-draft.js", "media-tools.js",
+  "seal.js", "view.js", "keep.js", "letter-store.js", "firebase.js", "media-draft.js", "media-tools.js",
   "photo-frames.js",
   // styles and indexing
   "src/output.css", "robots.txt", "sitemap.xml",
