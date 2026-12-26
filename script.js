@@ -102,7 +102,7 @@ const { ALL_HANDS, ALL_SIZES, HAND, SIZE } = DigiHand;
 const fontButtons = document.querySelectorAll('[data-font]');
 const sizeRadios = document.querySelectorAll('input[name="text-size"]');
 const alignRadios = document.querySelectorAll('input[name="text-align"]');
-const biggerBtn = document.getElementById('bigger-btn');
+const lineSizes = document.querySelectorAll('input[name="line-size"]');
 const alignWhat = document.querySelectorAll('input[name="align-what"]');
 const wholeLetter = () => [...alignWhat].some((radio) => radio.checked && radio.value === 'all');
 
@@ -115,6 +115,7 @@ function applyFont(fontClass) {
   fontButtons.forEach(button => {
     button.setAttribute('aria-pressed', button.dataset.font === fontClass ? 'true' : 'false');
   });
+  if (editor?.classList.contains('shows-line')) showSide();
   window.DigiCanvas?.updateDocHeight?.();
 }
 
@@ -127,6 +128,7 @@ function applyTextSize(size) {
   sizeRadios.forEach(radio => {
     radio.checked = radio.value === size;
   });
+  if (editor?.classList.contains('shows-line')) showSide();
   window.DigiCanvas?.updateDocHeight?.();
 }
 
@@ -134,7 +136,17 @@ function applyTextSize(size) {
 function showSide() {
   const side = editor?.side(wholeLetter());
   alignRadios.forEach((radio) => { radio.checked = radio.value === side; });
-  biggerBtn?.setAttribute('aria-pressed', String(Boolean(editor?.isBig())));
+  if (!editor || !alignRadios.length) return;
+  const whole = wholeLetter();
+  lineSizes.forEach((radio) => { radio.checked = radio.value === (editor.isBig() ? 'b' : 'n'); });
+  document.getElementById('size-all').classList.toggle('hidden', !whole);
+  document.getElementById('size-line').classList.toggle('hidden', whole);
+  document.getElementById('line-hint').classList.toggle('hidden', whole);
+  // the red mark beside the chosen line; never part of the letter
+  const { top, height } = editor.lineBox();
+  editor.classList.toggle('shows-line', !whole);
+  editor.style.setProperty('--line-top', `${top}px`);
+  editor.style.setProperty('--line-height', `${height}px`);
 }
 
 fontButtons.forEach(button => {
@@ -161,15 +173,16 @@ alignRadios.forEach((radio) => {
   radio.addEventListener('change', () => { if (radio.checked) editor.setSide(radio.value, wholeLetter()); });
 });
 alignWhat.forEach((radio) => radio.addEventListener('change', showSide));
-biggerBtn?.addEventListener('click', () => {
-  editor.setBig(!editor.isBig());
+lineSizes.forEach((radio) => radio.addEventListener('change', () => {
+  if (radio.checked) editor.setBig(radio.value === 'b');
   showSide();
-});
+}));
 
 if (editor) {
   applyFont(localStorage.getItem('selectedFont') || HAND);
   applyTextSize(localStorage.getItem('selectedTextSize') || SIZE);
   editor.addEventListener('linechange', showSide);
+  editor.addEventListener('input', showSide);
 }
 
 if (document.fonts && document.fonts.ready) {
@@ -315,6 +328,18 @@ const fontBtn = document.getElementById('font-btn');
 const fontTray = document.getElementById('font-tray');
 
 if (fontBtn && fontTray) {
+  /* With "This line" chosen, a tap on the paper picks a line: the panel stays, and on
+     phones the keyboard does not come up over it. */
+  const layoutPart = document.getElementById('tray-section-layout');
+  const choosingLine = () => !wholeLetter() && ![fontTray, layoutPart].some((el) => el.classList.contains('hidden'));
+  const holdKeyboard = () => {
+    if (choosingLine() && matchMedia('(max-width: 1023px)').matches) editor.setAttribute('inputmode', 'none');
+    else editor.removeAttribute('inputmode');
+  };
+  const watch = new MutationObserver(holdKeyboard);
+  [fontTray, layoutPart].forEach((el) => watch.observe(el, { attributeFilter: ['class'] }));
+  alignWhat.forEach((radio) => radio.addEventListener('change', holdKeyboard));
+
   fontBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     const open = fontTray.classList.toggle('hidden') === false;
@@ -324,6 +349,7 @@ if (fontBtn && fontTray) {
   document.addEventListener('click', (e) => {
     if (fontTray.classList.contains('hidden')) return;
     if (fontTray.contains(e.target) || fontBtn.contains(e.target)) return;
+    if (choosingLine() && editor.contains(e.target)) return;
     fontTray.classList.add('hidden');
     fontBtn.setAttribute('aria-expanded', 'false');
   });

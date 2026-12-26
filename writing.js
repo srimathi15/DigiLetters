@@ -138,6 +138,12 @@
     }
     sheet.dispatchEvent(new Event("input", { bubbles: true }));
   };
+  /* where the chosen line is on the sheet, in letter pixels */
+  sheet.lineBox = () => {
+    const rows = rowsNow();
+    const end = rows[rows.length - 1];
+    return { top: rows[0].offsetTop, height: end.offsetTop + end.offsetHeight - rows[0].offsetTop };
+  };
   /* Enter after a bigger line: the next one is written as usual again. */
   function nextLine() {
     const chosen = getSelection();

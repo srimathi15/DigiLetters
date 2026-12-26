@@ -66,9 +66,24 @@
 
           <!-- Section 2: Layout Formatting -->
           <div id="tray-section-layout" role="tabpanel" aria-labelledby="tray-tab-layout" class="hidden space-y-2.5 lg:!mt-4 lg:!block">
-            <!-- size: the whole letter -->
+            <!-- first: what to change. The rows below follow it (script.js) -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">Text size</legend>
+              <legend class="mb-1 text-xs text-ink font-type">Change</legend>
+              <div class="flex border border-rouge/50 bg-paper p-0.5">
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="align-what" value="all" checked class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">The whole letter</span>
+                </label>
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="align-what" value="line" class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">This line</span>
+                </label>
+              </div>
+            </fieldset>
+            <p id="line-hint" class="hidden font-type text-xs leading-snug text-ink">Tap a line on the paper. A red mark shows which one.</p>
+            <!-- size of the whole letter -->
+            <fieldset id="size-all" class="border-0 p-0 m-0">
+              <legend class="mb-1 text-xs text-ink font-type">Size</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="s" class="peer sr-only">
@@ -84,33 +99,27 @@
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="xl" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Biggest</span>
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Largest</span>
                 </label>
               </div>
             </fieldset>
-
-            <!-- one line, a step bigger than the rest -->
-            <div class="flex items-center justify-between gap-3">
-              <span id="bigger-label" class="font-type text-xs text-ink">Just this line</span>
-              <button type="button" id="bigger-btn" aria-pressed="false" aria-describedby="bigger-label" class="min-h-[40px] w-1/2 border border-rouge/50 bg-paper px-1 font-type text-xs text-ink transition hover:bg-leaf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rouge aria-pressed:border-rouge aria-pressed:bg-leaf aria-pressed:font-bold aria-pressed:shadow-sm">Bigger</button>
-            </div>
-
-            <!-- side: the line the cursor is on, or every line -->
-            <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">Move</legend>
+            <!-- size of one line: a step bigger than the rest -->
+            <fieldset id="size-line" class="border-0 p-0 m-0 hidden">
+              <legend class="mb-1 text-xs text-ink font-type">Size</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="align-what" value="line" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">This line</span>
+                  <input type="radio" name="line-size" value="n" checked class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Same as the rest</span>
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="align-what" value="all" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">The whole letter</span>
+                  <input type="radio" name="line-size" value="b" class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Bigger</span>
                 </label>
               </div>
             </fieldset>
+            <!-- where the writing sits -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">To the</legend>
+              <legend class="mb-1 text-xs text-ink font-type">Place</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="l" checked class="peer sr-only">

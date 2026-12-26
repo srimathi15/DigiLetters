@@ -173,6 +173,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - One line can sit left, middle or right: `letterAligns`, one letter (l, c, r) per line of the text. In a
   sent letter it is the field `aligns`, only when lines differ; if all are the same it is `textAlign`.
   A capital (L, C, R) is a line written one step bigger (`.ln-big`, "Bigger" on the desk); Enter goes back to the usual size.
+  The panel asks one thing first, "The whole letter" or "This line", and shows only the sizes for that; a red mark
+  (`.shows-line`) shows which line. The owner found all rows at once confusing.
 - The sheet (#letter-editor) is not a textarea: writing.js makes a contenteditable with one <div> per line
   behave like one (.value, .focus(), input events, 5000 at most, pasted text becomes plain).
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
