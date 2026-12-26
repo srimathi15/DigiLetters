@@ -132,7 +132,7 @@ const send = (body, seconds) => new Response(body, {
   headers: {
     "Content-Type": "image/jpeg",
     "Cache-Control": `public, max-age=${seconds}`,
-    "Netlify-CDN-Cache-Control": `public, max-age=${seconds}`,
+    "Netlify-CDN-Cache-Control": `public, durable, max-age=${seconds}`,
     "X-Robots-Tag": "noindex",
   },
 });

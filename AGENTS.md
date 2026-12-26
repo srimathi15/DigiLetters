@@ -316,6 +316,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - HarfBuzz shapes the names (Tamil and Hindi must join correctly), Resvg paints. Latin,
   Tamil and Hindi are covered; other alphabets show "For you". Emoji are left out.
   Fonts and empty envelopes: netlify/preview (its README.md). Never log a letter's ID.
+- The first drawing can take 5 s (Netlify wakes the function), too slow for a chat app, so
+  seal.js asks for the picture as soon as the letter is saved and Netlify keeps it a day.
 - The writer is told on the seal page that the names show in the chat; keep that true.
 
 ## Firebase

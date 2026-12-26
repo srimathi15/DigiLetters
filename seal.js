@@ -673,6 +673,8 @@ async function sendLetter() {
     const outside = DigiStage.names(record);
     for (const key of ["to", "from"]) if (record[key] === undefined && outside[key]) record[key] = outside[key];
     const id = await store.saveLetter(record);
+    // have the link's picture drawn now, so it is waiting when the link is pasted
+    if (location.protocol === "https:") fetch(`/preview/${id}.jpg`, { priority: "low" }).catch(() => {});
     localStorage.setItem(SENT_KEY, JSON.stringify({ id, fingerprint, sentAt: Date.now() }));
     // This letter is done. The desk clears itself next time it is opened,
     // unless the writer unseals it or edits it first (see script.js).
