@@ -6,40 +6,42 @@
 (() => {
   const sheet = document.getElementById("letter-editor");
   if (!sheet) return;
-  const { SIDE, BIG, fill } = DigiHand;
+  const { SIDE, SIZES, SIZE, LINE_SIZE, BIG, pack, fill } = DigiHand;
   const MOST = 5000; // the same as MAX_TEXT in letter-store.js
   const MARK = "\uE000"; // stands in for the cursor while the lines are rebuilt
   let last = null; // where the cursor was, also after a button took the focus
 
   const sideOf = (row) => (row.classList?.contains(SIDE.c) ? "c" : row.classList?.contains(SIDE.r) ? "r" : "l");
 
-  const lookOf = (row) => (row.classList?.contains(BIG) ? sideOf(row).toUpperCase() : sideOf(row)); // a capital is a bigger line
+  const sizeOf = (row) => SIZES.find((s) => row.classList?.contains(LINE_SIZE[s])) || ""; // "" = as the whole letter
+  const base = () => SIZES.find((s) => sheet.classList.contains(`text-size-${s}`)) || SIZE;
 
-  /* { text, aligns } from whatever the browser has made of the lines. */
+  /* { text, looks } from whatever the browser has made of the lines. */
   function read() {
     const lines = [];
     let open = false;
-    const start = (side) => { lines.push({ text: "", side }); open = true; };
-    const walk = (node, side) => {
+    const start = (look) => { lines.push({ text: "", ...look }); open = true; };
+    const walk = (node, look) => {
       if (node.nodeType === 3) {
         node.data.split("\n").forEach((part, i) => {
-          if (i || !open) start(side);
+          if (i || !open) start(look);
           lines[lines.length - 1].text += part;
         });
       } else if (node.nodeName === "BR") {
-        if (!open) start(side);
+        if (!open) start(look);
         if (node.nextSibling) open = false; // a last <br> only holds the line open
       } else if (/^(DIV|P|LI|UL|OL|BLOCKQUOTE|H[1-6])$/.test(node.nodeName)) {
-        const own = lookOf(node) === "l" ? side : lookOf(node);
+        const side = sideOf(node);
+        const own = { side: side === "l" ? look.side : side, size: sizeOf(node) || look.size };
         open = false;
         if (!node.childNodes.length) start(own);
         node.childNodes.forEach((child) => walk(child, own));
         open = false;
-      } else node.childNodes.forEach((child) => walk(child, side));
+      } else node.childNodes.forEach((child) => walk(child, look));
     };
-    sheet.childNodes.forEach((child) => walk(child, "l"));
-    if (!lines.length) start("l");
-    return { text: lines.map((l) => l.text).join("\n"), aligns: lines.map((l) => l.side).join("") };
+    sheet.childNodes.forEach((child) => walk(child, { side: "l", size: "" }));
+    if (!lines.length) start({ side: "l", size: "" });
+    return { text: lines.map((l) => l.text).join("\n"), looks: lines };
   }
 
   function placeCursor(row, at) {
@@ -66,15 +68,15 @@
         range.collapse(false);
         range.insertNode(document.createTextNode(MARK));
       }
-      let { text, aligns } = read();
+      let { text, looks } = read();
       let at = text.indexOf(MARK);
       text = text.replace(MARK, "");
       if (text.length > MOST) {
         text = text.slice(0, MOST);
-        aligns = aligns.slice(0, text.split("\n").length);
+        looks = looks.slice(0, text.split("\n").length);
         at = Math.min(at, MOST);
       }
-      fill(sheet, text, aligns);
+      fill(sheet, text, pack(looks, base()), base());
       if (inside && at >= 0) {
         const before = text.slice(0, at).split("\n");
         placeCursor(sheet.children[before.length - 1], before[before.length - 1].length);
@@ -91,9 +93,14 @@
     get: () => read().text,
     set: (text) => sheet.write(text),
   });
-  Object.defineProperty(sheet, "aligns", { get: () => read().aligns });
+  Object.defineProperty(sheet, "aligns", { get: () => pack(read().looks, base()) });
   sheet.write = (text, aligns) => {
-    fill(sheet, String(text || "").slice(0, MOST), aligns);
+    fill(sheet, String(text || "").slice(0, MOST), aligns, base());
+    for (const row of sheet.querySelectorAll(`.${BIG}`)) { // an unfinished letter from the day of "a step bigger"
+      const next = SIZES[SIZES.indexOf(base()) + 1];
+      row.classList.remove(BIG);
+      if (next) row.classList.add(LINE_SIZE[next]);
+    }
     last = null;
     mark();
   };
@@ -129,11 +136,16 @@
     }
     sheet.dispatchEvent(new Event("input", { bubbles: true }));
   };
-  /* the line with the cursor (or the chosen lines), written bigger */
-  sheet.isBig = () => rowsNow().every((row) => row.classList.contains(BIG));
-  sheet.setBig = (yes) => {
-    for (const row of rowsNow()) {
-      row.classList.toggle(BIG, yes);
+  /* the size of the chosen lines; "" when they differ */
+  sheet.lineSize = (whole) => {
+    const found = new Set(rowsNow(whole).map((row) => sizeOf(row) || base()));
+    return found.size === 1 ? [...found][0] : "";
+  };
+  /* one size for the chosen lines; for the whole letter its own size class does it (script.js) */
+  sheet.setLineSize = (size, whole) => {
+    for (const row of rowsNow(whole)) {
+      row.classList.remove(...Object.values(LINE_SIZE));
+      if (!whole && size !== base()) row.classList.add(LINE_SIZE[size]);
       if (!row.className) row.removeAttribute("class");
     }
     sheet.dispatchEvent(new Event("input", { bubbles: true }));
@@ -144,12 +156,12 @@
     const end = rows[rows.length - 1];
     return { top: rows[0].offsetTop, height: end.offsetTop + end.offsetHeight - rows[0].offsetTop };
   };
-  /* Enter after a bigger line: the next one is written as usual again. */
+  /* Enter after a line with its own size: the next one is written as usual again. */
   function nextLine() {
     const chosen = getSelection();
     const row = [...sheet.children].find((r) => chosen.anchorNode && r.contains(chosen.anchorNode));
-    if (!row || row.textContent || !row.previousElementSibling || !row.classList.contains(BIG)) return;
-    row.classList.remove(BIG);
+    if (!row || row.textContent || !row.previousElementSibling || !sizeOf(row)) return;
+    row.classList.remove(...Object.values(LINE_SIZE));
     if (!row.className) row.removeAttribute("class");
   }
   document.addEventListener("selectionchange", () => {

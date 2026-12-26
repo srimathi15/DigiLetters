@@ -66,23 +66,8 @@
 
           <!-- Section 2: Layout Formatting -->
           <div id="tray-section-layout" role="tabpanel" aria-labelledby="tray-tab-layout" class="hidden space-y-2.5 lg:!mt-4 lg:!block">
-            <!-- first: what to change. The rows below follow it (script.js) -->
+            <!-- size, for the line or the whole letter, as chosen below -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">Change</legend>
-              <div class="flex border border-rouge/50 bg-paper p-0.5">
-                <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="align-what" value="all" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">The whole letter</span>
-                </label>
-                <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="align-what" value="line" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">This line</span>
-                </label>
-              </div>
-            </fieldset>
-            <p id="line-hint" class="hidden font-type text-xs leading-snug text-ink">Tap a line on the paper. A red mark shows which one.</p>
-            <!-- size of the whole letter -->
-            <fieldset id="size-all" class="border-0 p-0 m-0">
               <legend class="mb-1 text-xs text-ink font-type">Size</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
@@ -99,27 +84,28 @@
                 </label>
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-size" value="xl" class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Largest</span>
-                </label>
-              </div>
-            </fieldset>
-            <!-- size of one line: a step bigger than the rest -->
-            <fieldset id="size-line" class="border-0 p-0 m-0 hidden">
-              <legend class="mb-1 text-xs text-ink font-type">Size</legend>
-              <div class="flex border border-rouge/50 bg-paper p-0.5">
-                <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="line-size" value="n" checked class="peer sr-only">
-                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Same as the rest</span>
-                </label>
-                <label class="relative flex-1 cursor-pointer select-none text-center">
-                  <input type="radio" name="line-size" value="b" class="peer sr-only">
                   <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">Bigger</span>
                 </label>
               </div>
             </fieldset>
+            <!-- what the size above and the format below change (script.js) -->
+            <fieldset class="border-0 p-0 m-0">
+              <legend class="mb-1 text-xs text-ink font-type">For</legend>
+              <div class="flex border border-rouge/50 bg-paper p-0.5">
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="align-what" value="line" class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">This line</span>
+                </label>
+                <label class="relative flex-1 cursor-pointer select-none text-center">
+                  <input type="radio" name="align-what" value="all" checked class="peer sr-only">
+                  <span class="block py-2 px-1 font-type text-xs text-ink transition hover:bg-leaf peer-checked:border peer-checked:border-rouge peer-checked:bg-leaf peer-checked:font-bold peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-rouge">The whole letter</span>
+                </label>
+              </div>
+            </fieldset>
+            <p id="line-hint" class="hidden font-type text-xs leading-snug text-ink">Tap a line on the paper. A red mark shows which one.</p>
             <!-- where the writing sits -->
             <fieldset class="border-0 p-0 m-0">
-              <legend class="mb-1 text-xs text-ink font-type">Place</legend>
+              <legend class="mb-1 text-xs text-ink font-type">Format</legend>
               <div class="flex border border-rouge/50 bg-paper p-0.5">
                 <label class="relative flex-1 cursor-pointer select-none text-center">
                   <input type="radio" name="text-align" value="l" checked class="peer sr-only">

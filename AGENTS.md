@@ -172,9 +172,11 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   No size, or small / standard / large, means a letter from before December 2026: never change those rules.
 - One line can sit left, middle or right: `letterAligns`, one letter (l, c, r) per line of the text. In a
   sent letter it is the field `aligns`, only when lines differ; if all are the same it is `textAlign`.
-  A capital (L, C, R) is a line written one step bigger (`.ln-big`, "Bigger" on the desk); Enter goes back to the usual size.
-  The panel asks one thing first, "The whole letter" or "This line", and shows only the sizes for that; a red mark
-  (`.shows-line`) shows which line. The owner found all rows at once confusing.
+  Lines can also have their own size (`.ln-s` to `.ln-xl`): then the string is twice as long, the sides and then one size
+  code per line (looks() and pack() in handwriting.js; the codes reuse the letters the published rules allow). Enter goes
+  back to the usual size. A capital in a string of single length is an old "step bigger" (`.ln-big`, sent on 26 Dec 2026 only).
+  The panel is the owner's own layout: Size, then This line / The whole letter, which counts for both, then Format. A red
+  mark (`.shows-line`) shows which line.
 - The sheet (#letter-editor) is not a textarea: writing.js makes a contenteditable with one <div> per line
   behave like one (.value, .focus(), input events, 5000 at most, pasted text becomes plain).
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).

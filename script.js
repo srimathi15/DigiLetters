@@ -102,7 +102,6 @@ const { ALL_HANDS, ALL_SIZES, HAND, SIZE } = DigiHand;
 const fontButtons = document.querySelectorAll('[data-font]');
 const sizeRadios = document.querySelectorAll('input[name="text-size"]');
 const alignRadios = document.querySelectorAll('input[name="text-align"]');
-const lineSizes = document.querySelectorAll('input[name="line-size"]');
 const alignWhat = document.querySelectorAll('input[name="align-what"]');
 const wholeLetter = () => [...alignWhat].some((radio) => radio.checked && radio.value === 'all');
 
@@ -132,15 +131,14 @@ function applyTextSize(size) {
   window.DigiCanvas?.updateDocHeight?.();
 }
 
-/* The buttons show where the line with the cursor sits, and whether it is a bigger one. */
+/* The buttons show where the line with the cursor sits, and how big it is. */
 function showSide() {
   const side = editor?.side(wholeLetter());
   alignRadios.forEach((radio) => { radio.checked = radio.value === side; });
   if (!editor || !alignRadios.length) return;
   const whole = wholeLetter();
-  lineSizes.forEach((radio) => { radio.checked = radio.value === (editor.isBig() ? 'b' : 'n'); });
-  document.getElementById('size-all').classList.toggle('hidden', !whole);
-  document.getElementById('size-line').classList.toggle('hidden', whole);
+  const size = editor.lineSize(whole);
+  sizeRadios.forEach((radio) => { radio.checked = radio.value === size; });
   document.getElementById('line-hint').classList.toggle('hidden', whole);
   // the red mark beside the chosen line; never part of the letter
   const { top, height } = editor.lineBox();
@@ -161,8 +159,11 @@ fontButtons.forEach(button => {
 sizeRadios.forEach(radio => {
   radio.addEventListener('change', () => {
     if (radio.checked) {
-      applyTextSize(radio.value);
-      localStorage.setItem('selectedTextSize', radio.value);
+      if (wholeLetter()) {
+        applyTextSize(radio.value);
+        localStorage.setItem('selectedTextSize', radio.value);
+      }
+      editor.setLineSize(radio.value, wholeLetter());
       markEdited();
       showSaved();
     }
@@ -173,10 +174,6 @@ alignRadios.forEach((radio) => {
   radio.addEventListener('change', () => { if (radio.checked) editor.setSide(radio.value, wholeLetter()); });
 });
 alignWhat.forEach((radio) => radio.addEventListener('change', showSide));
-lineSizes.forEach((radio) => radio.addEventListener('change', () => {
-  if (radio.checked) editor.setBig(radio.value === 'b');
-  showSide();
-}));
 
 if (editor) {
   applyFont(localStorage.getItem('selectedFont') || HAND);

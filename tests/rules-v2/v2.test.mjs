@@ -362,6 +362,7 @@ await t('formatting', 'v1 with the longest aligns', true, () => setDoc(doc(db, '
 await t('formatting', 'v1 with aligns too long denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: 'c'.repeat(5002) })));
 await t('formatting', 'v1 with a bigger line', true, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 'm', aligns: 'lCLR' })));
 await t('formatting', 'v2 with a bigger line', true, () => batchLetter(ID(), v2({ aligns: 'L', mediaDocs: 0 }), []));
+await t('formatting', 'v1 with a size per line', true, () => setDoc(doc(db, 'letters', ID()), v1({ textSize: 'm', aligns: 'lclrcLcl' })));
 await t('formatting', 'v1 with another capital in aligns denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: 'lXl' })));
 await t('formatting', 'v1 with other letters in aligns denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: 'lxl' })));
 await t('formatting', 'v1 with empty aligns denied', false, () => setDoc(doc(db, 'letters', ID()), v1({ aligns: '' })));

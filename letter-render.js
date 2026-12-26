@@ -77,7 +77,7 @@
       paper: localStorage.getItem("selectedTemplate") || DEFAULT_PAPER,
       stickers: Array.isArray(stickers) ? stickers : [],
       textSize: TEXT_SIZES.includes(rawSize) ? rawSize : SIZE,
-      ...DigiHand.shorten(text, localStorage.getItem("letterAligns")), // textAlign, and aligns when lines differ
+      ...DigiHand.shorten(text, localStorage.getItem("letterAligns"), TEXT_SIZES.includes(rawSize) ? rawSize : SIZE), // textAlign, and aligns when lines differ
       ...(rawLayout === "shared-scroll" ? { layout: "shared-scroll" } : {}),
       ...readNames(),
     };
@@ -196,7 +196,7 @@
       text.style.overflow = "hidden";
       text.style.zIndex = "10";
     }
-    if (letter.aligns) DigiHand.fill(text, letter.text, letter.aligns);
+    if (letter.aligns) DigiHand.fill(text, letter.text, letter.aligns, letter.textSize);
     else text.textContent = letter.text;
     parentEl.appendChild(text);
 

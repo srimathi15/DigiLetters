@@ -14,7 +14,8 @@ window.DigiHand = (() => {
   const HAND = "font-aurore";
   const SIZE = "m";
   const SIDE = { c: "ln-c", r: "ln-r" };
-  const BIG = "ln-big";
+  const LINE_SIZE = { s: "ln-s", m: "ln-m", l: "ln-l", xl: "ln-xl" };
+  const BIG = "ln-big"; // only in letters already sent
 
   /* An unfinished letter from before moves to the closest new hand and size, once. */
   (function moveOver() {
@@ -34,33 +35,57 @@ window.DigiHand = (() => {
     } catch { /* storage is off: the defaults are used */ }
   })();
 
-  /* One letter per line of the text: l, c or r, and a capital when the line is
-     written bigger. Anything else means "all left". */
-  function sides(text, aligns) {
+  /* How every line looks: { side: l, c or r, size: one of SIZES, or "" for the size of the
+     whole letter }. It is kept as one string of letters (letterAligns, and `aligns` in a
+     sent letter): a side per line, and when some lines have their own size, the same number
+     of letters again, one SIZE_CODE per line. The codes use only the letters that
+     firestore.rules allows in `aligns`; "-" for the usual size would need new rules, so the
+     size of the letter is written out. */
+  const SIZE_CODE = { s: "l", m: "c", l: "r", xl: "L" };
+  const MOST = 5001; // letters allowed in `aligns`
+
+  function looks(text, aligns, base) {
     const count = text.split("\n").length;
-    return typeof aligns === "string" && aligns.length === count && /^[lcr]+$/i.test(aligns) ? aligns : "l".repeat(count);
+    const all = typeof aligns === "string" && /^[lcr]+$/i.test(aligns) ? aligns : "";
+    const plain = all.length === count || all.length === count * 2;
+    const own = all.length === count * 2 ? all.slice(count) : "";
+    return Array.from({ length: count }, (_, i) => {
+      const letter = plain ? all[i] : "l";
+      const size = SIZES.find((s) => SIZE_CODE[s] === own[i]) || "";
+      return {
+        side: letter.toLowerCase(),
+        size: size === base ? "" : size,
+        big: !own && letter !== letter.toLowerCase(), // some letters sent on 26 Dec 2026: a capital was "a step bigger"
+      };
+    });
   }
 
-  /* How a letter keeps it: one word when every written line sits the same, else a letter per line. */
-  function shorten(text, aligns) {
-    const all = sides(text, aligns);
-    const used = new Set(text.split("\n").map((line, i) => (line.trim() ? all[i] : "")).filter(Boolean));
-    if (used.size > 1 || /[LCR]/.test([...used].join(""))) return { textAlign: "left", aligns: all };
+  function pack(lines, base) {
+    const sides = lines.map((l) => l.side).join("");
+    if (!lines.some((l) => l.size && l.size !== base) || lines.length * 2 > MOST) return sides;
+    return sides + lines.map((l) => SIZE_CODE[l.size || base] || SIZE_CODE[SIZE]).join("");
+  }
+
+  /* How a letter keeps it: one word when every written line looks the same, else a letter per line. */
+  function shorten(text, aligns, base) {
+    const all = looks(text, aligns, base);
+    const used = new Set(text.split("\n").map((line, i) => (line.trim() ? all[i].side : "")).filter(Boolean));
+    if (used.size > 1 || all.some((l) => l.size || l.big)) return { textAlign: "left", aligns };
     return { textAlign: used.has("c") ? "center" : used.has("r") ? "right" : "left" };
   }
 
   /* The text as one block per line, each on its own side and in its own size. */
-  function fill(el, text, aligns) {
-    const all = sides(text, aligns);
+  function fill(el, text, aligns, base) {
+    const all = looks(text, aligns, base);
     el.replaceChildren(...text.split("\n").map((line, i) => {
       const row = document.createElement("div");
-      const side = all[i].toLowerCase();
-      const look = [SIDE[side], all[i] !== side && BIG].filter(Boolean).join(" ");
+      const { side, size, big } = all[i];
+      const look = [SIDE[side], LINE_SIZE[size], big && BIG].filter(Boolean).join(" ");
       if (look) row.className = look;
       row.append(line || document.createElement("br"));
       return row;
     }));
   }
 
-  return { HANDS, SIZES, ALL_HANDS: [...HANDS, ...OLD_HANDS], ALL_SIZES: [...SIZES, ...OLD_SIZES], HAND, SIZE, SIDE, BIG, sides, shorten, fill };
+  return { HANDS, SIZES, ALL_HANDS: [...HANDS, ...OLD_HANDS], ALL_SIZES: [...SIZES, ...OLD_SIZES], HAND, SIZE, SIDE, LINE_SIZE, BIG, pack, shorten, fill };
 })();

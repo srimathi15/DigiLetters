@@ -186,9 +186,16 @@
   /* one line on its own side (writing.js, handwriting.js) */
   .letter-ink .ln-c { text-align: center; }
   .letter-ink .ln-r { text-align: right; }
-  /* one line a step bigger than the rest */
+  /* one line in its own size */
+  .letter-ink .ln-s, #letter-editor.is-empty:has(.ln-s)::before   { --step: 0.92; }
+  .letter-ink .ln-m, #letter-editor.is-empty:has(.ln-m)::before   { --step: 1.15; }
+  .letter-ink .ln-l, #letter-editor.is-empty:has(.ln-l)::before   { --step: 1.45; }
+  .letter-ink .ln-xl, #letter-editor.is-empty:has(.ln-xl)::before { --step: 1.85; }
+  .letter-ink .ln-s, .letter-ink .ln-m, .letter-ink .ln-l, .letter-ink .ln-xl, #letter-editor.is-empty:has(.ln-s, .ln-m, .ln-l, .ln-xl)::before {
+    font-size: calc(var(--hand) * var(--step) * 1px); line-height: var(--lead); word-spacing: var(--gap);
+  }
+  /* "a step bigger": letters sent on 26 Dec 2026 only */
   .letter-ink .ln-big { font-size: 1.28em; word-spacing: var(--gap); }
-  #letter-editor.is-empty:has(.ln-big)::before { font-size: 1.28em; }
   /* which line "This line" means */
   #letter-editor.shows-line::after { content: ""; position: absolute; left: 30px; top: calc(var(--line-top) + 4px); height: calc(var(--line-height) - 8px); width: 3px; background: #861419; pointer-events: none; }
   @media (max-width: 1023.98px) { body:has(#font-tray.hidden) #letter-editor.shows-line::after, body:has(#tray-section-layout.hidden) #letter-editor.shows-line::after { display: none; } } /* on phones, only with the panel open */

@@ -218,9 +218,9 @@ export function cleanLetter(raw) {
     .filter(Boolean)
     .slice(0, MAX_STICKERS);
   const textSize = pick(raw.textSize, TEXT_SIZES, null);
-  // one letter (l, c, r) per line of the text, a capital for a bigger line; only when needed
+  // how each line sits and its size, only when lines differ: one or two letters per line (handwriting.js)
   const text = typeof raw.text === "string" ? raw.text.slice(0, MAX_TEXT) : "";
-  const aligns = typeof raw.aligns === "string" && /^[lcr]+$/i.test(raw.aligns) && raw.aligns.length === text.split("\n").length ? raw.aligns : "";
+  const aligns = typeof raw.aligns === "string" && /^[lcr]+$/i.test(raw.aligns) && [1, 2].includes(raw.aligns.length / text.split("\n").length) ? raw.aligns : "";
   const textAlign = pick(raw.textAlign, TEXT_ALIGNS, null);
   const base = {
     text,
