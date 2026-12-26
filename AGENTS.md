@@ -125,7 +125,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   set in the page head). Breaking the seal opens it and "Dear you," moves into
   its place as the page title. Once per visit (sessionStorage `coverOpened`),
   skipped for #links; the two halves of the broken wax beside "Start writing" (#reseal, "Seal it back
-  up") are pressed together and bring it back. The piano fades while the envelope is closed. home.js layOut()
+  up") are pressed together and bring it back: the opening backwards, about 2.8 s, the sheet
+  sliding back in. No folding here: the owner wants that only for a real letter. The piano fades while the envelope is closed. home.js layOut()
   sizes the flap, title, seal and seams for any screen; the title must never
   cross the flap's edge. Everything printed on it is sized in `--u`, so the
   envelope grows and shrinks as one piece; check phone, phone sideways, tablet,
@@ -256,7 +257,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 
 - The letter folds in thirds (buildFoldingLetter): bottom up, then top down.
   Each moving third is three hinged strips, so the paper bends; tween
-  fold.state and call fold.pose(). Opening shows the greeting first. After
+  fold.state and call fold.pose(). Opening shows the greeting first. Strips are placed one by one,
+  never nested with preserve-3d or backface-visibility: Safari broke those (lines, writing on the back). After
   opening, two faint creases stay on the letter (`.read-crease`).
 - Wax breaks the same way everywhere: hairline crack, halves part, then fall
   (dropWax in stage-common.js; home.js has its own copy).

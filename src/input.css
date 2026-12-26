@@ -324,10 +324,10 @@
   .sound-toggle[aria-pressed="false"] { @apply text-ink; }
   /* the folding letter (stage-common.js): thirds, each bending in strips */
   .fold-sheet { @apply absolute left-0 top-0 h-[600px] w-[500px]; perspective: 1900px; perspective-origin: 50% 42%; }
-  .fold-strip { @apply absolute left-0 w-[500px]; transform-style: preserve-3d; }
+  .fold-strip { @apply absolute left-0 w-[500px]; }
   .fold-sheet > .fold-strip { will-change: transform; }
-  .fold-face { @apply absolute inset-0 overflow-hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .fold-back { background-size: 500px 600px; transform: rotateX(180deg); }
+  .fold-face { @apply absolute inset-0 overflow-hidden; }
+  .fold-back { background-size: 500px 600px; transform: scaleY(-1); }
   .fold-shade { @apply pointer-events-none absolute inset-0; }
   /* only the part of the lining that shows above the pocket, so the envelope
      can fade without its inside showing through */

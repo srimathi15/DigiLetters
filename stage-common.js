@@ -104,24 +104,29 @@
     const sheet = make("fold-sheet", container);
     const shadow = make("fold-shadow", sheet);
 
-    /* One strip of the sheet: `top` is where it sits on the letter. */
-    function strip(parent, top, height, first) {
-      const el = make("fold-strip", parent);
+    /* One strip of the sheet: `top` is where it sits on the letter. A moving strip
+       reaches 1px past its hinge (`side`), so no line of light shows at the joint. */
+    function strip(top, height, side, first) {
+      const el = make("fold-strip", sheet);
       el.style.height = `${height}px`;
+      const inset = `${side > 0 ? -1 : 0}px 0 ${side < 0 ? -1 : 0}px`;
       const front = make("fold-face", el);
       const copy = first ? drawn : drawn.cloneNode(true);
       if (!first) copy.setAttribute("aria-hidden", "true");
-      copy.style.top = `${-top}px`;
+      copy.style.top = `${(side > 0 ? 1 : 0) - top}px`;
       front.appendChild(copy);
+      front.style.inset = inset;
       const shade = make("fold-shade", front);
       const back = make("fold-face fold-back", el);
       back.style.backgroundImage = backing;
       back.style.backgroundPosition = `center ${top + height - 600}px`; // seen upside down
+      back.style.inset = inset;
+      back.style.visibility = "hidden";
       const backShade = make("fold-shade", back);
-      return { el, shade, backShade };
+      return { el, height, front, back, shade, backShade };
     }
 
-    const middle = strip(sheet, THIRD, THIRD, true);
+    const middle = strip(THIRD, THIRD, 0, true);
     middle.el.style.top = `${THIRD}px`;
 
     // hinged strips, from the crease outwards
@@ -129,12 +134,12 @@
     const top = [];
     for (let k = 0; k < STRIPS; k += 1) {
       const h = cut(k + 1) - cut(k);
-      const b = strip(k ? bottom[k - 1].el : sheet, THIRD * 2 + cut(k), h);
-      b.el.style.top = `${k ? cut(k) - cut(k - 1) : THIRD * 2}px`;
+      const b = strip(THIRD * 2 + cut(k), h, 1);
+      b.el.style.top = "0";
       b.el.style.transformOrigin = "50% 0";
       bottom.push(b);
-      const t = strip(k ? top[k - 1].el : sheet, THIRD - cut(k + 1), h);
-      t.el.style.top = `${k ? -h : THIRD - h}px`;
+      const t = strip(THIRD - cut(k + 1), h, -1);
+      t.el.style.top = `${-h}px`;
       t.el.style.transformOrigin = "50% 100%";
       top.push(t);
     }
@@ -144,18 +149,30 @@
     const dim = (el, from, to) => {
       el.style.background = `linear-gradient(rgba(112, 66, 30, ${from.toFixed(3)}), rgba(112, 66, 30, ${to.toFixed(3)}))`;
     };
+    /* Every strip is put in its place by itself, and which side shows and what lies on
+       top is worked out here. Strips nested in 3D came apart in Safari: lines between
+       them, and the writing upside down on the back. */
+    const eye = { y: 600 * 0.42, z: 1900 }; // the perspective of .fold-sheet
     function turn(strips, amount, sign, rest) {
       const t = Math.min(1, Math.max(0, amount));
       const bend = Math.sin(Math.PI * t) * 30;
       const angles = [];
       let angle = 0;
+      let y = sign > 0 ? THIRD * 2 : THIRD;
+      let z = 0;
       strips.forEach((s, k) => {
-        const own = k ? -bend / k : t * rest + bend * 0.6;
-        angle += own;
-        angles.push(Math.min(180, Math.max(0, angle)));
-        // the first strip sits a hair above the paper it folds over
-        const lift = k ? "" : `translateZ(${sign > 0 ? 0.5 : 1.5}px) `;
-        s.el.style.transform = `${lift}rotateX(${(own * sign).toFixed(2)}deg)`;
+        angle += k ? -bend / k : t * rest + bend * 0.6;
+        const a = Math.min(180, Math.max(0, angle));
+        angles.push(a);
+        const rad = (a * Math.PI) / 180;
+        const front = sign * (y - eye.y) * Math.sin(rad) + (eye.z - z) * Math.cos(rad) > 0;
+        s.el.style.transform = `translate3d(0, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${(a * sign).toFixed(2)}deg)`;
+        s.front.style.visibility = front ? "" : "hidden";
+        s.back.style.visibility = front ? "hidden" : "";
+        const far = z + s.height * Math.sin(rad);
+        s.el.style.zIndex = Math.round(z + far) + (sign > 0 ? 10 : 20) + k;
+        y += sign * s.height * Math.cos(rad);
+        z = far;
       });
       // light comes from above, so paper tilted away from it goes darker;
       // the shade at a joint is shared by the two strips that meet there

@@ -159,6 +159,8 @@
     layOut();
   }
 
+  const tidy = () => gsap.set([cover, flap, pocket, sheet, wax, $("cover-hint"), $("wax-whole"), $("wax-left"), $("wax-right"), $("cover-dear"), $("cover-page")], { clearProps: "transform,opacity,visibility,filter" });
+
   function finish() {
     root.classList.remove("sealed");
     document.dispatchEvent(new Event("cover-open")); // the personal column loads after this
@@ -167,7 +169,7 @@
     inside.inert = false;
     opening = false;
     cover.style.opacity = "";
-    if (hasGsap) gsap.set([cover, flap, pocket, sheet, wax, $("cover-hint"), $("wax-whole"), $("wax-left"), $("wax-right"), $("cover-dear"), $("cover-page")], { clearProps: "transform,opacity,visibility,filter" });
+    if (hasGsap) tidy();
     layOut();
     $("home-title").focus({ preventScroll: true });
   }
@@ -184,6 +186,20 @@
     });
   }
 
+  /* where "Dear you," is on the sheet, and where it belongs on the page */
+  function dearHome() {
+    const dear = $("cover-dear");
+    const title = $("home-title");
+    const from = dear.getBoundingClientRect();
+    const to = title.getBoundingClientRect();
+    const grow = parseFloat(getComputedStyle(title).fontSize) / parseFloat(getComputedStyle(dear).fontSize);
+    return {
+      x: to.left - from.left,
+      y: to.top + to.height / 2 - (from.top + (from.height * grow) / 2),
+      scale: grow,
+    };
+  }
+
   function open() {
     if (opening) return;
     opening = true;
@@ -196,17 +212,8 @@
     const left = $("wax-left");
     const right = $("wax-right");
     gsap.set(flap, { transformPerspective: 2200 });
-    // where "Dear you," is on the sheet, and where it belongs on the page
     const dear = $("cover-dear");
-    const title = $("home-title");
-    const from = dear.getBoundingClientRect();
-    const to = title.getBoundingClientRect();
-    const grow = parseFloat(getComputedStyle(title).fontSize) / parseFloat(getComputedStyle(dear).fontSize);
-    const home = {
-      x: to.left - from.left,
-      y: to.top + to.height / 2 - (from.top + (from.height * grow) / 2),
-      scale: grow,
-    };
+    const home = dearHome();
     gsap.set(sheet, { y: h * 0.2 });
     const size = wax.clientWidth / 190;
     // the flap holds, then gives; the sheet comes up in two pulls
@@ -246,17 +253,48 @@
       if (hasGsap) gsap.fromTo(cover, { opacity: 0 }, { opacity: 1, duration: 0.3, clearProps: "opacity" });
       return void wax.focus({ preventScroll: true });
     }
-    // the halves close, are pressed, and the envelope comes back round the letter
+    // the opening, backwards: the page is a sheet again, slides into the envelope,
+    // the flap comes down and the wax is pressed
     opening = true;
     const broken = $("reseal");
     broken.classList.add("is-whole");
-    window.DigiSound?.quiet("sealed", true, 1.4);
-    gsap.timeline({ onComplete: () => { opening = false; broken.classList.remove("is-whole"); } })
-      .call(play, ["wax-press"], 0.26)
-      .to(broken.firstElementChild, { scale: 0.92, duration: 0.09, ease: "power2.in" }, 0.28)
-      .to(broken.firstElementChild, { scale: 1, duration: 0.2, ease: "power2.out", clearProps: "transform" }, 0.37)
-      .call(() => { play("paper-in"); seal(); gsap.set(cover, { opacity: 0 }); wax.focus({ preventScroll: true }); }, null, 0.6)
-      .to(cover, { opacity: 1, duration: 0.55, ease: "power1.inOut", clearProps: "opacity" }, 0.62);
+    seal();
+    const h = cover.clientHeight;
+    const hint = $("cover-hint");
+    const dear = $("cover-dear");
+    const page = $("cover-page");
+    const home = dearHome();
+    gsap.set(flap, { transformPerspective: 2200, rotationX: 100, autoAlpha: 0 });
+    gsap.set(pocket, { y: h * 0.8 });
+    gsap.set([wax, hint], { autoAlpha: 0 });
+    gsap.set(page, { scale: 1.5 });
+    gsap.set(dear, { ...home, transformOrigin: "0 0" });
+    const shut = (t) => (t < 0.75 ? 1.62 * t * t : 0.911 + 0.089 * (1 - ((1 - t) / 0.25) ** 2));
+    const tl = gsap.timeline({
+      onComplete: () => {
+        tidy();
+        broken.classList.remove("is-whole");
+        opening = false;
+        layOut();
+        wax.focus({ preventScroll: true });
+      },
+    });
+    tl.fromTo(cover, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.inOut" }, 0.1)
+      .to(page, { scale: 1, duration: 0.7, ease: "power2.inOut" }, 0.3)
+      .to(dear, { x: 0, y: 0, scale: 1, duration: 0.7, ease: "power2.inOut" }, 0.3)
+      .to(pocket, { y: 0, duration: 0.75, ease: "power2.inOut" }, 0.7)
+      // in with one push, a little crooked at first
+      .call(play, ["paper-in"], 1.2)
+      .to(sheet, { rotation: 0.7, duration: 0.3, ease: "sine.inOut" }, 1.1)
+      .to(sheet, { y: h * 0.2, duration: 0.75, ease: "power2.inOut" }, 1.15)
+      .to(sheet, { rotation: 0, duration: 0.45, ease: "sine.inOut" }, 1.4)
+      .set(flap, { autoAlpha: 1 }, 1.7)
+      .to(flap, { rotationX: 0, duration: 0.55, ease: shut }, 1.7)
+      .fromTo(wax, { scale: 1.3, autoAlpha: 0 }, { scale: 1.12, autoAlpha: 1, duration: 0.2, ease: "power1.out" }, 2.2)
+      .to(wax, { scale: 0.95, duration: 0.12, ease: "power2.in" }, 2.4)
+      .call(play, ["wax-press"], 2.5)
+      .to(wax, { scale: 1, duration: 0.2, ease: "power2.out" }, 2.52)
+      .to(hint, { autoAlpha: 1, duration: 0.3 }, 2.5);
   });
   if (root.classList.contains("sealed")) seal();
 })();
