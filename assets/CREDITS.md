@@ -66,7 +66,7 @@ given newspaper dots. Search the image ID at https://www.si.edu/openaccess
 | stickers/lace/lace-shells.png | Border | 1690s 1570s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-976C08234C962_01-000001 |
 | stickers/trims/trim-button-bone.png | Buttons | 1800s 1900s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-59412_02 |
 | stickers/tape/tape-wallpaper.png | Sidewall (as envelope/ivory lining) | 1880s 1870s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-1970-26-4-cbMattFlynn |
-| stickers/tape/ribbon-*.png, lace-vine.png | The ribbons above and lace-leaves.png, made to repeat | | Cooper Hewitt, Smithsonian Design Museum | as above |
+| stickers/tape/ribbon-*.png, lace-vine.png, lace-scallops.png | The ribbons above, lace-leaves.png and lace-scallop.png, made to repeat (lace-scallops straightened first) | | Cooper Hewitt, Smithsonian Design Museum | as above |
 | ui/history/tablet.webp | Replica of a Babylonian Clay Tablet - Plimpton 322 | 1950s | National Museum of American History | NMAH-AHB2017q018232 |
 | ui/history/folded.webp | Folded letter by US Navy Surgeon David Shelton Edwards | 1830s 1840s | National Postal Museum | NPM-1978_0652_25a |
 | ui/history/mulready.webp | 1p Mulready first day cover | 1840s | National Postal Museum | NPM-0_205561_2a |

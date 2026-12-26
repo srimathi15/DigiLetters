@@ -396,7 +396,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   tape.js (DigiTape) draws them on the desk, in letter-render.js and in keep.js: pulling the
   end gives more pattern, never a stretched one; paper tape gets torn ends. They have a length
   and a width handle in place of the corner one; washi starts at 80% strength. The old washi,
-  ribbon and lace files stay for letters already sent. Other stickers keep their shape.
+  ribbon and lace files (and tape/lace-vine, which looked like a beige strip) stay for letters already sent. Other stickers keep their shape.
 - assets/ui/cover, assets/ui/history: pictures for the home page only
 - assets/ui/print: the dotted porch photograph and the paper grain (true-love,
   cover-new-york and bicycle are no longer used)
