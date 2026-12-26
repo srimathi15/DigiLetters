@@ -65,6 +65,8 @@ given newspaper dots. Search the image ID at https://www.si.edu/openaccess
 | stickers/lace/lace-scallop.png | Border | 1800s 1890s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-B5E3E0B259012_02-000001 |
 | stickers/lace/lace-shells.png | Border | 1690s 1570s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-976C08234C962_01-000001 |
 | stickers/trims/trim-button-bone.png | Buttons | 1800s 1900s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-59412_02 |
+| stickers/tape/tape-wallpaper.png | Sidewall (as envelope/ivory lining) | 1880s 1870s | Cooper Hewitt, Smithsonian Design Museum | CHSDM-1970-26-4-cbMattFlynn |
+| stickers/tape/ribbon-*.png, lace-vine.png | The ribbons above and lace-leaves.png, made to repeat | | Cooper Hewitt, Smithsonian Design Museum | as above |
 | ui/history/tablet.webp | Replica of a Babylonian Clay Tablet - Plimpton 322 | 1950s | National Museum of American History | NMAH-AHB2017q018232 |
 | ui/history/folded.webp | Folded letter by US Navy Surgeon David Shelton Edwards | 1830s 1840s | National Postal Museum | NPM-1978_0652_25a |
 | ui/history/mulready.webp | 1p Mulready first day cover | 1840s | National Postal Museum | NPM-0_205561_2a |
@@ -81,7 +83,7 @@ given newspaper dots. Search the image ID at https://www.si.edu/openaccess
 | ui/desk/bird.webp | French carved bird stamp box and inkwell |  | National Postal Museum | NPM-2012_2007_40a |
 | ui/desk/photo.webp | Owney (as ui/history/owney.webp) in the site’s polaroid frame | | | NPM-a.2008-42 |
 
-Made for DigiLetters (not museum objects): the wax seals, the envelopes, the lip
+Made for DigiLetters (not museum objects): the washi tapes other than tape-wallpaper, the wax seals, the envelopes, the lip
 print, the ribbon and gingham papers and the round red postmarks. The paper grain
 under all of them, and the whole Tea-stained sheet, is from the folded letter
 listed above (NPM-1978_0652_41b).

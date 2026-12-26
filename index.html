@@ -28,7 +28,7 @@
   </script>
   <link rel="preload" href="assets/ui/cover/seal-red-floral-whole.webp" as="image">
   <script src="asset-url.js" defer></script>
-  <script src="sound.js" data-effects="wax-crack paper-out paper-in" data-music="later" defer></script>
+  <script src="sound.js" data-effects="wax-crack wax-press paper-out paper-in" data-music="later" defer></script>
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="home.js" defer onerror="document.documentElement.classList.remove('sealed')"></script>
   <script src="lines.js" defer></script>
@@ -90,10 +90,17 @@
     <section class="mx-auto grid max-w-6xl items-center gap-x-12 gap-y-12 px-4 pb-16 pt-6 sm:px-6 sm:pb-24 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]" aria-labelledby="home-title">
       <div>
         <h1 id="home-title" tabindex="-1" class="text-[5.4rem] leading-[0.9] outline-none sm:text-[8.5rem]">Dear you,</h1>
-        <p class="mt-6 max-w-[27rem] text-[1.12rem] leading-relaxed sm:text-xl sm:leading-relaxed">Write someone a letter, put it in an envelope and seal it with wax. They get a link, and they have to break the seal to read it.</p>
+        <div class="mt-6 max-w-[27rem] space-y-3 text-[1.12rem] leading-relaxed sm:text-xl sm:leading-relaxed">
+          <p>Sometimes you have something to say, and you just want to sit down and write it.</p>
+          <p>You can do that here. Once it’s sealed, you get a link to send.</p>
+        </div>
         <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
           <a href="templates.html" class="btn btn-primary px-8 text-lg">Start writing</a>
-          <button type="button" id="reseal" class="quiet-link px-0">Seal this one again</button>
+          <!-- the seal that was just broken: pressed together, it closes the envelope again -->
+          <button type="button" id="reseal" class="reseal">
+            <span class="reseal-wax" aria-hidden="true"><img src="assets/ui/cover/seal-red-floral-half-left.webp" alt=""><img src="assets/ui/cover/seal-red-floral-half-right.webp" alt=""></span>
+            <span class="reseal-label">Seal it back up</span>
+          </button>
         </div>
       </div>
 

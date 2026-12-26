@@ -120,7 +120,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - The cover: the back of a sealed envelope over the whole screen (`html.sealed`,
   set in the page head). Breaking the seal opens it and "Dear you," moves into
   its place as the page title. Once per visit (sessionStorage `coverOpened`),
-  skipped for #links; "Seal this one again" brings it back. home.js layOut()
+  skipped for #links; the two halves of the broken wax beside "Start writing" (#reseal, "Seal it back
+  up") are pressed together and bring it back. The piano fades while the envelope is closed. home.js layOut()
   sizes the flap, title, seal and seams for any screen; the title must never
   cross the flap's edge. Everything printed on it is sized in `--u`, so the
   envelope grows and shrinks as one piece; check phone, phone sideways, tablet,
@@ -128,6 +129,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   real postmarks from 1830s-40s letters (offices stamped the backs of letters
   that passed through) and one lipstick kiss. No filler, and no S.W.A.K. (the
   owner found it odd). Reduced motion: a fade.
+- Under "Dear you,": the first sentence is the owner's own, from about.html; the second says plainly
+  what happens. The owner found the earlier text "like AI". Keep it this plain.
 - The note: every sentence is copied word for word from about.html; never write
   new ones.
 - "Someone wrote" (#column, lines.js): one approved line at random, "Read another"
@@ -382,6 +385,11 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   botanical, doodles, ephemera, washi) and single files no longer listed must
   stay: letters already sent use them. Never replace a sticker file with one of a
   different shape; give the new one a new name.
+- assets/stickers/tape: washi (tape-*), ribbon and lace that repeat sideways without a join.
+  tape.js (DigiTape) draws them on the desk, in letter-render.js and in keep.js: pulling the
+  end gives more pattern, never a stretched one; paper tape gets torn ends. They have a length
+  and a width handle in place of the corner one; washi starts at 80% strength. The old washi,
+  ribbon and lace files stay for letters already sent. Other stickers keep their shape.
 - assets/ui/cover, assets/ui/history: pictures for the home page only
 - assets/ui/print: the dotted porch photograph and the paper grain (true-love,
   cover-new-york and bicycle are no longer used)
@@ -419,6 +427,9 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - media-tools.js: gallery picker, WebP compression (JPEG fallback) to 1280 px
   plus 320 px thumbnail, one voice note via MediaRecorder (3 minutes and 900 KB
   hard limits, started only by a tap, mime detected), size meter.
+- The voice note can have a name (voice.name, max 28, MAX_VOICE_NAME in letter-store.js), typed in
+  #voice-name-panel while its tag is selected. Missing = "Voice note". Always put in as text. The
+  published rules only ask that voice is a map with a known mime, so it needed no rule change.
 - Photos are placed in a frame (the frame image has a transparent window; the
   photo sits beneath it) and reuse sticker move/resize/rotate/delete code.
   Frames live in photo-frames.js (window.DigiFrames: key, box, apply). Each

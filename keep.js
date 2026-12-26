@@ -173,16 +173,36 @@
     ctx.drawImage(frame, 0, 0, w, h);
   }
 
+  /* A name in one line, or two when it does not fit. */
+  function wrapName(ctx, name, width) {
+    if (ctx.measureText(name).width <= width) return [name];
+    const letters = [...name];
+    let fit = letters.length;
+    while (fit > 1 && ctx.measureText(letters.slice(0, fit).join("")).width > width) fit--;
+    const gap = letters.slice(0, fit + 1).lastIndexOf(" ");
+    const at = gap > 0 ? gap : fit;
+    let rest = letters.slice(at).join("").trim();
+    if (ctx.measureText(rest).width > width) {
+      while (rest && ctx.measureText(`${rest}…`).width > width) rest = [...rest].slice(0, -1).join("");
+      rest += "…";
+    }
+    return [letters.slice(0, at).join("").trim(), rest];
+  }
+
   function drawVoice(ctx, thing) {
     const { w, h, image, s } = thing;
     ctx.drawImage(image, 0, 0, w, h);
     ctx.fillStyle = "#861419";
-    ctx.font = "16px 'Libre Caslon Condensed', Georgia, serif";
-    ctx.fillText("Voice note", w * 0.36, h / 2 - 1);
+    const title = (s.name || "").trim() || "Voice note";
+    const size = [...title].length > 15 ? 14 : 16;
+    ctx.font = `${size}px 'Libre Caslon Condensed', Georgia, serif`;
+    const name = wrapName(ctx, title, w * 0.59 - 38);
+    const drop = name.length > 1 ? 8 : 0; // two lines of name push the time down
+    name.forEach((part, i) => ctx.fillText(part, w * 0.36, h / 2 - 1 - drop + i * size * 1.1));
     const time = DigiLetter.formatVoiceSeconds(s.duration);
     ctx.fillStyle = "rgba(43, 29, 20, 0.75)";
     ctx.font = "10px 'Special Elite', 'Courier New', monospace";
-    if (time) ctx.fillText(time, w * 0.36, h / 2 + 14);
+    if (time) ctx.fillText(time, w * 0.36, h / 2 + 14 + drop);
   }
 
   async function pages(letter, media) {
@@ -240,7 +260,8 @@
           else {
             const seen = thing.s.opacity;
             if (seen >= 0.2 && seen < 1) ctx.globalAlpha = seen;
-            ctx.drawImage(thing.image, 0, 0, thing.w, thing.h);
+            if (window.DigiTape?.is(thing.s.file)) DigiTape.draw(ctx, thing.image, thing.s.file, thing.w, thing.h);
+            else ctx.drawImage(thing.image, 0, 0, thing.w, thing.h);
           }
           ctx.restore();
         }
@@ -392,7 +413,7 @@
       voiceBtn.classList.remove("hidden");
       // prepared now, so that a tap can save it straight away
       ready = voice(media.voice).then(({ blob, ext }) => {
-        const file = new File([blob], `${fileName(letter, "Voice note")}.${ext}`, { type: blob.type });
+        const file = new File([blob], `${fileName(letter, (media.voice.name || "").trim() || "Voice note")}.${ext}`, { type: blob.type });
         const place = URL.createObjectURL(file);
         if (mine === turn) addresses.push(place); else URL.revokeObjectURL(place);
         return { file, place };

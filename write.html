@@ -177,7 +177,7 @@
                 <div class="pointer-events-none absolute inset-y-0 left-[36%] right-[5%] flex items-center">
                   <div class="flex w-full items-center justify-between gap-1">
                     <div class="flex min-w-0 flex-col">
-                      <span class="truncate font-display text-base leading-tight text-rouge">Voice note</span>
+                      <span id="voice-label" class="line-clamp-2 font-display text-base text-rouge [overflow-wrap:anywhere]" dir="auto">Voice note</span>
                       <span id="voice-time" class="truncate font-type text-[10px] text-ink/70 sm:text-xs">0:00 / 0:00</span>
                     </div>
                     <button type="button" id="voice-play-btn" class="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:scale-105 active:scale-95" aria-label="Play voice note">
@@ -228,7 +228,7 @@
             <img src="assets/ui/desk/stamp-box.webp" alt="" title="A French stamp box, about 1900. Timbres means stamps."><h2>Stickers</h2>
             <button type="button" id="drawer-close" class="btn ml-auto min-h-[40px] px-4 text-sm lg:hidden">Done</button>
           </div>
-          <p class="mb-2 text-sm text-ink lg:mb-0">Tap one to put it on your letter.</p>
+          <p id="sticker-hint" class="mb-2 text-sm text-ink lg:mb-0">Tap one to put it on your letter.</p>
           <div id="sticker-picker" class="text-ink"></div>
         </aside>
 
@@ -242,6 +242,12 @@
                 <span id="sticker-opacity-val" class="font-type text-xs text-ink w-10 text-right tabular-nums select-none">100%</span>
               </div>
               <button type="button" id="sticker-opacity-reset" class="min-h-[40px] px-1 font-type text-xs text-rouge underline underline-offset-4 select-none">Reset</button>
+            </div>
+
+            <!-- the voice note's name: shown while its tag is selected -->
+            <div id="voice-name-panel" class="desk-panel hidden items-center gap-3 py-1.5" role="group" aria-label="Voice note name">
+              <label for="voice-name" class="select-none font-type text-xs text-rouge">Its name</label>
+              <input id="voice-name" type="text" maxlength="28" autocomplete="off" enterkeyhint="done" placeholder="Voice note" aria-label="Name of the voice note" dir="auto" class="min-h-[40px] w-full min-w-0 flex-1 border-0 border-b border-rouge/50 bg-transparent px-1 font-body text-base text-ink outline-none focus:border-rouge">
             </div>
 
             <!-- photo frame panel: shown over media tools when a photo is selected -->
@@ -306,6 +312,7 @@
   <script type="module" src="sticker-picker.js"></script>
   <script src="assets/vendor/interactjs/interact.min.js"></script>
   <script src="photo-frames.js"></script>
+  <script src="tape.js"></script>
   <script src="sticker-canvas.js" defer></script>
   <script src="media-tools.js" defer></script>
 </body>

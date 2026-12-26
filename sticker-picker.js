@@ -17,6 +17,7 @@ const STICKER_JSON_PATH = "assets/stickers/stickers.json";
 
 const CATEGORY_META = [
   { key: "post",       label: "Stamps & post" },
+  { key: "tape",       label: "Washi tape" },
   { key: "flowers",    label: "Flowers & birds" },
   { key: "valentines", label: "Valentines" },
   { key: "marks",      label: "Postmarks" },
@@ -91,8 +92,8 @@ function injectStyles() {
         max-height: max(180px, calc(100vh - 34.75rem));
         overflow: hidden auto;
       }
-      /* a selected photo opens the frame strip: the stickers make room for it */
-      body:has(#photo-frame-panel:not(.hidden)) .dl-grid { max-height: max(6rem, calc(100vh - 40.25rem)); }
+      /* a selected photo or voice note opens a strip here: the stickers make room for it */
+      body:has(#photo-frame-panel:not(.hidden)) .dl-grid, body:has(#voice-name-panel:not(.hidden)) .dl-grid { max-height: max(6rem, calc(100vh - 40.25rem)); }
     }
     .dl-thumb {
       display: flex;
@@ -258,7 +259,7 @@ function buildStickerThumb(sticker, categoryKey) {
     wrapper.click();
   });
   wrapper.className = "dl-thumb";
-  const label = sticker.name.replace(/^(post|mark|flower|love|trim)-/, "").replace(/-/g, " ");
+  const label = sticker.name.replace(/^(post|mark|flower|love|trim|tape)-/, "").replace(/-/g, " ");
   wrapper.title = label;
   wrapper.setAttribute("aria-label", `Add sticker: ${label}`);
 
@@ -329,6 +330,8 @@ export async function initStickerPicker(containerId = "sticker-picker") {
     tabBtn.addEventListener("click", () => {
       [...tabsRow.children].forEach((b) => { b.classList.toggle("active", b === tabBtn); b.setAttribute("aria-pressed", String(b === tabBtn)); });
       renderCategory(grid, data[cat.key], cat.key);
+      const hint = document.getElementById("sticker-hint");
+      if (hint) hint.textContent = ["tape", "lace"].includes(cat.key) ? "Tap one, then pull its end to make it longer." : "Tap one to put it on your letter.";
     });
     tabsRow.appendChild(tabBtn);
   });

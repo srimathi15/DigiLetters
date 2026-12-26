@@ -229,6 +229,7 @@
       const hasValidOp = typeof s.opacity === "number" && Number.isFinite(s.opacity) && s.opacity >= 0.20 && s.opacity <= 1.00;
       const opacity = hasValidOp ? Math.round(s.opacity * 100) / 100 : 1;
       if (opacity < 1) img.style.opacity = String(opacity);
+      window.DigiTape?.dress(img, s.file, w, h);
       parentEl.appendChild(img);
     });
 
@@ -332,6 +333,7 @@
       const timeStr = formatVoiceTime(0, initialTotal);
 
       const audioSrc = v.url || v.file || "";
+      const named = typeof v.name === "string" ? v.name.trim() : "";
       const isInteractive = Boolean(options.interactiveAudio && audioSrc);
 
       const playBtnMarkup = isInteractive
@@ -345,13 +347,20 @@
       overlay.innerHTML = `
         <div class="flex w-full items-center justify-between gap-1" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:0.25rem;">
           <div class="flex min-w-0 flex-col" style="display:flex;min-width:0;flex-direction:column;">
-            <span class="truncate font-display text-base leading-tight text-rouge" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Libre Caslon Condensed',Georgia,serif;font-weight:400;font-size:1rem;line-height:1.25;color:#861419;">Voice note</span>
+            <span class="truncate font-display text-base leading-tight text-rouge" style="overflow:hidden;text-overflow:ellipsis;${named ? "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere" : "white-space:nowrap"};font-family:'Libre Caslon Condensed',Georgia,serif;font-weight:400;font-size:1rem;line-height:${named ? 1.1 : 1.25};color:#861419;" dir="auto">Voice note</span>
             <span class="dl-voice-time truncate font-type text-[10px] text-ink/70 sm:text-xs" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Special Elite','Courier New',monospace;font-size:10px;color:rgba(43,29,20,0.7);">${timeStr}</span>
           </div>
           ${playBtnMarkup}
         </div>
       `;
       wrap.appendChild(overlay);
+      // the name the writer gave it; always as text, never as HTML
+      if (named) {
+        const label = overlay.querySelector("span");
+        label.textContent = named;
+        if ([...named].length > 15) label.style.fontSize = "0.875rem"; // the same in media-tools.js and keep.js
+        overlay.querySelector(".dl-voice-play")?.setAttribute("aria-label", `Play ${named}`);
+      }
 
       if (isInteractive) {
         wrap.style.pointerEvents = "auto";
@@ -373,7 +382,7 @@
 
         const setPlayState = (playing) => {
           if (playIcon) playIcon.src = assetUrl(playing ? "assets/ui/icons/icon-pause.png" : "assets/ui/icons/icon-play.png");
-          if (playBtn) playBtn.setAttribute("aria-label", playing ? "Pause voice note" : "Play voice note");
+          if (playBtn) playBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${named || "voice note"}`);
         };
 
         playBtn.addEventListener("click", (e) => {

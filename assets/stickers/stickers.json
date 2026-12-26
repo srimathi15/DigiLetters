@@ -1,70 +1,378 @@
 {
   "post": [
-    { "file": "assets/stickers/post/post-stamp-bay.png", "name": "post-stamp-bay", "w": 300, "h": 259 },
-    { "file": "assets/stickers/post/post-stamp-horse.png", "name": "post-stamp-horse", "w": 293, "h": 300 },
-    { "file": "assets/stickers/post/post-stamp-train.png", "name": "post-stamp-train", "w": 300, "h": 300 },
-    { "file": "assets/stickers/post/post-stamp-pony.png", "name": "post-stamp-pony", "w": 270, "h": 300 },
-    { "file": "assets/stickers/post/post-stamp-ship.png", "name": "post-stamp-ship", "w": 300, "h": 202 },
-    { "file": "assets/stickers/post/post-stamp-deer.png", "name": "post-stamp-deer", "w": 300, "h": 294 },
-    { "file": "assets/stickers/post/post-stamp-orange.png", "name": "post-stamp-orange", "w": 294, "h": 300 },
-    { "file": "assets/stickers/post/post-stamp-train-used.png", "name": "post-stamp-train-used", "w": 300, "h": 287 },
-    { "file": "assets/stickers/post/post-cover-brooklyn.png", "name": "post-cover-brooklyn", "w": 300, "h": 193 },
-    { "file": "assets/stickers/post/post-cover-free.png", "name": "post-cover-free", "w": 300, "h": 205 },
-    { "file": "assets/stickers/post/post-cover-stained.png", "name": "post-cover-stained", "w": 300, "h": 195 },
-    { "file": "assets/stickers/post/post-cover-texas.png", "name": "post-cover-texas", "w": 300, "h": 156 }
+    {
+      "file": "assets/stickers/post/post-stamp-bay.png",
+      "name": "post-stamp-bay",
+      "w": 300,
+      "h": 259
+    },
+    {
+      "file": "assets/stickers/post/post-stamp-horse.png",
+      "name": "post-stamp-horse",
+      "w": 293,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/post/post-stamp-train.png",
+      "name": "post-stamp-train",
+      "w": 300,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/post/post-stamp-pony.png",
+      "name": "post-stamp-pony",
+      "w": 270,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/post/post-stamp-ship.png",
+      "name": "post-stamp-ship",
+      "w": 300,
+      "h": 202
+    },
+    {
+      "file": "assets/stickers/post/post-stamp-deer.png",
+      "name": "post-stamp-deer",
+      "w": 300,
+      "h": 294
+    },
+    {
+      "file": "assets/stickers/post/post-stamp-orange.png",
+      "name": "post-stamp-orange",
+      "w": 294,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/post/post-stamp-train-used.png",
+      "name": "post-stamp-train-used",
+      "w": 300,
+      "h": 287
+    },
+    {
+      "file": "assets/stickers/post/post-cover-brooklyn.png",
+      "name": "post-cover-brooklyn",
+      "w": 300,
+      "h": 193
+    },
+    {
+      "file": "assets/stickers/post/post-cover-free.png",
+      "name": "post-cover-free",
+      "w": 300,
+      "h": 205
+    },
+    {
+      "file": "assets/stickers/post/post-cover-stained.png",
+      "name": "post-cover-stained",
+      "w": 300,
+      "h": 195
+    },
+    {
+      "file": "assets/stickers/post/post-cover-texas.png",
+      "name": "post-cover-texas",
+      "w": 300,
+      "h": 156
+    }
+  ],
+  "tape": [
+    {
+      "file": "assets/stickers/tape/tape-floral.png",
+      "name": "tape-floral",
+      "w": 210,
+      "h": 24
+    },
+    {
+      "file": "assets/stickers/tape/tape-stripe.png",
+      "name": "tape-stripe",
+      "w": 210,
+      "h": 24
+    },
+    {
+      "file": "assets/stickers/tape/tape-wallpaper.png",
+      "name": "tape-wallpaper",
+      "w": 210,
+      "h": 24
+    },
+    {
+      "file": "assets/stickers/tape/tape-check.png",
+      "name": "tape-check",
+      "w": 210,
+      "h": 24
+    },
+    {
+      "file": "assets/stickers/tape/tape-dots.png",
+      "name": "tape-dots",
+      "w": 210,
+      "h": 24
+    },
+    {
+      "file": "assets/stickers/tape/tape-kraft.png",
+      "name": "tape-kraft",
+      "w": 210,
+      "h": 24
+    }
   ],
   "flowers": [
-    { "file": "assets/stickers/flowers/butterfly-red.png", "name": "butterfly-red", "w": 219, "h": 280 },
-    { "file": "assets/stickers/flowers/butterfly-pale.png", "name": "butterfly-pale", "w": 230, "h": 199 },
-    { "file": "assets/stickers/flowers/butterfly-dusk.png", "name": "butterfly-dusk", "w": 209, "h": 220 },
-    { "file": "assets/stickers/flowers/bird-rose.png", "name": "bird-rose", "w": 300, "h": 218 },
-    { "file": "assets/stickers/flowers/bird-sparrows.png", "name": "bird-sparrows", "w": 300, "h": 218 },
-    { "file": "assets/stickers/flowers/bird-tulip.png", "name": "bird-tulip", "w": 300, "h": 195 },
-    { "file": "assets/stickers/flowers/bird-woodpecker.png", "name": "bird-woodpecker", "w": 300, "h": 217 },
-    { "file": "assets/stickers/flowers/flower-bouquet.png", "name": "flower-bouquet", "w": 274, "h": 300 },
-    { "file": "assets/stickers/flowers/flower-carnation.png", "name": "flower-carnation", "w": 266, "h": 300 },
-    { "file": "assets/stickers/flowers/hyacinth-pot.png", "name": "hyacinth-pot", "w": 178, "h": 320 },
-    { "file": "assets/stickers/flowers/flower-posy.png", "name": "flower-posy", "w": 196, "h": 300 },
-    { "file": "assets/stickers/flowers/flower-rose.png", "name": "flower-rose", "w": 300, "h": 207 },
-    { "file": "assets/stickers/flowers/flower-wreath.png", "name": "flower-wreath", "w": 224, "h": 300 }
+    {
+      "file": "assets/stickers/flowers/butterfly-red.png",
+      "name": "butterfly-red",
+      "w": 219,
+      "h": 280
+    },
+    {
+      "file": "assets/stickers/flowers/butterfly-pale.png",
+      "name": "butterfly-pale",
+      "w": 230,
+      "h": 199
+    },
+    {
+      "file": "assets/stickers/flowers/butterfly-dusk.png",
+      "name": "butterfly-dusk",
+      "w": 209,
+      "h": 220
+    },
+    {
+      "file": "assets/stickers/flowers/bird-rose.png",
+      "name": "bird-rose",
+      "w": 300,
+      "h": 218
+    },
+    {
+      "file": "assets/stickers/flowers/bird-sparrows.png",
+      "name": "bird-sparrows",
+      "w": 300,
+      "h": 218
+    },
+    {
+      "file": "assets/stickers/flowers/bird-tulip.png",
+      "name": "bird-tulip",
+      "w": 300,
+      "h": 195
+    },
+    {
+      "file": "assets/stickers/flowers/bird-woodpecker.png",
+      "name": "bird-woodpecker",
+      "w": 300,
+      "h": 217
+    },
+    {
+      "file": "assets/stickers/flowers/flower-bouquet.png",
+      "name": "flower-bouquet",
+      "w": 274,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/flowers/flower-carnation.png",
+      "name": "flower-carnation",
+      "w": 266,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/flowers/hyacinth-pot.png",
+      "name": "hyacinth-pot",
+      "w": 178,
+      "h": 320
+    },
+    {
+      "file": "assets/stickers/flowers/flower-posy.png",
+      "name": "flower-posy",
+      "w": 196,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/flowers/flower-rose.png",
+      "name": "flower-rose",
+      "w": 300,
+      "h": 207
+    },
+    {
+      "file": "assets/stickers/flowers/flower-wreath.png",
+      "name": "flower-wreath",
+      "w": 224,
+      "h": 300
+    }
   ],
   "valentines": [
-    { "file": "assets/stickers/valentines/love-basket.png", "name": "love-basket", "w": 193, "h": 300 },
-    { "file": "assets/stickers/valentines/love-bird-card.png", "name": "love-bird-card", "w": 300, "h": 194 },
-    { "file": "assets/stickers/valentines/love-forget-me-not.png", "name": "love-forget-me-not", "w": 300, "h": 238 },
-    { "file": "assets/stickers/valentines/love-handkerchief.png", "name": "love-handkerchief", "w": 292, "h": 300 },
-    { "file": "assets/stickers/valentines/love-hands.png", "name": "love-hands", "w": 300, "h": 162 },
-    { "file": "assets/stickers/valentines/love-lace-heart.png", "name": "love-lace-heart", "w": 242, "h": 300 },
-    { "file": "assets/stickers/valentines/love-lace-valentine.png", "name": "love-lace-valentine", "w": 231, "h": 300 },
-    { "file": "assets/stickers/valentines/love-pink-card.png", "name": "love-pink-card", "w": 214, "h": 300 }
+    {
+      "file": "assets/stickers/valentines/love-basket.png",
+      "name": "love-basket",
+      "w": 193,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/valentines/love-bird-card.png",
+      "name": "love-bird-card",
+      "w": 300,
+      "h": 194
+    },
+    {
+      "file": "assets/stickers/valentines/love-forget-me-not.png",
+      "name": "love-forget-me-not",
+      "w": 300,
+      "h": 238
+    },
+    {
+      "file": "assets/stickers/valentines/love-handkerchief.png",
+      "name": "love-handkerchief",
+      "w": 292,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/valentines/love-hands.png",
+      "name": "love-hands",
+      "w": 300,
+      "h": 162
+    },
+    {
+      "file": "assets/stickers/valentines/love-lace-heart.png",
+      "name": "love-lace-heart",
+      "w": 242,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/valentines/love-lace-valentine.png",
+      "name": "love-lace-valentine",
+      "w": 231,
+      "h": 300
+    },
+    {
+      "file": "assets/stickers/valentines/love-pink-card.png",
+      "name": "love-pink-card",
+      "w": 214,
+      "h": 300
+    }
   ],
   "marks": [
-    { "file": "assets/stickers/marks/mark-galveston.png", "name": "mark-galveston", "w": 300, "h": 246 },
-    { "file": "assets/stickers/marks/mark-may.png", "name": "mark-may", "w": 300, "h": 296 },
-    { "file": "assets/stickers/marks/mark-new-york.png", "name": "mark-new-york", "w": 300, "h": 295 },
-    { "file": "assets/stickers/marks/mark-washington.png", "name": "mark-washington", "w": 274, "h": 300 }
+    {
+      "file": "assets/stickers/marks/mark-galveston.png",
+      "name": "mark-galveston",
+      "w": 300,
+      "h": 246
+    },
+    {
+      "file": "assets/stickers/marks/mark-may.png",
+      "name": "mark-may",
+      "w": 300,
+      "h": 296
+    },
+    {
+      "file": "assets/stickers/marks/mark-new-york.png",
+      "name": "mark-new-york",
+      "w": 300,
+      "h": 295
+    },
+    {
+      "file": "assets/stickers/marks/mark-washington.png",
+      "name": "mark-washington",
+      "w": 274,
+      "h": 300
+    }
   ],
   "lace": [
-    { "file": "assets/stickers/lace/ribbon-rose-check.png", "name": "ribbon-rose-check", "w": 440, "h": 76 },
-    { "file": "assets/stickers/lace/lace-leaves.png", "name": "lace-leaves", "w": 560, "h": 134 },
-    { "file": "assets/stickers/lace/ribbon-posy.png", "name": "ribbon-posy", "w": 460, "h": 77 },
-    { "file": "assets/stickers/lace/lace-scallop.png", "name": "lace-scallop", "w": 480, "h": 133 },
-    { "file": "assets/stickers/lace/lace-shells.png", "name": "lace-shells", "w": 420, "h": 167 },
-    { "file": "assets/stickers/trims/trim-ribbon-green.png", "name": "trim-ribbon-green", "w": 300, "h": 94 },
-    { "file": "assets/stickers/trims/trim-ribbon-pink.png", "name": "trim-ribbon-pink", "w": 300, "h": 127 },
-    { "file": "assets/stickers/trims/trim-ribbon-stripe.png", "name": "trim-ribbon-stripe", "w": 300, "h": 56 }
+    {
+      "file": "assets/stickers/tape/ribbon-check.png",
+      "name": "ribbon-check",
+      "w": 210,
+      "h": 30
+    },
+    {
+      "file": "assets/stickers/tape/ribbon-paisley.png",
+      "name": "ribbon-paisley",
+      "w": 210,
+      "h": 30
+    },
+    {
+      "file": "assets/stickers/tape/ribbon-green.png",
+      "name": "ribbon-green",
+      "w": 210,
+      "h": 28
+    },
+    {
+      "file": "assets/stickers/tape/ribbon-pink.png",
+      "name": "ribbon-pink",
+      "w": 210,
+      "h": 34
+    },
+    {
+      "file": "assets/stickers/tape/ribbon-stripe.png",
+      "name": "ribbon-stripe",
+      "w": 210,
+      "h": 24
+    },
+    {
+      "file": "assets/stickers/tape/lace-vine.png",
+      "name": "lace-vine",
+      "w": 210,
+      "h": 44
+    },
+    {
+      "file": "assets/stickers/lace/lace-scallop.png",
+      "name": "lace-scallop",
+      "w": 480,
+      "h": 133
+    },
+    {
+      "file": "assets/stickers/lace/lace-shells.png",
+      "name": "lace-shells",
+      "w": 420,
+      "h": 167
+    }
   ],
   "trims": [
-    { "file": "assets/stickers/trims/trim-button-crown.png", "name": "trim-button-crown", "w": 240, "h": 231 },
-    { "file": "assets/stickers/trims/trim-button-gold.png", "name": "trim-button-gold", "w": 240, "h": 233 },
-    { "file": "assets/stickers/trims/trim-button-green.png", "name": "trim-button-green", "w": 240, "h": 239 },
-    { "file": "assets/stickers/trims/trim-button-pearl.png", "name": "trim-button-pearl", "w": 239, "h": 240 },
-    { "file": "assets/stickers/trims/trim-button-bone.png", "name": "trim-button-bone", "w": 150, "h": 150 }
+    {
+      "file": "assets/stickers/trims/trim-button-crown.png",
+      "name": "trim-button-crown",
+      "w": 240,
+      "h": 231
+    },
+    {
+      "file": "assets/stickers/trims/trim-button-gold.png",
+      "name": "trim-button-gold",
+      "w": 240,
+      "h": 233
+    },
+    {
+      "file": "assets/stickers/trims/trim-button-green.png",
+      "name": "trim-button-green",
+      "w": 240,
+      "h": 239
+    },
+    {
+      "file": "assets/stickers/trims/trim-button-pearl.png",
+      "name": "trim-button-pearl",
+      "w": 239,
+      "h": 240
+    },
+    {
+      "file": "assets/stickers/trims/trim-button-bone.png",
+      "name": "trim-button-bone",
+      "w": 150,
+      "h": 150
+    }
   ],
   "seals": [
-    { "file": "assets/stickers/seals/seal-bow.png", "name": "seal-bow", "w": 255, "h": 260 },
-    { "file": "assets/stickers/seals/seal-quill.png", "name": "seal-quill", "w": 260, "h": 258 },
-    { "file": "assets/stickers/seals/seal-heart.png", "name": "seal-heart", "w": 260, "h": 251 },
-    { "file": "assets/stickers/seals/seal-moon.png", "name": "seal-moon", "w": 245, "h": 260 }
+    {
+      "file": "assets/stickers/seals/seal-bow.png",
+      "name": "seal-bow",
+      "w": 255,
+      "h": 260
+    },
+    {
+      "file": "assets/stickers/seals/seal-quill.png",
+      "name": "seal-quill",
+      "w": 260,
+      "h": 258
+    },
+    {
+      "file": "assets/stickers/seals/seal-heart.png",
+      "name": "seal-heart",
+      "w": 260,
+      "h": 251
+    },
+    {
+      "file": "assets/stickers/seals/seal-moon.png",
+      "name": "seal-moon",
+      "w": 245,
+      "h": 260
+    }
   ]
 }

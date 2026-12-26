@@ -94,7 +94,7 @@
   }
 
   /* Bring the music in line with what is wanted now. Resolves when it has. */
-  function settle() {
+  function settle(fade = 0.25) {
     clearTimeout(pausing);
     if (wanted()) {
       if (navigator.connection?.saveData) return Promise.resolve();
@@ -104,19 +104,19 @@
       return song.play().then(() => { if (wanted()) level_(MUSIC_LEVEL, 2.4); else return settle(); }, () => {});
     }
     if (!song || song.paused) return Promise.resolve();
-    level_(0, 0.25);
-    pausing = setTimeout(() => song.pause(), 300);
+    level_(0, fade);
+    pausing = setTimeout(() => song.pause(), fade * 1200);
     // its own clock: whoever waits for the silence is never left waiting
-    return new Promise((done) => setTimeout(() => { if (!wanted()) song.pause(); done(); }, 320));
+    return new Promise((done) => setTimeout(() => { if (!wanted()) song.pause(); done(); }, fade * 1200 + 20));
   }
 
   function music() { asked = true; return settle(); }
 
-  /* Silence for a reason ("recording", "voice"): the music returns once every
-     reason is gone. */
-  function quiet(reason, yes) {
+  /* Silence for a reason ("recording", "voice", "sealed"): the music returns once
+     every reason is gone. fade: how long it takes to go, in seconds. */
+  function quiet(reason, yes, fade) {
     if (yes) reasons.add(reason); else reasons.delete(reason);
-    return settle();
+    return settle(fade);
   }
 
   const keepPlace = () => {

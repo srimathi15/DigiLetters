@@ -238,6 +238,39 @@
       report(e);
     }
   }
+  /* the name on the tag; the box keeps what is being typed */
+  function showVoiceName(name) {
+    const label = $('voice-label'), box = $('voice-name');
+    if (document.activeElement !== box) box.value = name;
+    else name = box.value.trim();
+    label.textContent = name || 'Voice note';
+    label.style.lineHeight = name ? '1.1' : '1.25'; // both the same as letter-render.js
+    label.style.fontSize = [...name.trim()].length > 15 ? '0.875rem' : '';
+  }
+  function initVoiceName() {
+    const tag = $('voice-preview'), panel = $('voice-name-panel'), box = $('voice-name');
+    let waiting = 0;
+    const save = () => {
+      clearTimeout(waiting);
+      const name = box.value.replace(/\s+/g, ' ').trim();
+      const now = M.snapshot().voice;
+      if (!now || (now.name || '') === name) return;
+      M.edit(s => { if (s.voice) { if (name) s.voice.name = name; else delete s.voice.name; } }).catch(report);
+    };
+    box.addEventListener('input', () => { showVoiceName(box.value); clearTimeout(waiting); waiting = setTimeout(save, 400); });
+    box.addEventListener('change', save);
+    box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); box.blur(); } });
+    window.addEventListener('pagehide', save);
+    // shown for as long as the tag is selected, whoever selects or lets go of it
+    new MutationObserver(() => {
+      const on = tag.classList.contains('dl-selected') && !tag.classList.contains('hidden');
+      if (on === !panel.classList.contains('hidden')) return;
+      if (!on) save();
+      panel.classList.toggle('hidden', !on);
+      panel.classList.toggle('flex', on);
+      if (on) window.DigiCanvas?.updateOpacityPanel?.(null);
+    }).observe(tag, { attributes: true, attributeFilter: ['class'] });
+  }
   function refresh() {
     const s=M.snapshot(), n=M.size();
     const limit = (M && M.LIMIT) || 7000000;
@@ -263,6 +296,7 @@ const parts = [];
       usage.classList.toggle('flex', hasMedia || isOver);
     }
     $('voice-preview').classList.toggle('hidden',!s.voice);
+    showVoiceName(s.voice?.name || '');
     if(s.voice) {
       if(s.voice.blob!==lastVoiceBlob) {
         if(previewUrl) { M.revoke(previewUrl); previewUrl=null; }
@@ -432,7 +466,8 @@ const parts = [];
             rotation: 0,
             zIndex: initial.zIndex || initialZ,
           });
-          status('Voice note saved on your letter. Drag or resize it, or delete it to record again.');
+          status('Voice note saved on your letter. You can give it a name, move it, or delete it to record again.');
+          setTimeout(() => { if (M.snapshot().voice) $('voice-preview').click(); }, 60); // its name box opens
         } catch(e) {report(e);}
         finally {busy=false;$('record-time').textContent='';$('record-guidance')?.classList.add('hidden');refresh();}
       };
@@ -769,6 +804,7 @@ const parts = [];
     }
   }
   initVoiceInteract();
+  initVoiceName();
   document.querySelectorAll('a[href="seal.html"]').forEach(a=>a.addEventListener('click',async e=>{
     if(busy||recording){e.preventDefault();status('Finish adding media or stop recording before sealing.');return;}
     e.preventDefault();

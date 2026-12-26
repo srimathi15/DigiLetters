@@ -153,6 +153,7 @@
 
   function seal() {
     root.classList.add("sealed");
+    window.DigiSound?.quiet("sealed", true, 1.4); // the piano belongs to the open letter
     inside.inert = true;
     window.scrollTo(0, 0);
     layOut();
@@ -161,6 +162,7 @@
   function finish() {
     root.classList.remove("sealed");
     document.dispatchEvent(new Event("cover-open")); // the personal column loads after this
+    window.DigiSound?.quiet("sealed", false);
     window.DigiSound?.music();
     inside.inert = false;
     opening = false;
@@ -235,9 +237,24 @@
   cover.addEventListener("click", open);
   window.addEventListener("resize", layOut);
   $("reseal").addEventListener("click", () => {
-    play("paper-in");
-    seal();
-    wax.focus({ preventScroll: true });
+    if (opening) return;
+    if (!hasGsap || calm) {
+      play("wax-press");
+      seal();
+      if (hasGsap) gsap.fromTo(cover, { opacity: 0 }, { opacity: 1, duration: 0.3, clearProps: "opacity" });
+      return void wax.focus({ preventScroll: true });
+    }
+    // the halves close, are pressed, and the envelope comes back round the letter
+    opening = true;
+    const broken = $("reseal");
+    broken.classList.add("is-whole");
+    window.DigiSound?.quiet("sealed", true, 1.4);
+    gsap.timeline({ onComplete: () => { opening = false; broken.classList.remove("is-whole"); } })
+      .call(play, ["wax-press"], 0.26)
+      .to(broken.firstElementChild, { scale: 0.92, duration: 0.09, ease: "power2.in" }, 0.28)
+      .to(broken.firstElementChild, { scale: 1, duration: 0.2, ease: "power2.out", clearProps: "transform" }, 0.37)
+      .call(() => { play("paper-in"); seal(); gsap.set(cover, { opacity: 0 }); wax.focus({ preventScroll: true }); }, null, 0.6)
+      .to(cover, { opacity: 1, duration: 0.55, ease: "power1.inOut", clearProps: "opacity" }, 0.62);
   });
   if (root.classList.contains("sealed")) seal();
 })();

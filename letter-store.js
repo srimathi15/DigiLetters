@@ -84,6 +84,7 @@ const DEFAULTS = {
 };
 
 // Only our own sticker images, e.g. assets/stickers/postage/stamp-bird.png
+const MAX_VOICE_NAME = 28; // also maxlength of #voice-name in write.html
 const STICKER_FILE = /^assets\/stickers\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\.png$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -172,6 +173,7 @@ function cleanVoice(v, isSharedScroll = false) {
   const maxY = isSharedScroll ? MAX_DECORATION_Y_SHARED_SCROLL : MAX_DECORATION_Y_LEGACY;
   return {
     mime,
+    ...(cleanVoiceName(v.name) ? { name: cleanVoiceName(v.name) } : {}),
     duration: num(v.duration, 0, 180, 0),
     x: num(v.x, -300, 800, 256),
     y: num(v.y, -300, maxY, 30),
@@ -188,6 +190,11 @@ function cleanVoice(v, isSharedScroll = false) {
 function cleanName(value) {
   if (typeof value !== "string") return undefined;
   return value.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, MAX_NAME).trim();
+}
+
+/** What the writer called the voice note; "" = not named. */
+function cleanVoiceName(value) {
+  return typeof value === "string" ? value.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, MAX_VOICE_NAME).trim() : "";
 }
 
 /** Only the names that were typed, ready to be spread into a record. */
@@ -515,6 +522,7 @@ export async function loadLetter(id) {
           blob: voiceBlob,
           mime,
           duration: letter.voice.duration || 0,
+          ...(letter.voice.name ? { name: letter.voice.name } : {}),
           x: letter.voice.x,
           y: letter.voice.y,
           width: letter.voice.width,

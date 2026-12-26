@@ -537,6 +537,18 @@ meter::-moz-meter-bar { background: #861419; }
   .note-sheet .words p { @apply font-aurore text-[1.35rem] leading-[1.65] sm:text-[1.55rem]; }
   .note-sheet .words p + p { @apply mt-4; }
 
+  /* the broken seal beside "Start writing": pressed together, the envelope closes again */
+  .reseal { @apply inline-flex min-h-[72px] items-center gap-3 text-left; }
+  .reseal-wax { @apply relative block h-[72px] w-[76px] shrink-0 sm:h-[84px] sm:w-[88px]; filter: drop-shadow(0 2px 2px rgba(70, 25, 15, 0.4)); }
+  .reseal-wax img { @apply absolute inset-0 h-full w-full object-contain; transition: transform 0.3s cubic-bezier(0.5, 0, 0.9, 0.5); }
+  .reseal-wax img:first-child { transform: translate(-6%, 3%) rotate(-13deg); }
+  .reseal-wax img:last-child { transform: translate(9%, -2%) rotate(12deg); }
+  .reseal:hover .reseal-wax img:first-child { transform: translate(-3%, 1%) rotate(-7deg); }
+  .reseal:hover .reseal-wax img:last-child { transform: translate(4%, -1%) rotate(6deg); }
+  .reseal.is-whole .reseal-wax img:nth-child(n) { transform: none; }
+  .reseal-label { @apply font-type text-sm text-rouge underline decoration-rouge/40 underline-offset-4; }
+  .reseal:hover .reseal-label { @apply decoration-rouge; }
+
   /* the personal column: printed between newspaper rules, always about the same height */
   .column-slip { @apply mx-auto grid w-full max-w-[34rem] items-center border-y-[5px] border-double border-rouge px-1 py-7 text-center sm:min-h-[21rem] sm:px-8; }
   .column-line { @apply grid min-h-[9.5rem] content-center break-words; }

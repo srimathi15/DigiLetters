@@ -115,6 +115,14 @@ function injectStyles() {
       border: calc(2px * var(--inv, 1)) solid #FDF6E8;
       cursor: nwse-resize;
     }
+    /* washi, ribbon and lace: the end is pulled for length, the side for width */
+    .dl-pull-handle {
+      background: #861419;
+      color: #FDF6E8;
+      border: calc(2px * var(--inv, 1)) solid #FDF6E8;
+    }
+    .dl-pull-handle.is-length { right: 0; top: 50%; transform: translate(50%, -50%); cursor: ew-resize; }
+    .dl-pull-handle.is-width { left: 50%; top: 100%; transform: translate(-50%, 4%); cursor: ns-resize; }
     .dl-rotate-handle {
       top: calc(-46px * var(--inv, 1));
       left: 50%;
@@ -494,6 +502,18 @@ function updateHandlePositions(wrap, canvas) {
     }
   }
 
+  // the end of a long strip can be off the paper: its handle slides back along it
+  const pull = wrap.querySelector(".dl-pull-handle.is-length");
+  if (pull) {
+    const seen = () => {
+      const r = pull.getBoundingClientRect();
+      return r.left >= minX - 8 && r.right <= maxX + 8 && r.top >= minY - 8 && r.bottom <= maxY + 8;
+    };
+    pull.style.right = "0px";
+    const long = parseFloat(wrap.style.width) || 0;
+    for (let back = 0; back < long && !seen(); back += 8) pull.style.right = `${back + 8}px`;
+  }
+
   // 3. Resize handle: default is bottom-right corner
   if (resHandle) {
     const r = resHandle.getBoundingClientRect();
@@ -662,6 +682,89 @@ function enableStickerInteract(canvas, wrapperEl) {
     });
 }
 
+/* ---------- pulling a strip (washi, ribbon, lace) ---------- */
+
+const PULL = { length: [30, 600], width: [10, 140] }; // letter pixels; letter-store.js allows 10 to 600
+
+/* A new length or width. The other end, or the top edge, stays where it is. */
+function pullStrip(canvas, wrap, side, by) {
+  const w = parseFloat(wrap.style.width);
+  const h = parseFloat(wrap.style.height);
+  const [least, most] = PULL[side];
+  const size = Math.min(most, Math.max(least, (side === "length" ? w : h) + by));
+  const newW = side === "length" ? size : w;
+  const newH = side === "length" ? h : size;
+  const rad = parseRotation(wrap) * (Math.PI / 180);
+  const dw = (newW - w) / 2;
+  const dh = (newH - h) / 2;
+  // the middle moves half as far, in the direction the strip lies
+  const cx = Number(wrap.dataset.x) + w / 2 + dw * Math.cos(rad) - dh * Math.sin(rad);
+  const cy = Number(wrap.dataset.y) + h / 2 + dw * Math.sin(rad) + dh * Math.cos(rad);
+  setPosition(wrap, cx - newW / 2, cy - newH / 2);
+  wrap.style.width = `${newW}px`;
+  wrap.style.height = `${newH}px`;
+  const img = wrap.querySelector("img.dl-placed-sticker");
+  window.DigiTape?.dress(img, img.dataset.stickerFile, newW, newH);
+}
+
+function finishPull(canvas, wrap) {
+  const p = clampPosition(Number(wrap.dataset.x), Number(wrap.dataset.y), parseFloat(wrap.style.width), parseFloat(wrap.style.height), canvas);
+  setPosition(wrap, p.x, p.y);
+  updateDocHeight();
+  saveStickers(canvas);
+  updateHandlePositions(wrap, canvas);
+}
+
+function addPullHandle(canvas, wrap, frame, side) {
+  const handle = document.createElement("div");
+  handle.className = `dl-handle dl-pull-handle is-${side}`;
+  handle.title = side === "length" ? "Pull it longer or shorter" : "Make it wider or thinner";
+  handle.textContent = side === "length" ? "↔" : "↕";
+  handle.setAttribute("role", "slider");
+  handle.setAttribute("aria-label", side === "length" ? "Length" : "Width");
+  handle.setAttribute("aria-valuemin", PULL[side][0]);
+  handle.setAttribute("aria-valuemax", PULL[side][1]);
+  const tell = () => handle.setAttribute("aria-valuenow", Math.round(parseFloat(side === "length" ? wrap.style.width : wrap.style.height)));
+  tell();
+  handle.tabIndex = 0;
+  frame.appendChild(handle);
+
+  let from = null; // where the finger was, and the size then
+  handle.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    selectSticker(canvas, wrap);
+    from = { x: e.clientX, y: e.clientY, size: parseFloat(side === "length" ? wrap.style.width : wrap.style.height) };
+    try { handle.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (!from) return;
+    const scale = getScale(canvas);
+    const rad = parseRotation(wrap) * (Math.PI / 180);
+    const dx = (e.clientX - from.x) / scale;
+    const dy = (e.clientY - from.y) / scale;
+    const far = side === "length" ? dx * Math.cos(rad) + dy * Math.sin(rad) : dy * Math.cos(rad) - dx * Math.sin(rad);
+    const now = parseFloat(side === "length" ? wrap.style.width : wrap.style.height);
+    pullStrip(canvas, wrap, side, from.size + far - now);
+  });
+  const stop = () => {
+    if (!from) return;
+    from = null;
+    finishPull(canvas, wrap);
+    tell();
+  };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((name) => handle.addEventListener(name, stop));
+  handle.addEventListener("click", (e) => e.stopPropagation());
+  handle.addEventListener("keydown", (e) => {
+    const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!way) return;
+    e.preventDefault();
+    pullStrip(canvas, wrap, side, way * (side === "length" ? 10 : 2) * (e.shiftKey ? 4 : 1));
+    finishPull(canvas, wrap);
+    tell();
+  });
+}
+
 /* ---------- rotate ---------- */
 
 function enableStickerRotate(canvas, wrapperEl, handleEl) {
@@ -736,7 +839,8 @@ function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
   const wrap = createPlacedSticker(
     canvas,
     sticker,
-    { x: pos.x, y: pos.y, width: displayW, height: displayH, rotation: 0, zIndex: top + 1 },
+    // washi is thin paper: the writing under it shows through
+    { x: pos.x, y: pos.y, width: displayW, height: displayH, rotation: 0, zIndex: top + 1, ...(window.DigiTape?.isPaper(sticker.file) ? { opacity: 0.8 } : {}) },
     true
   );
   selectSticker(canvas, wrap);
@@ -780,6 +884,7 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   if (opacity < 1) {
     img.style.opacity = String(opacity);
   }
+  window.DigiTape?.dress(img, sticker.file, targetW, targetH);
   wrap.appendChild(img);
   if (sticker.photoId) {
     img.classList.add('dl-photo-image');
@@ -801,7 +906,12 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
   resizeHandle.className = "dl-handle dl-resize-handle";
   resizeHandle.title = "Resize";
   resizeHandle.setAttribute('role','slider'); resizeHandle.tabIndex=0; resizeHandle.setAttribute('aria-label',`Resize ${thing}`);
-  controlFrame.appendChild(resizeHandle);
+  if (window.DigiTape?.is(sticker.file)) {
+    addPullHandle(canvas, wrap, controlFrame, "length");
+    addPullHandle(canvas, wrap, controlFrame, "width");
+  } else {
+    controlFrame.appendChild(resizeHandle);
+  }
 
   const rotateHandle = document.createElement("div");
   rotateHandle.className = "dl-handle dl-rotate-handle";
@@ -1100,6 +1210,7 @@ window.DigiCanvas = {
   updateScrollCue,
   clampPosition,
   updateHandlePositions,
+  updateOpacityPanel,
   toLetterPoint,
   getScale,
   MAX_DECORATION_Y_SHARED_SCROLL,
