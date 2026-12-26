@@ -335,7 +335,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   Fonts and empty envelopes: netlify/preview (its README.md). Never log a letter's ID.
 - The first drawing can take 5 s (Netlify wakes the function), too slow for a chat app, so
   seal.js asks for the picture as soon as the letter is saved and Netlify keeps it a day.
-  /preview/wake.jpg (wakePicture) wakes the function while the names are being written.
+  /preview/wake.jpg (wakePicture) makes one practice drawing while the names are being written.
+  The empty envelopes are stored at the size that is sent; shrinking them was half the work.
   Share waits for it (preparePicture, 3 s at most); sharing sooner gave a small, cropped picture.
 - The writer is told on the seal page that the names show in the chat; keep that true.
 

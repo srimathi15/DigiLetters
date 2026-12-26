@@ -135,7 +135,7 @@ export async function draw(letter) {
   const paper = read(`netlify/preview/${colour}-${seal}.jpg`).toString("base64");
   const drawing = new Resvg(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}">` +
-    `<image href="data:image/jpeg;base64,${paper}" width="${WIDTH}" height="${HEIGHT}"/>${writing.join("")}</svg>`,
+    `<image href="data:image/jpeg;base64,${paper}" width="${WIDTH}" height="${HEIGHT}" image-rendering="optimizeSpeed"/>${writing.join("")}</svg>`,
     { font: { loadSystemFonts: false }, fitTo: { mode: "width", value: SENT_WIDTH } });
   const image = drawing.render();
   const jpg = jpeg.encode({ data: image.pixels, width: image.width, height: image.height }, 80).data;
@@ -164,9 +164,13 @@ const send = (body, seconds) => new Response(body, {
 export default async (request) => {
   const id = new URL(request.url).pathname.replace(/^\/preview\//, "").replace(/\.jpg$/, "");
   try {
-    // asked by seal.js while the names are written, so the drawing tools are ready
+    // asked by seal.js while the names are written: one practice drawing (the first is
+    // the slow one) and an open line to the database, without reading anything from it
     if (id === "wake") {
-      await prepare();
+      await Promise.all([
+        draw({ to: "Dear you", from: "DigiLetters" }),
+        fetch(new URL("/", LETTERS), { method: "HEAD", signal: AbortSignal.timeout(2000) }).catch(() => {}),
+      ]);
       return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
     }
     const letter = UUID.test(id) ? await outside(id) : null;
