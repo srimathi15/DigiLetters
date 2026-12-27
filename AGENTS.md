@@ -190,7 +190,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - The writing goes round what lies on it: DigiHand.flow() (handwriting.js) puts rows of empty floats (`.ink-flow`) before
   .letter-ink. A line goes beside a sticker, photo or the voice tag where 190 letter px are free, else under it (no thin
   columns; the owner asked for "next line"). Washi moves nothing: it is meant to lie over words. The desk (flowWriting in
-  sticker-canvas.js, live while dragging) and letter-render.js use the same rule, and keep.js reads the result. Letters
+  sticker-canvas.js, live while dragging) and letter-render.js use the same rule, and keep.js reads the result. The text must stay in the
+  page's flow (never position: absolute) or it ignores the floats: the folded letter once did. Letters
   sent before FLOW_SINCE are not reflowed; never move that time (it is when this went live).
 - A tapped sticker looks for empty paper (freeSpot in sticker-canvas.js).
 - What is printed at the top of a paper must end above letter px 41 between x 48 and 452, where the first line starts.

@@ -188,12 +188,13 @@
       text.style.background = "transparent";
       text.style.zIndex = "10";
     } else {
-      text.style.position = "absolute";
-      text.style.inset = "0";
+      // in the flow of the page, not absolute: only then does it go round the stickers
+      text.style.position = "relative";
+      text.style.width = "100%";
+      text.style.height = "100%";
       text.style.boxSizing = "border-box";
       text.style.whiteSpace = "pre-wrap";
       text.style.overflowWrap = "break-word";
-      text.style.overflow = "hidden";
       text.style.zIndex = "10";
     }
     if (letter.aligns) DigiHand.fill(text, letter.text, letter.aligns, letter.textSize);
