@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Android apps (Instagram) enlarge text by the phone's own setting: --tz says how much (src/input.css)
+    (function (page) {
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px;line-height:1";
+      probe.textContent = "B";
+      page.appendChild(probe);
+      var size = probe.getBoundingClientRect().height / 100;
+      page.removeChild(probe);
+      if (size > 0.3 && Math.abs(size - 1) > 0.01) page.style.setProperty("--tz", size);
+    })(document.documentElement);
+  </script>
   <meta name="theme-color" content="#F8DEBF">
   <meta name="robots" content="noindex">
   <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
@@ -32,7 +44,7 @@
   <main class="mx-auto max-w-6xl px-2 pb-28 sm:px-6 lg:pb-12">
     <div class="desk-title text-center lg:flex lg:items-baseline lg:justify-center lg:gap-5">
       <p class="eyebrow">Step 2 of 3</p>
-      <h1 class="text-[2.9rem] leading-[1.1] sm:text-[3.6rem]">Write your letter</h1>
+      <h1 class="text-[length:calc(2.9rem/var(--tz,1))] leading-[1.1] sm:text-[length:calc(3.6rem/var(--tz,1))]">Write your letter</h1>
     </div>
 
     <div class="desk">
@@ -198,8 +210,8 @@
                 <div class="pointer-events-none absolute inset-y-0 left-[36%] right-[5%] flex items-center">
                   <div class="flex w-full items-center justify-between gap-1">
                     <div class="flex min-w-0 flex-col">
-                      <span id="voice-label" class="line-clamp-2 font-display text-base text-rouge [overflow-wrap:anywhere]" dir="auto">Voice note</span>
-                      <span id="voice-time" class="truncate font-type text-[10px] text-ink/70 sm:text-xs">0:00 / 0:00</span>
+                      <span id="voice-label" class="line-clamp-2 font-display text-[length:calc(1rem/var(--tz,1))] leading-[1.5] text-rouge [overflow-wrap:anywhere]" dir="auto">Voice note</span>
+                      <span id="voice-time" class="truncate font-type text-[length:calc(10px/var(--tz,1))] text-ink/70 sm:text-[length:calc(0.75rem/var(--tz,1))] sm:leading-4">0:00 / 0:00</span>
                     </div>
                     <button type="button" id="voice-play-btn" class="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:scale-105 active:scale-95" aria-label="Play voice note">
                       <img id="voice-play-icon" src="assets/ui/icons/icon-play.png" alt="" class="h-6 w-6">

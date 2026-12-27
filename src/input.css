@@ -44,10 +44,10 @@
     @apply mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6;
   }
   .site-logo {
-    @apply inline-flex min-h-[44px] items-center font-script text-[1.9rem] leading-none text-rouge no-underline;
+    @apply inline-flex min-h-[44px] items-center font-script text-[length:calc(1.9rem/var(--tz,1))] leading-none text-rouge no-underline;
   }
   .nav-link {
-    @apply inline-flex min-h-[44px] items-center text-right font-type text-sm text-ink underline-offset-4 hover:text-rouge hover:underline aria-[current=page]:text-rouge aria-[current=page]:underline;
+    @apply inline-flex min-h-[44px] items-center text-right font-type text-[length:calc(0.875rem/var(--tz,1))] leading-[calc(1.25rem/var(--tz,1))] text-ink underline-offset-4 hover:text-rouge hover:underline aria-[current=page]:text-rouge aria-[current=page]:underline;
   }
   /* quiet text-style control (Replay the opening, Write another letter) */
   .quiet-link {
@@ -115,23 +115,28 @@
     @apply inline-flex min-h-[44px] flex-auto items-center justify-center gap-1.5 bg-leaf px-2.5 py-2 font-type text-sm text-ink transition-colors hover:bg-[#f6cdb9] hover:text-rouge aria-expanded:bg-rouge aria-expanded:text-parch disabled:text-ink/50;
   }
 
+  /* --tz: how much a phone enlarges the text of a page inside an app (Instagram and
+     others on Android), measured in the <head> of every page; 1 elsewhere. A size
+     divided by it stays as designed: the letter, where stickers belong to the words,
+     and the titles and labels that must fit. Reading text is left larger on purpose. */
+
   /* The handwriting on the letter. Each font gets its own size and
      line spacing because the fonts are drawn at very different sizes.
      Used on the write page (#letter-editor) and the seal page (#letter-text). */
   .letter-ink {
     font-family: Caveat, cursive;
-    font-size: 24px;
+    font-size: calc(24px / var(--tz, 1));
     line-height: 1.5;
     color: #2B1D14;
     padding: 44px 48px;
   }
-  .letter-ink.font-caveat     { font-size: 24px; line-height: 1.5;  }
-  .letter-ink.font-apple      { font-size: 17px; line-height: 1.9;  }
-  .letter-ink.font-shadows    { font-size: 22px; line-height: 1.55; }
-  .letter-ink.font-kalam      { font-size: 19px; line-height: 1.6;  }
-  .letter-ink.font-dancing    { font-size: 22px; line-height: 1.5;  }
-  .letter-ink.font-cedarville { font-size: 20px; line-height: 1.65; }
-  .letter-ink.font-aurore     { font-size: 20px; line-height: 1.7;  }
+  .letter-ink.font-caveat     { font-size: calc(24px / var(--tz, 1)); line-height: 1.5;  }
+  .letter-ink.font-apple      { font-size: calc(17px / var(--tz, 1)); line-height: 1.9;  }
+  .letter-ink.font-shadows    { font-size: calc(22px / var(--tz, 1)); line-height: 1.55; }
+  .letter-ink.font-kalam      { font-size: calc(19px / var(--tz, 1)); line-height: 1.6;  }
+  .letter-ink.font-dancing    { font-size: calc(22px / var(--tz, 1)); line-height: 1.5;  }
+  .letter-ink.font-cedarville { font-size: calc(20px / var(--tz, 1)); line-height: 1.65; }
+  .letter-ink.font-aurore     { font-size: calc(20px / var(--tz, 1)); line-height: 1.7;  }
 
   /* Text alignment (whole letter) */
   .letter-ink.text-align-left   { text-align: left; }
@@ -139,49 +144,49 @@
   .letter-ink.text-align-right  { text-align: right; }
 
   /* Standard font size: explicit alias matching baseline values */
-  .letter-ink.font-caveat.text-size-standard     { font-size: 24px; line-height: 1.5;  }
-  .letter-ink.font-apple.text-size-standard      { font-size: 17px; line-height: 1.9;  }
-  .letter-ink.font-shadows.text-size-standard    { font-size: 22px; line-height: 1.55; }
-  .letter-ink.font-kalam.text-size-standard      { font-size: 19px; line-height: 1.6;  }
-  .letter-ink.font-dancing.text-size-standard    { font-size: 22px; line-height: 1.5;  }
-  .letter-ink.font-cedarville.text-size-standard { font-size: 20px; line-height: 1.65; }
-  .letter-ink.font-aurore.text-size-standard     { font-size: 20px; line-height: 1.7;  }
+  .letter-ink.font-caveat.text-size-standard     { font-size: calc(24px / var(--tz, 1)); line-height: 1.5;  }
+  .letter-ink.font-apple.text-size-standard      { font-size: calc(17px / var(--tz, 1)); line-height: 1.9;  }
+  .letter-ink.font-shadows.text-size-standard    { font-size: calc(22px / var(--tz, 1)); line-height: 1.55; }
+  .letter-ink.font-kalam.text-size-standard      { font-size: calc(19px / var(--tz, 1)); line-height: 1.6;  }
+  .letter-ink.font-dancing.text-size-standard    { font-size: calc(22px / var(--tz, 1)); line-height: 1.5;  }
+  .letter-ink.font-cedarville.text-size-standard { font-size: calc(20px / var(--tz, 1)); line-height: 1.65; }
+  .letter-ink.font-aurore.text-size-standard     { font-size: calc(20px / var(--tz, 1)); line-height: 1.7;  }
 
   /* Small font size: ~80-82% scale, preserving each font's unitless line-height */
-  .letter-ink.font-caveat.text-size-small     { font-size: 20px; line-height: 1.5;  }
-  .letter-ink.font-apple.text-size-small      { font-size: 14px; line-height: 1.9;  }
-  .letter-ink.font-shadows.text-size-small    { font-size: 18px; line-height: 1.55; }
-  .letter-ink.font-kalam.text-size-small      { font-size: 16px; line-height: 1.6;  }
-  .letter-ink.font-dancing.text-size-small    { font-size: 18px; line-height: 1.5;  }
-  .letter-ink.font-cedarville.text-size-small { font-size: 17px; line-height: 1.65; }
-  .letter-ink.font-aurore.text-size-small     { font-size: 17px; line-height: 1.7;  }
+  .letter-ink.font-caveat.text-size-small     { font-size: calc(20px / var(--tz, 1)); line-height: 1.5;  }
+  .letter-ink.font-apple.text-size-small      { font-size: calc(14px / var(--tz, 1)); line-height: 1.9;  }
+  .letter-ink.font-shadows.text-size-small    { font-size: calc(18px / var(--tz, 1)); line-height: 1.55; }
+  .letter-ink.font-kalam.text-size-small      { font-size: calc(16px / var(--tz, 1)); line-height: 1.6;  }
+  .letter-ink.font-dancing.text-size-small    { font-size: calc(18px / var(--tz, 1)); line-height: 1.5;  }
+  .letter-ink.font-cedarville.text-size-small { font-size: calc(17px / var(--tz, 1)); line-height: 1.65; }
+  .letter-ink.font-aurore.text-size-small     { font-size: calc(17px / var(--tz, 1)); line-height: 1.7;  }
 
   /* Large font size: ~120% scale, preserving each font's unitless line-height */
-  .letter-ink.font-caveat.text-size-large     { font-size: 29px; line-height: 1.5;  }
-  .letter-ink.font-apple.text-size-large      { font-size: 21px; line-height: 1.9;  }
-  .letter-ink.font-shadows.text-size-large    { font-size: 26px; line-height: 1.55; }
-  .letter-ink.font-kalam.text-size-large      { font-size: 23px; line-height: 1.6;  }
-  .letter-ink.font-dancing.text-size-large    { font-size: 26px; line-height: 1.5;  }
-  .letter-ink.font-cedarville.text-size-large { font-size: 24px; line-height: 1.65; }
-  .letter-ink.font-aurore.text-size-large     { font-size: 24px; line-height: 1.7;  }
+  .letter-ink.font-caveat.text-size-large     { font-size: calc(29px / var(--tz, 1)); line-height: 1.5;  }
+  .letter-ink.font-apple.text-size-large      { font-size: calc(21px / var(--tz, 1)); line-height: 1.9;  }
+  .letter-ink.font-shadows.text-size-large    { font-size: calc(26px / var(--tz, 1)); line-height: 1.55; }
+  .letter-ink.font-kalam.text-size-large      { font-size: calc(23px / var(--tz, 1)); line-height: 1.6;  }
+  .letter-ink.font-dancing.text-size-large    { font-size: calc(26px / var(--tz, 1)); line-height: 1.5;  }
+  .letter-ink.font-cedarville.text-size-large { font-size: calc(24px / var(--tz, 1)); line-height: 1.65; }
+  .letter-ink.font-aurore.text-size-large     { font-size: calc(24px / var(--tz, 1)); line-height: 1.7;  }
 
   /* The hands and sizes of today (handwriting.js). --hand evens out the fonts (letter
      pixels at step 1), --lead the line height, --gap a correction where the spaces of the font are too wide or too narrow.
      The rules above are for letters already sent: leave them as they are. */
-  .font-aurore    { --hand: 27; --lead: 1.4;  --gap: -0.16em; }
-  .font-apple     { --hand: 20; --lead: 1.85; --gap: 0.12em; }
-  .font-beth      { --hand: 21; --lead: 1.7;  --gap: 0em; }
-  .font-nothing   { --hand: 25; --lead: 1.5;  --gap: -0.08em; }
-  .font-haviland  { --hand: 42; --lead: 1.02; --gap: 0.09em; }
-  .font-squarepeg { --hand: 40; --lead: 1.05; --gap: 0em; }
-  .font-reenie    { --hand: 36; --lead: 1.1;  --gap: -0.06em; }
-  .font-typed     { --hand: 20; --lead: 1.7;  --gap: 0em; }
+  .font-aurore    { --hand: 27; --lead: 1.4;  --gap: -0.16; }
+  .font-apple     { --hand: 20; --lead: 1.85; --gap: 0.12; }
+  .font-beth      { --hand: 21; --lead: 1.7;  --gap: 0; }
+  .font-nothing   { --hand: 25; --lead: 1.5;  --gap: -0.08; }
+  .font-haviland  { --hand: 42; --lead: 1.02; --gap: 0.09; }
+  .font-squarepeg { --hand: 40; --lead: 1.05; --gap: 0; }
+  .font-reenie    { --hand: 36; --lead: 1.1;  --gap: -0.06; }
+  .font-typed     { --hand: 20; --lead: 1.7;  --gap: 0; }
   .letter-ink.text-size-s  { --step: 0.92; }
   .letter-ink.text-size-m  { --step: 1.15; }
   .letter-ink.text-size-l  { --step: 1.45; }
   .letter-ink.text-size-xl { --step: 1.85; }
   .letter-ink.text-size-s, .letter-ink.text-size-m, .letter-ink.text-size-l, .letter-ink.text-size-xl {
-    font-size: calc(var(--hand) * var(--step) * 1px); line-height: var(--lead); word-spacing: var(--gap);
+    font-size: calc(var(--hand) * var(--step) * 1px / var(--tz, 1)); line-height: var(--lead); word-spacing: calc(var(--hand) * var(--step) * var(--gap) * 1px);
   }
   /* one line on its own side (writing.js, handwriting.js) */
   .letter-ink .ln-c { text-align: center; }
@@ -192,10 +197,10 @@
   .letter-ink .ln-l, #letter-editor.is-empty:has(.ln-l)::before   { --step: 1.45; }
   .letter-ink .ln-xl, #letter-editor.is-empty:has(.ln-xl)::before { --step: 1.85; }
   .letter-ink .ln-s, .letter-ink .ln-m, .letter-ink .ln-l, .letter-ink .ln-xl, #letter-editor.is-empty:has(.ln-s, .ln-m, .ln-l, .ln-xl)::before {
-    font-size: calc(var(--hand) * var(--step) * 1px); line-height: var(--lead); word-spacing: var(--gap);
+    font-size: calc(var(--hand) * var(--step) * 1px / var(--tz, 1)); line-height: var(--lead); word-spacing: calc(var(--hand) * var(--step) * var(--gap) * 1px);
   }
   /* "a step bigger": letters sent on 26 Dec 2026 only */
-  .letter-ink .ln-big { font-size: 1.28em; word-spacing: var(--gap); }
+  .letter-ink .ln-big { font-size: 1.28em; word-spacing: calc(var(--hand) * var(--step) * var(--gap) * 1.28px); }
   /* which line "This line" means */
   #letter-editor.shows-line::after { content: ""; position: absolute; left: 30px; top: calc(var(--line-top) + 4px); height: calc(var(--line-height) - 8px); width: 3px; background: #861419; pointer-events: none; }
   @media (max-width: 1023.98px) { body:has(#font-tray.hidden) #letter-editor.shows-line::after, body:has(#tray-section-layout.hidden) #letter-editor.shows-line::after { display: none; } } /* on phones, only with the panel open */
@@ -210,11 +215,11 @@
   .font-choice {
     @apply min-h-[48px] truncate border border-ink/25 bg-leaf px-1 leading-tight text-ink transition-colors hover:border-rouge aria-pressed:border-rouge aria-pressed:text-rouge aria-pressed:ring-1 aria-pressed:ring-rouge;
   }
-  .font-choice { font-size: calc(var(--hand) * 0.055rem); word-spacing: var(--gap); }
+  .font-choice { font-size: calc(var(--hand) * 0.055rem / var(--tz, 1)); word-spacing: calc(var(--hand) * var(--gap) * 0.055rem); }
 
   /* "Not sure how to begin? Ask the bird": on the desk, only while nothing is written.
      Sizes are letter pixels. Only the button can be tapped; the rest is paper. */
-  .bird-line { @apply pointer-events-none absolute inset-x-0 z-10 px-12 font-type text-ink/75; display: none; top: 104px; font-size: 17px; line-height: 56px; }
+  .bird-line { @apply pointer-events-none absolute inset-x-0 z-10 px-12 font-type text-ink/75; display: none; top: 104px; font-size: calc(17px / var(--tz, 1)); line-height: 3.294; }
   .bird-line button { @apply pointer-events-auto min-h-[56px] text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge; font: inherit; line-height: 56px; }
   #letter-editor.is-empty ~ .bird-line { display: block; }
   #letter-editor.is-empty:has(.ln-c) ~ .bird-line { @apply text-center; }
@@ -286,8 +291,8 @@
   .env-face-to { @apply left-[70px] right-[70px] top-[362px] h-[230px] justify-center gap-[30px]; }
   .env-face-from { @apply left-[62px] top-[56px] h-[100px] w-[355px] gap-[14px]; }
   .env-face-label { @apply shrink-0 font-script leading-none; color: var(--label, #8a1a1c); }
-  .env-face-to .env-face-label { font-size: 104px; }
-  .env-face-from .env-face-label { font-size: 50px; }
+  .env-face-to .env-face-label { font-size: calc(104px / var(--tz, 1)); }
+  .env-face-from .env-face-label { font-size: calc(50px / var(--tz, 1)); }
   .env-face-name { @apply leading-[1.3]; }
   .env-face-line [hidden], .env-face-line[hidden] { display: none; }
   /* the same two lines, to write on (seal page) */
@@ -446,8 +451,8 @@
     @apply relative block aspect-[5/6] overflow-hidden bg-leaf bg-cover bg-center transition-transform duration-300;
     box-shadow: 0 1px 2px rgba(50, 5, 8, 0.6), 0 5px 14px rgba(50, 5, 8, 0.45);
   }
-  .paper-words { @apply absolute left-[14%] right-[12%] top-[12%] line-clamp-3 text-ink [overflow-wrap:anywhere]; font-size: calc(var(--hand) * 0.042rem); line-height: var(--lead); word-spacing: var(--gap); }
-  @media (min-width: 640px) { .paper-words { font-size: calc(var(--hand) * 0.05rem); } }
+  .paper-words { @apply absolute left-[14%] right-[12%] top-[12%] line-clamp-3 text-ink [overflow-wrap:anywhere]; font-size: calc(var(--hand) * 0.042rem / var(--tz, 1)); line-height: var(--lead); word-spacing: calc(var(--hand) * var(--gap) * 0.042rem); }
+  @media (min-width: 640px) { .paper-words { font-size: calc(var(--hand) * 0.05rem / var(--tz, 1)); word-spacing: calc(var(--hand) * var(--gap) * 0.05rem); } }
   .paper-choice:hover .paper-sheet, .paper-choice:focus-visible .paper-sheet { transform: translateY(-6px); }
   @media (prefers-reduced-motion: reduce) { .paper-sheet { transition: none; } }
   .desk-mid { @apply mx-auto w-full max-w-[33.75rem]; }
@@ -465,11 +470,11 @@
   .dock-status { @apply max-lg:px-3; }
   .dock-status p:not(:empty) { @apply py-1.5; }
   .dock-row { @apply mx-auto flex max-w-xl items-stretch lg:grid lg:grid-cols-3 lg:gap-2; }
-  .dock-btn { @apply flex min-w-0 flex-auto flex-col items-center justify-end gap-1 px-0.5 pb-1.5 pt-2 font-type text-[length:min(0.875rem,3.8vw)] leading-none text-ink underline-offset-4 hover:text-rouge hover:underline aria-expanded:text-rouge aria-expanded:underline disabled:opacity-45 sm:text-[length:min(0.875rem,2.6vw)] lg:py-2; }
+  .dock-btn { @apply flex min-w-0 flex-auto flex-col items-center justify-end gap-1 px-0.5 pb-1.5 pt-2 font-type text-[length:calc(min(0.875rem,3.8vw)/var(--tz,1))] leading-none text-ink underline-offset-4 hover:text-rouge hover:underline aria-expanded:text-rouge aria-expanded:underline disabled:opacity-45 sm:text-[length:min(0.875rem,2.6vw)] lg:py-2; }
   .dock-btn img { @apply h-[36px] w-auto max-w-full object-contain lg:h-12; }
   .dock-btn:hover img { transform: translateY(-2px); }
   #voice-record:has(+ #voice-stop:not(.hidden)) { display: none; }
-  .dock-seal { @apply flex min-w-0 flex-auto flex-col items-center justify-end gap-1 bg-rouge px-1 pb-1.5 pt-2 font-type text-[length:min(0.875rem,3.8vw)] leading-none text-parch no-underline hover:bg-[#6b0e13] sm:text-sm lg:col-span-3 lg:mt-1 lg:flex-row lg:justify-center lg:gap-3 lg:py-1 lg:text-lg; }
+  .dock-seal { @apply flex min-w-0 flex-auto flex-col items-center justify-end gap-1 bg-rouge px-1 pb-1.5 pt-2 font-type text-[length:calc(min(0.875rem,3.8vw)/var(--tz,1))] leading-none text-parch no-underline hover:bg-[#6b0e13] sm:text-sm lg:col-span-3 lg:mt-1 lg:flex-row lg:justify-center lg:gap-3 lg:py-1 lg:text-lg; }
   .dock-seal img { @apply h-[36px] w-[36px] lg:h-11 lg:w-11; }
   /* what can be done with the sticker or photo that is selected */
   .desk-panel { @apply min-h-[46px] border border-rouge bg-leaf px-3 text-sm text-ink max-lg:absolute max-lg:inset-x-0 max-lg:bottom-full max-lg:border-x-0 lg:mb-2; }
@@ -499,7 +504,7 @@ meter::-moz-meter-bar { background: #861419; }
 .dl-voice-wrap.dl-selected { touch-action:none;cursor:grab; }
 .dl-voice-wrap.dl-selected:active { cursor:grabbing; }
 .dl-voice-wrap.dl-selected { outline:calc(2px * var(--inv, 1)) dashed #861419;outline-offset:calc(3px * var(--inv, 1)); }
-.dl-voice-handle { position:absolute;width:calc(22px * var(--inv, 1));height:calc(22px * var(--inv, 1));display:none;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4);touch-action:none;font-family:'Special Elite', monospace;font-size:calc(14px * var(--inv, 1));line-height:1;user-select:none;z-index:5; }
+.dl-voice-handle { position:absolute;width:calc(22px * var(--inv, 1));height:calc(22px * var(--inv, 1));display:none;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4);touch-action:none;font-family:'Special Elite', monospace;font-size:calc(14px * var(--inv, 1) / var(--tz, 1));line-height:1;user-select:none;z-index:5; }
 .dl-voice-wrap.dl-selected .dl-voice-handle, .dl-voice-wrap:hover .dl-voice-handle, .dl-voice-wrap:focus-within .dl-voice-handle { display:flex; }
 .dl-voice-resize { right:calc(-11px * var(--inv, 1));bottom:calc(-11px * var(--inv, 1));background:#861419;border:calc(2px * var(--inv, 1)) solid #FDF6E8;cursor:nwse-resize; }
 .dl-voice-delete { top:calc(-11px * var(--inv, 1));right:calc(-11px * var(--inv, 1));background:#861419;color:#FDF6E8;border:calc(2px * var(--inv, 1)) solid #FDF6E8;cursor:pointer; }
@@ -522,7 +527,7 @@ meter::-moz-meter-bar { background: #861419; }
   }
   .cover-sheet {
     @apply absolute inset-x-[7%] bottom-0 top-[10%] pt-[9vh] text-center font-script text-rouge;
-    font-size: min(17vw, 18svh);
+    font-size: calc(min(17vw, 18svh) / var(--tz, 1));
     line-height: 1;
   }
   .cover-page {
@@ -554,11 +559,11 @@ meter::-moz-meter-bar { background: #861419; }
   /* everything printed on the cover is sized in --u, so the envelope grows and
      shrinks as one piece: 1 is a 390 x 800 phone, or a 1366 x 768 laptop */
   .cover { --u: min(100vw / 390, 100svh / 800); }
-  .cover-corner { @apply absolute top-[4.5%] uppercase leading-[1.5] tracking-wide; font-size: max(11px, 13 * var(--u)); }
+  .cover-corner { @apply absolute top-[4.5%] uppercase leading-[1.5] tracking-wide; font-size: calc(max(11px, 13 * var(--u)) / var(--tz, 1)); }
   .cover-title { @apply absolute inset-x-0 whitespace-nowrap text-center font-script leading-none; }
-  .cover-line { @apply absolute inset-x-0 text-center leading-[1.6]; font-size: max(13px, 16.5 * var(--u)); }
-  .cover-foot { @apply absolute bottom-[3.5%] font-type leading-[1.5] text-rouge; font-size: max(11.5px, 13 * var(--u)); }
-  .cover-hint { @apply absolute inset-x-0 text-center font-aurore leading-none text-rouge; font-size: max(20px, 26 * var(--u)); }
+  .cover-line { @apply absolute inset-x-0 text-center leading-[1.6]; font-size: calc(max(13px, 16.5 * var(--u)) / var(--tz, 1)); }
+  .cover-foot { @apply absolute bottom-[3.5%] font-type leading-[1.5] text-rouge; font-size: calc(max(11.5px, 13 * var(--u)) / var(--tz, 1)); }
+  .cover-hint { @apply absolute inset-x-0 text-center font-aurore leading-none text-rouge; font-size: calc(max(20px, 26 * var(--u)) / var(--tz, 1)); }
   .cover-kiss { @apply absolute bottom-[20.5%] left-[4%] rotate-[-9deg] opacity-60 mix-blend-multiply; width: calc(98 * var(--u)); }
   .cover-back { @apply absolute opacity-70 mix-blend-multiply; }
   .cover-back.is-first { @apply right-[-6%] top-[59%] rotate-[14deg]; width: calc(98 * var(--u)); }
@@ -566,10 +571,10 @@ meter::-moz-meter-bar { background: #861419; }
   .cover-back.is-galveston { @apply left-[-7%] top-[54%] rotate-[8deg]; width: calc(96 * var(--u)); }
   @media (orientation: landscape) {
     .cover { --u: min(100vw / 1366, 100svh / 768); }
-    .cover-corner { font-size: max(11px, 18 * var(--u)); }
-    .cover-line { font-size: max(12px, 23 * var(--u)); }
-    .cover-foot { font-size: max(11px, 18 * var(--u)); }
-    .cover-hint { font-size: max(18px, 34 * var(--u)); }
+    .cover-corner { font-size: calc(max(11px, 18 * var(--u)) / var(--tz, 1)); }
+    .cover-line { font-size: calc(max(12px, 23 * var(--u)) / var(--tz, 1)); }
+    .cover-foot { font-size: calc(max(11px, 18 * var(--u)) / var(--tz, 1)); }
+    .cover-hint { font-size: calc(max(18px, 34 * var(--u)) / var(--tz, 1)); }
     .cover-kiss { @apply bottom-[18%] left-[6%]; width: calc(215 * var(--u)); }
     .cover-back.is-first { @apply right-[13%] top-[50%]; width: calc(190 * var(--u)); }
     .cover-back.is-second { @apply bottom-[15%] right-[4.5%]; width: calc(170 * var(--u)); }
@@ -653,7 +658,7 @@ meter::-moz-meter-bar { background: #861419; }
 
   /* tiny web buttons, 88 x 31 like the old days */
   .web-badge {
-    @apply inline-flex h-[31px] w-[88px] items-center justify-center border text-center font-type text-[10px] leading-[1.15] no-underline;
+    @apply inline-flex h-[31px] w-[88px] items-center justify-center border text-center font-type text-[length:calc(10px/var(--tz,1))] leading-[1.15] no-underline;
     border-color: #d98a86 #6b0e13 #6b0e13 #d98a86;
   }
 }

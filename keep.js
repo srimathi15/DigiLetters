@@ -40,9 +40,27 @@
     return { host, surface: sheet.querySelector(".dl-letter-surface") || sheet, ink: sheet.querySelector(".letter-ink") };
   }
 
+  /* An app that enlarges text (--tz) may or may not do so in a canvas and in the sizes it
+     reports. `drawn`: what a canvas font size must be multiplied by; `told`: the same for a
+     size read from the page. Both 1 in an ordinary browser. */
+  function sizes() {
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-family:monospace;font-size:calc(100px / var(--tz, 1))";
+    probe.textContent = "mmmmmmmm";
+    document.body.appendChild(probe);
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = "100px monospace";
+    const near = (n) => (Number.isFinite(n) && Math.abs(n - 1) > 0.01 ? n : 1);
+    const drawn = near(probe.getBoundingClientRect().width / ctx.measureText(probe.textContent).width);
+    const told = near(100 / parseFloat(getComputedStyle(probe).fontSize));
+    probe.remove();
+    return { drawn, told };
+  }
+
   /* Each written line: { text, font, x, y (baseline), top, bottom }, as the browser broke it. */
   function readLines(ink, origin) {
     const style = getComputedStyle(ink);
+    const { drawn, told } = sizes();
     // spaces that are drawn narrower than the font has them: then each word is placed by itself
     const wordByWord = (parseFloat(style.wordSpacing) || 0) !== 0;
     const lines = [];
@@ -53,7 +71,7 @@
     const range = document.createRange();
     for (const node of nodes) {
     const own = getComputedStyle(node.parentElement); // a line can be bigger than the rest
-    const lineHeight = parseFloat(own.lineHeight);
+    const lineHeight = parseFloat(own.lineHeight) * told;
     let line = null;
     let at = 0;
     for (const letter of node.data) {
@@ -89,7 +107,7 @@
     const written = lines.filter((l) => l.text.trim()).map((l) => {
       const middle = l.boxTop - origin.top + l.height / 2;
       return {
-        text: l.text.trim(), font: `${l.size} ${style.fontFamily}`, x: l.x - origin.left, y: l.boxTop - origin.top + drops[l.size],
+        text: l.text.trim(), font: `${parseFloat(l.size) * told * drawn}px ${style.fontFamily}`, x: l.x - origin.left, y: l.boxTop - origin.top + drops[l.size],
         top: middle - l.lineHeight / 2, bottom: middle + l.lineHeight / 2,
       };
     });
@@ -200,16 +218,17 @@
   function drawVoice(ctx, thing) {
     const { w, h, image, s } = thing;
     ctx.drawImage(image, 0, 0, w, h);
+    const { drawn } = sizes();
     ctx.fillStyle = "#861419";
     const title = (s.name || "").trim() || "Voice note";
     const size = [...title].length > 15 ? 14 : 16;
-    ctx.font = `${size}px 'Libre Caslon Condensed', Georgia, serif`;
+    ctx.font = `${size * drawn}px 'Libre Caslon Condensed', Georgia, serif`;
     const name = wrapName(ctx, title, w * 0.59 - 38);
     const drop = name.length > 1 ? 8 : 0; // two lines of name push the time down
     name.forEach((part, i) => ctx.fillText(part, w * 0.36, h / 2 - 1 - drop + i * size * 1.1));
     const time = DigiLetter.formatVoiceSeconds(s.duration);
     ctx.fillStyle = "rgba(43, 29, 20, 0.75)";
-    ctx.font = "10px 'Special Elite', 'Courier New', monospace";
+    ctx.font = `${10 * drawn}px 'Special Elite', 'Courier New', monospace`;
     if (time) ctx.fillText(time, w * 0.36, h / 2 + 14 + drop);
   }
 

@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Android apps (Instagram) enlarge text by the phone's own setting: --tz says how much (src/input.css)
+    (function (page) {
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px;line-height:1";
+      probe.textContent = "B";
+      page.appendChild(probe);
+      var size = probe.getBoundingClientRect().height / 100;
+      page.removeChild(probe);
+      if (size > 0.3 && Math.abs(size - 1) > 0.01) page.style.setProperty("--tz", size);
+    })(document.documentElement);
+  </script>
   <meta name="theme-color" content="#F8DEBF">
   <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
   <meta property="og:title" content="DigiLetters · Write someone a letter">
@@ -89,7 +101,7 @@
     <!-- 1. what was in the envelope -->
     <section class="mx-auto grid max-w-6xl items-center gap-x-12 gap-y-12 px-4 pb-16 pt-6 sm:px-6 sm:pb-24 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]" aria-labelledby="home-title">
       <div>
-        <h1 id="home-title" tabindex="-1" class="text-[5.4rem] leading-[0.9] outline-none sm:text-[8.5rem]">Dear you,</h1>
+        <h1 id="home-title" tabindex="-1" class="text-[length:calc(5.4rem/var(--tz,1))] leading-[0.9] outline-none sm:text-[length:calc(8.5rem/var(--tz,1))]">Dear you,</h1>
         <div class="mt-6 max-w-[27rem] space-y-3 text-[1.12rem] leading-relaxed sm:text-xl sm:leading-relaxed">
           <p>Sometimes you have something to say, and you just want to sit down and write it.</p>
           <p>You can do that here. Once it’s sealed, you get a link to send.</p>
@@ -121,7 +133,7 @@
     <!-- 2. the personal column: one line from someone who was here (lines.js) -->
     <section id="column" class="mx-auto grid max-w-6xl items-center gap-x-16 gap-y-8 px-4 pt-12 sm:px-6 sm:pt-20 lg:grid-cols-2" aria-labelledby="column-title">
       <div class="max-w-[29rem]">
-        <h2 id="column-title" class="font-script text-[4rem] leading-[0.95] sm:text-[6rem]">Someone wrote</h2>
+        <h2 id="column-title" class="font-script text-[length:calc(4rem/var(--tz,1))] leading-[0.95] sm:text-[length:calc(6rem/var(--tz,1))]">Someone wrote</h2>
         <p class="mt-5 text-[1.08rem] leading-relaxed sm:text-lg">In the 1800s, people put small messages to each other in the newspaper, where anyone could read them. This is a place for yours.</p>
       </div>
 
@@ -161,7 +173,7 @@
     <!-- 3. the history of letters, one stop at a time -->
     <section id="history" class="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24" aria-labelledby="history-title">
       <div class="text-center">
-        <h2 id="history-title" class="font-script text-[4rem] leading-[0.95] sm:text-[7rem]">The long way round</h2>
+        <h2 id="history-title" class="font-script text-[length:calc(4rem/var(--tz,1))] leading-[0.95] sm:text-[length:calc(7rem/var(--tz,1))]">The long way round</h2>
         <p class="mt-3 font-type text-base">a history of letters</p>
         <p class="mx-auto mt-6 max-w-[34rem] text-balance text-[1.08rem] leading-relaxed sm:text-lg">People have been sending each other letters for about four thousand years. Tap a postmark to go there, and see what came along to this desk.</p>
       </div>
@@ -277,7 +289,7 @@
         </figure>
 
         <div>
-          <h2 id="how-title" class="text-[3.4rem] leading-[0.92] sm:text-[5.6rem]">And today, <span class="font-display italic">like this</span></h2>
+          <h2 id="how-title" class="text-[length:calc(3.4rem/var(--tz,1))] leading-[0.92] sm:text-[length:calc(5.6rem/var(--tz,1))]">And today, <span class="font-display italic">like this</span></h2>
           <ol class="mt-8 grid gap-x-8 gap-y-8 sm:mt-10 sm:grid-cols-2">
             <li class="mag-step">
               <h3><span>Write it</span></h3>

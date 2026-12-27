@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Android apps (Instagram) enlarge text by the phone's own setting: --tz says how much (src/input.css)
+    (function (page) {
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px;line-height:1";
+      probe.textContent = "B";
+      page.appendChild(probe);
+      var size = probe.getBoundingClientRect().height / 100;
+      page.removeChild(probe);
+      if (size > 0.3 && Math.abs(size - 1) > 0.01) page.style.setProperty("--tz", size);
+    })(document.documentElement);
+  </script>
   <meta name="theme-color" content="#F8DEBF">
   <meta name="robots" content="noindex">
   <meta name="description" content="This page could not be found.">
@@ -23,7 +35,7 @@
   <main class="mx-auto max-w-md px-4 pb-6">
     <section class="panel mt-8 text-center">
       <img src="/assets/ui/envelope-empty-kraft.webp" alt="" class="mx-auto w-40 opacity-80">
-      <h1 class="mt-5 text-[3.4rem] leading-none">Lost in the post</h1>
+      <h1 class="mt-5 text-[length:calc(3.4rem/var(--tz,1))] leading-none">Lost in the post</h1>
       <p class="mt-2 text-sm leading-relaxed text-ink">We couldn't find this page. The address may have a small typo, or the page has moved.</p>
       <p class="mt-2 text-sm leading-relaxed text-ink">If someone sent you a letter, open the full link they shared with you.</p>
       <a href="/templates.html" class="btn btn-primary mt-6 w-full">Write a letter</a>

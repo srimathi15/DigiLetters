@@ -384,10 +384,10 @@
     group.appendChild(face);
     // as large as each name allows, and again once the script has loaded
     const fit = () => [to, from].forEach(({ el, small, name, size }) => {
-      name.style.fontSize = `${size}px`;
+      name.style.fontSize = `calc(${size}px / var(--tz, 1))`;
       const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
       const room = el.clientWidth - (small.hidden ? 0 : small.offsetWidth + gap);
-      if (room > 0 && name.offsetWidth > room) name.style.fontSize = `${Math.floor((size * room) / name.offsetWidth)}px`;
+      if (room > 0 && name.offsetWidth > room) name.style.fontSize = `calc(${Math.floor((size * room) / name.offsetWidth)}px / var(--tz, 1))`;
     });
     // without a name it is simply "For you", and nobody signs the corner
     face.write = (who) => {

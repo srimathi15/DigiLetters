@@ -73,6 +73,11 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - Y2K touches stay few: the mail window at the 1971 stop and the 88 x 31 badges.
 
 ## Styling rules
+- Apps on Android (Instagram) enlarge all text by the phone's own setting, Chrome does not. A small script in every
+  <head> measures it as --tz (1 elsewhere). Divide a font size by var(--tz, 1) where text must keep its size: the letter
+  (stickers belong to the words), titles, the header, the cover, the desk bar. Reading text stays larger, because people
+  chose that. A new title or a text in a fixed box needs it too, also when set from JavaScript. No zoom on <body>: it would
+  move stickers away from the finger. In .letter-ink use px, never em, for spacing (em may not be enlarged).
 - Big screens (1440 x 800 and up): the root font size grows with the window
   (src/input.css, top), so the site never sits small in the middle. Use rem for
   sizes, not px, or that part will stay behind.

@@ -342,8 +342,8 @@
       overlay.innerHTML = `
         <div class="flex w-full items-center justify-between gap-1" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:0.25rem;">
           <div class="flex min-w-0 flex-col" style="display:flex;min-width:0;flex-direction:column;">
-            <span class="truncate font-display text-base leading-tight text-rouge" style="overflow:hidden;text-overflow:ellipsis;${named ? "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere" : "white-space:nowrap"};font-family:'Libre Caslon Condensed',Georgia,serif;font-weight:400;font-size:1rem;line-height:${named ? 1.1 : 1.25};color:#861419;" dir="auto">Voice note</span>
-            <span class="dl-voice-time truncate font-type text-[10px] text-ink/70 sm:text-xs" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Special Elite','Courier New',monospace;font-size:10px;color:rgba(43,29,20,0.7);">${timeStr}</span>
+            <span class="truncate font-display text-base leading-tight text-rouge" style="overflow:hidden;text-overflow:ellipsis;${named ? "display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere" : "white-space:nowrap"};font-family:'Libre Caslon Condensed',Georgia,serif;font-weight:400;font-size:calc(1rem / var(--tz, 1));line-height:${named ? 1.1 : 1.25};color:#861419;" dir="auto">Voice note</span>
+            <span class="dl-voice-time truncate font-type text-[10px] text-ink/70 sm:text-xs" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Special Elite','Courier New',monospace;font-size:calc(10px / var(--tz, 1));color:rgba(43,29,20,0.7);">${timeStr}</span>
           </div>
           ${playBtnMarkup}
         </div>
@@ -353,7 +353,7 @@
       if (named) {
         const label = overlay.querySelector("span");
         label.textContent = named;
-        if ([...named].length > 15) label.style.fontSize = "0.875rem"; // the same in media-tools.js and keep.js
+        if ([...named].length > 15) label.style.fontSize = "calc(0.875rem / var(--tz, 1))"; // the same in media-tools.js and keep.js
         overlay.querySelector(".dl-voice-play")?.setAttribute("aria-label", `Play ${named}`);
       }
 

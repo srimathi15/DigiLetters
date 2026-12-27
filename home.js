@@ -142,7 +142,7 @@
     const stamp = $("cover-stamp");
     const size = wide ? Math.min(w * 0.138, h * 0.28) : Math.min(w * 0.205, h * 0.15); // on a nearly square screen the seal needs the room
     const titleTop = wide ? h * 0.15 : h * 0.32;
-    title.style.fontSize = `${size}px`;
+    title.style.fontSize = `calc(${size}px / var(--tz, 1))`;
     title.style.top = `${titleTop}px`;
     title.style.left = wide ? `${w * 0.02}px` : ""; // the postmark is wider than the stamp
     under.style.top = `${titleTop + size * (wide ? 1.22 : 1.36)}px`;

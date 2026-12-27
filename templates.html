@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Android apps (Instagram) enlarge text by the phone's own setting: --tz says how much (src/input.css)
+    (function (page) {
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px;line-height:1";
+      probe.textContent = "B";
+      page.appendChild(probe);
+      var size = probe.getBoundingClientRect().height / 100;
+      page.removeChild(probe);
+      if (size > 0.3 && Math.abs(size - 1) > 0.01) page.style.setProperty("--tz", size);
+    })(document.documentElement);
+  </script>
   <meta name="theme-color" content="#F8DEBF">
   <meta name="robots" content="noindex">
   <meta name="description" content="Write a letter by hand, decorate it, seal it with wax and send it as a link. No account needed.">
@@ -32,7 +44,7 @@
   <main class="mx-auto max-w-4xl px-3 pb-16 sm:px-6">
     <div class="text-center">
       <p class="eyebrow">Step 1 of 3</p>
-      <h1 class="text-[3.1rem] leading-[1.1] sm:text-[4.6rem]">Choose your paper</h1>
+      <h1 class="text-[length:calc(3.1rem/var(--tz,1))] leading-[1.1] sm:text-[length:calc(4.6rem/var(--tz,1))]">Choose your paper</h1>
       <p class="mx-auto mt-2 text-sm leading-relaxed text-ink">Tap a sheet to start writing on it. You can come back and change it any time.</p>
     </div>
 

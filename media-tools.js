@@ -245,7 +245,7 @@
     else name = box.value.trim();
     label.textContent = name || 'Voice note';
     label.style.lineHeight = name ? '1.1' : '1.25'; // both the same as letter-render.js
-    label.style.fontSize = [...name.trim()].length > 15 ? '0.875rem' : '';
+    label.style.fontSize = [...name.trim()].length > 15 ? 'calc(0.875rem / var(--tz, 1))' : '';
   }
   function initVoiceName() {
     const tag = $('voice-preview'), panel = $('voice-name-panel'), box = $('voice-name');
