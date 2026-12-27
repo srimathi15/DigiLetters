@@ -1167,6 +1167,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   restoreStickers(canvas);
   updateDocHeight();
+  watchPaper(document.getElementById("letter-surface"));
 });
 
 /* While typing: one measurement per picture on the screen at most, and only when
@@ -1189,11 +1190,39 @@ function typed() {
   });
 }
 
+/* The writing makes room for what lies on the paper (DigiHand.flow), also while it moves. */
+function flowWriting() {
+  const surface = document.getElementById("letter-surface");
+  const editor = document.getElementById("letter-editor");
+  if (!surface || !editor) return false;
+  const things = [...surface.querySelectorAll(".dl-sticker-wrap, #voice-preview:not(.hidden)")].map((el) => ({
+    x: parseFloat(el.dataset.x) || parseFloat(el.style.left) || 0,
+    y: parseFloat(el.dataset.y) || parseFloat(el.style.top) || 0,
+    w: parseFloat(el.style.width) || el.offsetWidth,
+    h: parseFloat(el.style.height) || el.offsetHeight,
+    turn: parseRotation(el),
+    file: el.dataset.photoId ? "" : el.querySelector("img.dl-placed-sticker")?.dataset.stickerFile || "",
+  }));
+  return DigiHand.flow(editor, things);
+}
+
+function watchPaper(surface) {
+  let frame = 0;
+  new MutationObserver((changes) => {
+    if (frame || !changes.some((c) => c.target === surface || c.target.matches?.(".dl-sticker-wrap, #voice-preview"))) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (flowWriting()) updateDocHeight();
+    });
+  }).observe(surface, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+}
+
 function updateDocHeight() {
   const canvas = document.getElementById("letter-canvas");
   const surface = document.getElementById("letter-surface");
   const editor = document.getElementById("letter-editor");
   if (!surface) return;
+  flowWriting();
 
   let textBottom = 0;
   if (editor) {

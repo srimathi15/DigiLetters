@@ -97,5 +97,58 @@ window.DigiHand = (() => {
     return ROOM[String(paper || "").split("/").pop()] || 40;
   }
 
-  return { roomBelow, HANDS, SIZES, ALL_HANDS: [...HANDS, ...OLD_HANDS], ALL_SIZES: [...SIZES, ...OLD_SIZES], HAND, SIZE, SIDE, LINE_SIZE, BIG, pack, shorten, fill };
+  /* The writing goes round what lies on the paper: a line stops before a sticker, a photo
+     or the voice tag and goes on under it, or starts to the right of it, wherever there is
+     more room. `things`: { x, y, w, h, turn (degrees), file } in letter pixels. Washi is thin
+     paper meant to lie over words, so it moves nothing. Two rows of empty boxes in front of
+     the writing do the work, so every browser breaks the lines by itself. Letters sent
+     before FLOW_SINCE stay as their writer saw them. */
+  const FLOW_SINCE = Date.UTC(2026, 11, 27, 0, 0);
+  const LEFT = 48;   // where the writing column begins and ends (.letter-ink)
+  const RIGHT = 452;
+  const NARROW = 190; // with less room than this a line goes under the sticker: no thin columns
+  const GREETING = 90; // ... but the first line, "Dear Meera,", is short and stays at the top
+  function flow(ink, things, sent) {
+    const old = ink.previousElementSibling?.classList.contains("ink-flow") ? ink.previousElementSibling : null;
+    const areas = sent && new Date(sent).getTime() < FLOW_SINCE ? [] : things.flatMap(({ x, y, w, h, turn, file }) => {
+      if (file && (window.DigiTape?.isPaper(file) || file.includes("/washi/"))) return [];
+      const rad = ((Number(turn) || 0) * Math.PI) / 180;
+      const halfW = (w * Math.abs(Math.cos(rad)) + h * Math.abs(Math.sin(rad))) / 2;
+      const halfH = (w * Math.abs(Math.sin(rad)) + h * Math.abs(Math.cos(rad))) / 2;
+      const area = { l: Math.round(x + w / 2 - halfW - 6), r: Math.round(x + w / 2 + halfW + 6), t: Math.max(0, Math.round(y + h / 2 - halfH + 3)), b: Math.round(y + h / 2 + halfH - 3) };
+      return area.b > area.t && area.r > LEFT + 8 && area.l < RIGHT - 8 ? [area] : [];
+    });
+    const edges = [...new Set([0, ...(areas.length ? [GREETING] : []), ...areas.flatMap((a) => [a.t, a.b])])].sort((a, b) => a - b);
+    const bands = edges.slice(1).map((to, i) => {
+      const from = edges[i];
+      let at = LEFT;
+      let best = [LEFT, LEFT];
+      const here = areas.filter((a) => a.t < to && a.b > from).sort((a, b) => a.l - b.l);
+      for (const a of [...here, { l: RIGHT, r: RIGHT }]) {
+        if (Math.min(a.l, RIGHT) - at > best[1] - best[0]) best = [at, Math.min(a.l, RIGHT)];
+        at = Math.max(at, a.r);
+      }
+      const [l, r] = best[1] - best[0] < (to <= GREETING ? 130 : NARROW) ? [500, 500] : best; // no room: the line goes under it
+      return { height: to - from, left: l > LEFT ? l : 0, right: r < RIGHT ? 500 - r : 0 };
+    });
+    const key = areas.length ? JSON.stringify(bands) : "";
+    if ((old?.dataset.key || "") === key) return false;
+    old?.remove();
+    if (!key) return true;
+    const box = document.createElement("div");
+    box.className = "ink-flow";
+    box.dataset.key = key;
+    box.setAttribute("aria-hidden", "true");
+    for (const { height, left, right } of bands) {
+      for (const [side, width] of [["left", left], ["right", right]]) {
+        const piece = document.createElement("div");
+        piece.style.cssText = `float:${side};clear:${side};width:${width}px;height:${height}px`;
+        box.append(piece);
+      }
+    }
+    ink.before(box);
+    return true;
+  }
+
+  return { flow, roomBelow, HANDS, SIZES, ALL_HANDS: [...HANDS, ...OLD_HANDS], ALL_SIZES: [...SIZES, ...OLD_SIZES], HAND, SIZE, SIDE, LINE_SIZE, BIG, pack, shorten, fill };
 })();

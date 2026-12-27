@@ -187,6 +187,13 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - DigiHand.roomBelow(): extra empty paper under the writing on Roses and Kissed, so the last lines never touch the flower
   or the lips. The desk, letter-render.js and keep.js all use it. Letters sent before ROOM_SINCE keep the paper their writer
   saw; never move that time (it is when this went live). The folded letter on the seal page shows no rose under a long text.
+- The writing goes round what lies on it: DigiHand.flow() (handwriting.js) puts rows of empty floats (`.ink-flow`) before
+  .letter-ink. A line goes beside a sticker, photo or the voice tag where 190 letter px are free, else under it (no thin
+  columns; the owner asked for "next line"). Washi moves nothing: it is meant to lie over words. The desk (flowWriting in
+  sticker-canvas.js, live while dragging) and letter-render.js use the same rule, and keep.js reads the result. Letters
+  sent before FLOW_SINCE are not reflowed; never move that time (it is when this went live).
+- A tapped sticker looks for empty paper (freeSpot in sticker-canvas.js).
+- What is printed at the top of a paper must end above letter px 41 between x 48 and 452, where the first line starts.
 - "Scroll for more" hangs from the bottom edge of the paper (`.scroll-cue`), never over the writing.
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
 - letter-render.js (`DigiLetter.readLetter()`, `DigiLetter.renderLetter(el)`)

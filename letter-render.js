@@ -407,6 +407,23 @@
       parentEl.appendChild(wrap);
     }
 
+    // the writing goes round what lies on the paper, exactly as on the desk
+    const size = (n, usual) => (Number.isFinite(n) && n > 0 ? n : usual);
+    const place = (n, usual) => (Number.isFinite(n) ? n : usual);
+    const voice = media?.voice;
+    const voiceW = Number.isFinite(voice?.width) && voice.width >= 150 ? Math.round(voice.width) : 220;
+    DigiHand.flow(text, [
+      ...letter.stickers.filter((s) => s?.file).map((s) => {
+        const w = size(s.width, s.w || 90);
+        return { x: place(s.x, 0), y: place(s.y, 0), w, h: size(s.height, s.h || w), turn: s.rotation, file: s.file };
+      }),
+      ...(Array.isArray(media?.photos) ? media.photos : []).filter((p) => p?.file || p?.url).map((p) => {
+        const w = size(p.width, 160);
+        return { x: place(p.x, 80), y: place(p.y, 90), w, h: size(p.height, Math.round((w * 845) / 648)), turn: p.rotation };
+      }),
+      ...(voice ? [{ x: Math.round(place(voice.x, LETTER_W - voiceW - 24)), y: Math.round(place(voice.y, 30)), w: voiceW, h: Math.round(size(voice.height, voiceW * (210 / 470))), turn: voice.rotation }] : []),
+    ], letter.createdAt);
+
     if (isSharedScroll) {
       let maxDecoBottom = 0;
       letter.stickers.forEach((s) => {
