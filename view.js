@@ -266,6 +266,7 @@ function whenImagesReady() {
 /* ---------- sound ---------- */
 
 const play = (name, level) => window.DigiSound?.play(name, level);
+const awake = () => window.DigiSound?.awake("wax-crack") || Promise.resolve();
 
 /* ---------- breaking the seal ---------- */
 
@@ -279,6 +280,7 @@ function openTimeline() {
   // 1. a small press and a hairline crack; then the halves let go and fall,
   //    already on their way as the flap lifts under them
   tl.to(stageSeal, { scale: 0.95, duration: 0.1, ease: "power1.in" }, 0);
+  tl.addPause(0.09, () => awake().then(() => tl.play())); // it gives when it can be heard
   tl.addLabel("crack", 0.1);
   tl.call(() => play("wax-crack"), null, "crack");
   tl.set(stageSeal, { autoAlpha: 0 }, "crack");
@@ -319,7 +321,7 @@ function openTimeline() {
 function reducedOpenTimeline() {
   const tl = gsap.timeline({ paused: true });
   tl.to("#view-hint", { autoAlpha: 0, duration: 0.2 }, 0);
-  tl.call(() => play("wax-crack"), null, 0);
+  tl.call(() => awake().then(() => play("wax-crack")), null, 0);
   tl.to(stageSeal, { autoAlpha: 0, duration: 0.25 }, 0);
   tl.to(flapClosed, { autoAlpha: 0, duration: 0.25 }, 0.1);
   tl.set(group, { y: 0, scale: 1 });

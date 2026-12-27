@@ -4,13 +4,17 @@
  * they are asked for, on any connection. One that is not ready yet is left out:
  * a late crack is worse than none. The page says which it needs:
  *   <script src="sound.js" data-effects="wax-crack paper-out" data-music="now">
- * data-music: "now" = after the first tap on the page, "later" = when the page
+ * data-music: "now" = at once if it was playing on the page before, else after the first tap; "later" = when the page
  * calls DigiSound.music() (the home cover and a letter being opened stay quiet first).
  *
  * One switch (.sound-toggle in the header) turns everything on or off, kept in
  * localStorage soundOn. The music goes on where it was on the page before, stops
  * when the tab is hidden, and is silent while a voice note is recorded or played:
  *   DigiSound.quiet("recording", true)  resolves once the music has faded out
+ *
+ * The first tap of a visit also has to wake the speaker, which takes a moment (longer
+ * over Bluetooth) and swallowed the crack of the wax. So whatever opens or seals waits
+ * for DigiSound.awake(name) first: the speaker and that sound, 0.8 s at most.
  */
 (function () {
   const me = document.currentScript;
@@ -43,6 +47,19 @@
       if (ctx.state !== "running") ctx.resume()?.catch(() => {});
     } catch { /* no sound is never a reason to stop */ }
     return ctx;
+  }
+
+  /* Resolves when the speaker really plays and the sound is unpacked; straight away when
+     the sound is off, and never later than 0.8 s. */
+  const AWAKE = 0.15; // seconds of silence that must have gone through the speaker
+  function awake(name) {
+    if (!on || !need.length || !wake()) return Promise.resolve();
+    const late = performance.now() + 800;
+    return new Promise((done) => (function look() {
+      const heard = ctx.state === "running" && ctx.currentTime >= AWAKE + Math.min(ctx.outputLatency || 0, 0.3); // earphones without a wire are slower
+      if ((heard && (!name || ready[name])) || performance.now() > late) done();
+      else setTimeout(look, 16);
+    })());
   }
 
   /* Every one is a touch higher or lower than the last, as in a real hand. */
@@ -120,8 +137,25 @@
   }
 
   const keepPlace = () => {
-    try { if (song) sessionStorage.setItem("musicAt", song.currentTime.toFixed(2)); } catch { /* private window */ }
+    try {
+      if (song) sessionStorage.setItem("musicAt", song.currentTime.toFixed(2));
+      sessionStorage.setItem("musicOn", song && on && asked && !reasons.size ? "1" : "");
+    } catch { /* private window */ }
   };
+
+  /* The music was playing on the page before: go on without waiting for a tap. Chrome
+     allows that within one site; where it is not allowed the speaker stays asleep, and
+     the first tap starts the music as before. */
+  let from = me?.dataset.music === "now";
+  function follow() {
+    from = true;
+    let playing = false;
+    try { playing = sessionStorage.getItem("musicOn") === "1"; } catch { /* private window */ }
+    if (!on || !playing || !wake()) return;
+    const start = () => { if (ctx.state === "running" && !asked) music(); };
+    ctx.addEventListener("statechange", start);
+    start();
+  }
   document.addEventListener("visibilitychange", () => { keepPlace(); settle(); });
   window.addEventListener("pagehide", keepPlace);
 
@@ -130,7 +164,7 @@
   function first() {
     wake();
     if (asked) settle();
-    else if (me?.dataset.music === "now") music();
+    else if (from) music();
     if (ctx?.state === "running" && (!wanted() || (song && !song.paused))) gestures.forEach((g) => document.removeEventListener(g, first, true));
   }
   gestures.forEach((g) => document.addEventListener(g, first, { capture: true, passive: true }));
@@ -154,5 +188,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest?.(".sound-toggle")) toggle(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
 
-  window.DigiSound = { play, music, quiet, get on() { return on; }, get playing() { return Boolean(song && !song.paused); }, get loaded() { return Object.keys(ready); } };
+  if (from) follow();
+
+  window.DigiSound = { play, awake, music, follow, quiet, get on() { return on; }, get playing() { return Boolean(song && !song.paused); }, get loaded() { return Object.keys(ready); } };
 })();

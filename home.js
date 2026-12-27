@@ -204,7 +204,8 @@
     if (opening) return;
     opening = true;
     try { sessionStorage.setItem("coverOpened", "1"); } catch { /* private window */ }
-    if (!hasGsap || calm) play("wax-crack");
+    const awake = () => window.DigiSound?.awake("wax-crack") || Promise.resolve();
+    if (!hasGsap || calm) awake().then(() => play("wax-crack"));
     if (!hasGsap) return finish();
     if (calm) return void gsap.to(cover, { autoAlpha: 0, duration: 0.3, onComplete: finish });
 
@@ -223,7 +224,8 @@
     // pressed, a hairline crack, then the halves let go as the flap lifts
     tl.to($("cover-hint"), { autoAlpha: 0, duration: 0.2 }, 0)
       .to(wax, { scale: 0.95, duration: 0.1, ease: "power1.in" }, 0)
-      .call(play, ["wax-crack"], 0.09)
+      .addPause(0.09, () => awake().then(() => tl.play())) // it gives when it can be heard
+      .call(play, ["wax-crack"], 0.095)
       .set($("wax-whole"), { autoAlpha: 0 }, 0.1)
       .set([left, right], { autoAlpha: 1 }, 0.1)
       .to(wax, { scale: 1, duration: 0.16, ease: "power2.out" }, 0.1)
@@ -297,4 +299,5 @@
       .to(hint, { autoAlpha: 1, duration: 0.3 }, 2.5);
   });
   if (root.classList.contains("sealed")) seal();
+  else window.DigiSound?.follow(); // back on the home page: the piano goes on
 })();

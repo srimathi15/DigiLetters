@@ -441,6 +441,7 @@ async function sealLetter() {
   const tl = reducedMotion ? reducedTimeline() : sealTimeline();
   tl.eventCallback("onComplete", finish);
   window.__sealTimeline = tl; // lets the automated tests step through the animation
+  await window.DigiSound?.awake("paper-fold"); // it may be the first tap on this page
   tl.play();
 }
 

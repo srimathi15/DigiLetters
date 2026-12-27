@@ -292,12 +292,15 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   Trigger them from the GSAP timeline, not from a separate timer. The page names
   what it needs in data-effects.
 - Music: gymnopedie.mp3, soft, loaded only when wanted. Home: after the seal is
-  broken. Recipient: after the letter is open. Other pages: after the first tap
-  (browsers allow nothing earlier). It carries on from page to page (sessionStorage
-  `musicAt`), stops when the tab is hidden, and steps back under an effect.
+  broken. Recipient: after the letter is open. Other pages: at once if it was
+  playing on the page before (DigiSound.follow(); Chrome allows it after a tapped link, Safari and apps may not), else
+  after the first tap. It carries on from page to page (sessionStorage
+  `musicAt`, `musicOn`), stops when the tab is hidden, and steps back under an effect.
 - It must be silent before the microphone opens and while a voice note is played
   (DigiSound.quiet(reason, yes)), and come back after. quiet() must always resolve,
   or recording would never start.
+- The first tap of a visit also wakes the speaker, and a short sound played before that is lost (the crack of the wax was).
+  Whatever may be the first sound on a page waits for DigiSound.awake(name): usually 0.15 s, never more than 0.8 s.
 - One switch for all sound, `.sound-toggle` in every header but the 404 page's, kept
   in `soundOn`. Sources: assets/sounds/CREDITS.md.
 

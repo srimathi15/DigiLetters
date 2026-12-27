@@ -417,10 +417,11 @@
   }
 
   /** Turn the whole envelope over: showFace true = the name, false = the seal. */
-  function turnOver(group, face, showFace) {
+  async function turnOver(group, face, showFace) {
     const show = () => { face.style.visibility = showFace ? "visible" : "hidden"; };
     const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (typeof gsap === "undefined") { show(); return Promise.resolve(); }
+    if (typeof gsap === "undefined") return show();
+    if (!quick) await window.DigiSound?.awake("paper-turn"); // often the first tap on the page
     return new Promise((done) => {
       const tl = gsap.timeline({ onComplete: () => { gsap.set(group, { rotationY: 0, opacity: 1, transformPerspective: 0 }); done(); } });
       if (quick) {
