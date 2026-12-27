@@ -107,6 +107,11 @@ function injectStyles() {
       pointer-events: auto;
       box-sizing: border-box;
     }
+    /* Near the edge of the paper the × sits inside the sticker: its touch area then
+       points outwards, or it covers the middle and a finger there cannot move the sticker. */
+    .dl-delete-btn[data-inside]::before { top: auto; bottom: 0; transform: none; }
+    .dl-delete-btn[data-inside="left"]::before { left: auto; right: 0; }
+    .dl-delete-btn[data-inside="right"]::before { left: 0; }
     .dl-resize-handle {
       right: 0;
       bottom: 0;
@@ -423,6 +428,7 @@ function resetHandlePositions(wrap) {
     delBtn.style.left = "";
     delBtn.style.right = "";
     delBtn.style.transform = "";
+    delete delBtn.dataset.inside;
   }
   if (resHandle) {
     resHandle.style.top = "";
@@ -459,13 +465,15 @@ function updateHandlePositions(wrap, canvas) {
     if (!fitsDefault) {
       if (r.left < minX) {
         delBtn.style.left = "auto";
-        delBtn.style.right = "calc(4px * var(--inv, 1))";
-        delBtn.style.top = "calc(4px * var(--inv, 1))";
+        delBtn.style.right = "0";
+        delBtn.style.top = "0";
+        delBtn.dataset.inside = "right";
         delBtn.style.transform = "none";
       } else {
-        delBtn.style.left = "calc(4px * var(--inv, 1))";
+        delBtn.style.left = "0";
         delBtn.style.right = "auto";
-        delBtn.style.top = "calc(4px * var(--inv, 1))";
+        delBtn.style.top = "0";
+        delBtn.dataset.inside = "left";
         delBtn.style.transform = "none";
       }
       r = delBtn.getBoundingClientRect();
@@ -588,7 +596,7 @@ function enableStickerInteract(canvas, wrapperEl) {
   interact(wrapperEl)
     .draggable({
       enabled: false, // switched on by selectSticker when the sticker is tapped
-      ignoreFrom: ".dl-handle",
+      ignoreFrom: ".dl-handle:not(.dl-delete-btn)", // a finger that moves always moves the sticker
       listeners: {
         start() {
           selectSticker(canvas, wrapperEl);
@@ -980,9 +988,18 @@ function createPlacedSticker(canvas, sticker, layout, persist) {
     selectSticker(canvas, wrap);
   });
 
-  deleteBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+  /* Android moves a finger to the nearest button, so on a small sticker the × also gets
+     touches meant for the middle. Only a tap that stays on the × (or just beside it) removes. */
+  let down = null;
+  deleteBtn.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; });
   deleteBtn.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (e.detail && down) { // 0 = keyboard or screen reader
+      const r = deleteBtn.getBoundingClientRect();
+      const beside = Math.max(r.left - down.x, down.x - r.right, r.top - down.y, down.y - r.bottom);
+      const inside = deleteBtn.dataset.inside || Math.min(wrap.offsetWidth, wrap.offsetHeight) < 90;
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || beside > (inside ? 4 : 12)) return;
+    }
     if (wrap === pendingOpacityWrap) pendingOpacityWrap = null;
     const wasSelected = wrap === currentSelectedSticker || wrap.classList.contains("dl-selected");
     wrap.remove();

@@ -194,6 +194,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   page's flow (never position: absolute) or it ignores the floats: the folded letter once did. Letters
   sent before FLOW_SINCE are not reflowed; never move that time (it is when this went live).
 - A tapped sticker looks for empty paper (freeSpot in sticker-canvas.js).
+- A finger that starts on the × and moves drags the sticker; only a tap on the × removes it. Android gives a small
+  sticker's touches to the nearest button, so near the top of the paper the middle of a sticker used to delete it.
 - What is printed at the top of a paper must end above letter px 41 between x 48 and 452, where the first line starts.
 - "Scroll for more" hangs from the bottom edge of the paper (`.scroll-cue`), never over the writing.
 - Other saved keys: `selectedTemplate` (paper path), `letterDraft` (text).
