@@ -7,12 +7,21 @@
     // Android apps (Instagram) enlarge text by the phone's own setting: --tz says how much (src/input.css)
     (function (page) {
       var probe = document.createElement("div");
-      probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px;line-height:1";
+      probe.style.cssText = "position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;font-size:100px;line-height:1";
       probe.textContent = "B";
+      probe.setAttribute("aria-hidden", "true");
       page.appendChild(probe);
-      var size = probe.getBoundingClientRect().height / 100;
-      page.removeChild(probe);
-      if (size > 0.3 && Math.abs(size - 1) > 0.01) page.style.setProperty("--tz", size);
+      var now = 1;
+      function read() {
+        var size = probe.getBoundingClientRect().height / 100;
+        size = size > 0.3 && Math.abs(size - 1) > 0.01 ? size : 1;
+        if (size === now) return;
+        page.style.setProperty("--tz", now = size);
+        window.dispatchEvent(new Event("resize"));
+      }
+      read();
+      // the app may apply its setting only after the page has started
+      if (window.ResizeObserver) new ResizeObserver(read).observe(probe);
     })(document.documentElement);
   </script>
   <meta name="theme-color" content="#F8DEBF">

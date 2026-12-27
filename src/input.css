@@ -220,7 +220,7 @@
   /* "Not sure how to begin? Ask the bird": on the desk, only while nothing is written.
      Sizes are letter pixels. Only the button can be tapped; the rest is paper. */
   .bird-line { @apply pointer-events-none absolute inset-x-0 z-10 px-12 font-type text-ink/75; display: none; top: 104px; font-size: calc(17px / var(--tz, 1)); line-height: 3.294; }
-  .bird-line button { @apply pointer-events-auto min-h-[56px] text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge; font: inherit; line-height: 56px; }
+  .bird-line button { @apply pointer-events-auto min-h-[56px] text-rouge underline decoration-rouge/40 underline-offset-4 hover:decoration-rouge; font: inherit; }
   #letter-editor.is-empty ~ .bird-line { display: block; }
   #letter-editor.is-empty:has(.ln-c) ~ .bird-line { @apply text-center; }
   #letter-editor.is-empty:has(.ln-r) ~ .bird-line { @apply text-right; }

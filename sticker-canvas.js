@@ -823,16 +823,61 @@ function enableStickerRotate(canvas, wrapperEl, handleEl) {
 
 const MAX_STICKERS = 30; // the same limit as letter-store.js and firestore.rules
 
+function newStickerSize(sticker) {
+  // lace and ribbon are long and thin: at the usual width they would vanish
+  const long = sticker.w > sticker.h * 2.4;
+  const w = Math.min(sticker.w || 90, long ? 210 : 90);
+  return { w, h: (w * (sticker.h || w)) / (sticker.w || w) };
+}
+
+/* Where a tapped sticker lands (its middle, in letter pixels): on empty paper between
+   `from` and `to`, clear of the writing and of what is already there. With no empty
+   paper left, where it covers least. `n` makes a few in a row spread out. */
+function freeSpot(canvas, w, h, from, to, n) {
+  const taken = [];
+  const add = (r, weight, pad) => {
+    if (!r.width || !r.height) return;
+    const a = toLetterPoint(canvas, r.left, r.top);
+    const b = toLetterPoint(canvas, r.right, r.bottom);
+    taken.push({ l: a.x - pad, t: a.y - pad, r: b.x + pad, b: b.y + pad, weight });
+  };
+  const editor = canvas.querySelector("#letter-editor");
+  if (editor?.value?.trim()) {
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    const words = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      if (!words.currentNode.data.trim()) continue;
+      range.selectNodeContents(words.currentNode);
+      [...range.getClientRects()].forEach((r) => add(r, 3, 2)); // the words matter most
+    }
+  }
+  canvas.querySelectorAll(".dl-sticker-wrap, #voice-preview:not(.hidden)").forEach((el) => add(el.getBoundingClientRect(), 1, 4));
+
+  const wishX = LETTER_W / 2 + [90, -60, 150, 20, -130][n % 5];
+  const wishY = (from + to) / 2 + [0, 60, -60][n % 3];
+  const edge = 30;
+  const lowest = Math.max(from + h / 2 + 8, to - h / 2 - 8);
+  let best = { x: wishX, y: wishY, cost: Infinity };
+  for (let y = from + h / 2 + 8; y <= lowest; y += 12) {
+    for (let x = edge + w / 2; x <= LETTER_W - edge - w / 2; x += 14) {
+      let cost = Math.hypot(x - wishX, y - wishY) / 1000; // near the usual place, if it can be
+      for (const k of taken) {
+        const over = Math.max(0, Math.min(k.r, x + w / 2) - Math.max(k.l, x - w / 2)) * Math.max(0, Math.min(k.b, y + h / 2) - Math.max(k.t, y - h / 2));
+        cost += (over / (w * h)) * 100 * k.weight;
+      }
+      if (cost < best.cost) best = { x, y, cost };
+    }
+  }
+  return best;
+}
+
 function placeStickerOnCanvas(canvas, sticker, letterX, letterY) {
   if (canvas.querySelectorAll(".dl-sticker-wrap:not([data-photo-id])").length >= MAX_STICKERS) {
     document.dispatchEvent(new CustomEvent("media-error", { detail: "That’s 30 stickers, the most one letter can hold. Take one off to add another." }));
     return;
   }
-  // lace and ribbon are long and thin: at the usual width they would vanish
-  const long = sticker.w > sticker.h * 2.4;
-  const displayW = Math.min(sticker.w || 90, long ? 210 : 90);
-  const ratio = (sticker.h || displayW) / (sticker.w || displayW);
-  const displayH = displayW * ratio;
+  const { w: displayW, h: displayH } = newStickerSize(sticker);
   const pos = clampPosition(letterX - displayW / 2, letterY - displayH / 2, displayW, displayH, canvas);
   const surface = canvas.querySelector("#letter-surface") || canvas;
   const top = Math.max(20, ...[...surface.querySelectorAll(".dl-sticker-wrap, #voice-preview:not(.hidden)")].map((el) => parseInt(el.style.zIndex, 10) || 20));
@@ -1050,10 +1095,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const floor = dock && getComputedStyle(dock).position === "fixed" ? Math.min(dock.getBoundingClientRect().top - 50, document.getElementById("sticker-drawer")?.getBoundingClientRect().top ?? Infinity) : window.innerHeight;
     const top = Math.max(sheet.top, 0);
     const bottom = Math.min(sheet.bottom, floor);
-    const middle = bottom - top > 80 ? (top + bottom) / 2 : (sheet.top + sheet.bottom) / 2;
-    // several taps in a row spread out instead of landing on top of each other
+    const seen = bottom - top > 80 ? [top, bottom] : [sheet.top, sheet.bottom];
     const n = canvas.querySelectorAll(".dl-sticker-wrap").length;
-    placeStickerOnCanvas(canvas, e.detail, LETTER_W / 2 + [90, -60, 150, 20, -130][n % 5], toLetterPoint(canvas, 0, middle).y + [0, 60, -60][n % 3]);
+    const { w, h } = newStickerSize(e.detail);
+    const spot = freeSpot(canvas, w, h, toLetterPoint(canvas, 0, seen[0]).y, toLetterPoint(canvas, 0, seen[1]).y, n);
+    placeStickerOnCanvas(canvas, e.detail, spot.x, spot.y);
   });
 
   // Tap anywhere else on the letter: deselect
