@@ -103,7 +103,7 @@ window.DigiHand = (() => {
      paper meant to lie over words, so it moves nothing. Two rows of empty boxes in front of
      the writing do the work, so every browser breaks the lines by itself. Letters sent
      before FLOW_SINCE stay as their writer saw them. */
-  const FLOW_SINCE = Date.UTC(2026, 11, 27, 0, 0);
+  const FLOW_SINCE = Date.UTC(2026, 11, 27, 11, 37);
   const LEFT = 48;   // where the writing column begins and ends (.letter-ink)
   const RIGHT = 452;
   const NARROW = 190; // with less room than this a line goes under the sticker: no thin columns
