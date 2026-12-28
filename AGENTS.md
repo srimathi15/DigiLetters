@@ -445,9 +445,9 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - assets/CREDITS.md: where every real object came from (all CC0)
 - assets/envelope/{kraft,ivory,sage}: envelope layers + geometry.json
 - assets/seal: 4 wax seals (webp), each whole + two cracked halves
-- assets/ui: link-home.jpg (1200 x 630) and link-letter-2.jpg (960 x 504): link previews of the site, a letter.
+- assets/ui: link-home-2.jpg and link-letter-2.jpg (both 960 x 504, words inside the middle square): link previews of the site, a letter.
   Chat apps remember a preview by its address, so a changed picture needs a new file name
-  (og-letter.jpg and link-letter.jpg are old names). Also: , icons/ (128 px), photo frame, photo corner, voice tag (kept for the planned photos and
+  (og-letter.jpg, link-letter.jpg and link-home.jpg are old names). Also: , icons/ (128 px), photo frame, photo corner, voice tag (kept for the planned photos and
   voice note), hero,
   favicons, link previews, "letter not found" envelopes
 - assets/sounds: wax-crack, wax-press, paper-in/out/fold/turn, gymnopedie (CREDITS.md)
