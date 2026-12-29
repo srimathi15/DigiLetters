@@ -329,6 +329,10 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   letter slides out and unfolds, the envelope and title fade. Plays once.
   The light behind the wax (`.seal-glow`) only fades; never animate a filter there.
   Reduced motion: quick fades. No GSAP: jumps straight to the letter.
+- The envelope is shown only when everything is here and unpacked (whenImagesReady, whenHandwritingReady, 15 s at most):
+  envelope, wax, stamp, paper, stickers, handwriting. It once gave up after 4 s, and on a slow first visit the flap and wax
+  dropped in during the opening. A new picture on this page goes into preloadReadingImages(). Layers that come later wait at
+  opacity 0.002 (AHEAD), not hidden, so the phone draws them beforehand. Test cold, on a slow line, tapping at once.
 - The stage is aria-hidden on this page, so screen readers do not read the
   letter before it is opened.
 - Reading view: renderLetter() into #read-letter at 500 x 600, scaled to

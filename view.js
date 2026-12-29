@@ -46,6 +46,7 @@ let glow = null;
 let opening = false;
 let face = null;      // the front of the envelope
 let faceUp = false;
+const AHEAD = 0.002;
 let turning = false;
 
 /* While it waits, the envelope sits just under its title, and larger than the
@@ -219,14 +220,16 @@ function setSealedLook(letter) {
   fold = S.buildFoldingLetter(stageLetter, letter, letter.preparedMedia);
 
   if (hasGsap) {
-    gsap.set(stageLetter, { y: S.LETTER_IN_POCKET_Y, autoAlpha: 0 });
-    gsap.set(flapOpen, { autoAlpha: 0, y: 0 });
+    // what comes later is there already, too faint to see: a phone then draws it
+    // while the envelope waits, not in the middle of the opening
+    gsap.set(stageLetter, { y: S.LETTER_IN_POCKET_Y, autoAlpha: AHEAD });
+    gsap.set(flapOpen, { autoAlpha: AHEAD, y: 0 });
     gsap.set(flapClosed, { autoAlpha: 1, rotationX: 0 });
     gsap.set(["#env-back", "#env-front"], { autoAlpha: 1, y: 0 });
     gsap.set(["#view-hint", "#view-title"], { autoAlpha: 1 });
     gsap.set(stageSeal, { autoAlpha: 1, scale: 1 });
     gsap.set([stageSeal, ...halves], { x: S.SEAL_TO.x, y: S.SEAL_TO.y, rotation: -6 });
-    gsap.set(halves, { autoAlpha: 0 });
+    gsap.set(halves, { autoAlpha: AHEAD });
   } else {
     stageLetter.style.visibility = "hidden";
     flapOpen.style.visibility = "hidden";
@@ -248,19 +251,33 @@ function setSealedLook(letter) {
   openBtn.removeAttribute("aria-hidden");
 }
 
-/* Wait until every envelope image has loaded, so the envelope appears
-   whole instead of piece by piece (max 4 s, then show it anyway). */
+/* The envelope only appears when everything it needs is here and unpacked, the
+   letter's paper and handwriting too. It used to give up after 4 s, and on a slow
+   line the flap and the wax then dropped in while the letter was being opened. */
+const LONGEST_WAIT = 15000; // then show what there is
+const atMost = (ms, wait) => Promise.race([wait, new Promise((r) => setTimeout(r, ms))]);
 function whenImagesReady() {
   const imgs = [...envelopeBox.querySelectorAll("img")];
-  const waits = imgs.map((img) =>
-    img.complete
-      ? Promise.resolve()
-      : new Promise((done) => {
-          img.addEventListener("load", done, { once: true });
-          img.addEventListener("error", done, { once: true });
-        })
-  );
-  return Promise.race([Promise.all(waits), new Promise((r) => setTimeout(r, 4000))]);
+  const unpacked = imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
+  return atMost(LONGEST_WAIT, Promise.all([...unpacked, readingImagesReady]));
+}
+
+/* The handwriting has to be here before the letter is laid out: the lines are
+   measured, and would move when it arrives later. */
+function whenHandwritingReady(letter) {
+  if (!document.fonts?.load) return Promise.resolve();
+  const probe = document.createElement("span");
+  probe.className = `letter-ink ${letter.font || DigiHand.HAND}`;
+  probe.style.cssText = "position:absolute;visibility:hidden";
+  document.body.append(probe);
+  const family = getComputedStyle(probe).fontFamily;
+  probe.remove();
+  const load = (f, text) => document.fonts.load(`20px ${f}`, text).catch(() => {});
+  return atMost(LONGEST_WAIT, Promise.all([
+    load(family, letter.text || "a"),
+    load("'Pinyon Script'", "a"), // the names on the envelope
+    load("'Libre Caslon Condensed'", "a"), // under the open letter
+  ]));
 }
 
 /* ---------- sound ---------- */
@@ -377,18 +394,22 @@ function holdStage() {
 }
 
 /* The reading view paints the paper from different images than the folding
-   letter (a middle strip plus the ends of the sheet). Fetch and decode them,
+   letter (a middle strip plus the ends of the sheet). Fetch and decode them, the envelope
    and the stickers, photos and frames, as soon as the letter arrives, so the
    hand-off from the animation has nothing left to load. */
 let readingImagesReady = Promise.resolve();
 let keptImages = []; // held so the browser keeps them decoded
 function preloadReadingImages(letter) {
   const urls = new Set();
+  S.ENVELOPE_PARTS.forEach((part) => urls.add(S.envelopeSrc(letter.envelope, part)));
+  ["whole", "half-left", "half-right"].forEach((kind) => urls.add(S.sealSrc(letter.seal, kind)));
   if (letter.paper) {
     urls.add(letter.paper);
     if (DigiLetter.middlePaper) urls.add(DigiLetter.middlePaper(letter.paper));
   }
   (letter.stickers || []).forEach((s) => s && s.file && urls.add(s.file));
+  urls.add("assets/templates/Paper-plain.jpg"); // the back of the folded sheet
+  urls.add("assets/ui/cover/paper-sand.webp"); // the front of the envelope
   const photos = (letter.preparedMedia && letter.preparedMedia.photos) || [];
   photos.forEach((p) => {
     const u = p.file || p.url;
@@ -403,7 +424,7 @@ function preloadReadingImages(letter) {
     img.onerror = done;
     img.src = assetUrl(u);
   }));
-  return Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 6000))]);
+  return atMost(LONGEST_WAIT, Promise.all(loads));
 }
 
 /* ---------- reading the letter ---------- */
@@ -742,11 +763,12 @@ async function openLetter() {
     currentLetter = letter;
     prepareRecipientMedia(letter);
     readingImagesReady = preloadReadingImages(letter);
+    await whenHandwritingReady(letter);
     S.fitStage($("seal-frame"), $("seal-stage"));
     setSealedLook(letter);
     if (openedBefore(letter.id)) {
       // opened before on this device: straight to the letter, once its paper is ready
-      await Promise.race([readingImagesReady, new Promise((r) => setTimeout(r, 2500))]);
+      await readingImagesReady;
       showReading(null);
       window.DigiSound?.music();
       document.dispatchEvent(new CustomEvent("letter-ready", { detail: letter }));
