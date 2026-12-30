@@ -21,14 +21,23 @@
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
+    # other sites may not show these pages inside their own
+    X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
     # microphone and camera stay allowed for this site only (voice notes and photos).
     Permissions-Policy = "microphone=(self), camera=(self), geolocation=(), payment=(), usb=()"
 
+# Netlify shows each page at two addresses (/view.html and /view): both need the rules.
 # Letters: never indexed, and the link itself is never passed on to other sites
 # (only the site name is sent, which Google needs for the API key restriction).
 [[headers]]
   for = "/view.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    # origin only: never the page address, which holds the letter's secret id
+    Referrer-Policy = "strict-origin"
+[[headers]]
+  for = "/view"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     # origin only: never the page address, which holds the letter's secret id
@@ -39,11 +48,23 @@
   [headers.values]
     X-Robots-Tag = "noindex"
 [[headers]]
+  for = "/templates"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
   for = "/write.html"
   [headers.values]
     X-Robots-Tag = "noindex"
 [[headers]]
+  for = "/write"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
   for = "/seal.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/seal"
   [headers.values]
     X-Robots-Tag = "noindex"
 [[headers]]

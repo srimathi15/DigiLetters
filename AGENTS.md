@@ -20,7 +20,7 @@ code and rules really do.
 - Firebase Firestore on the free Spark plan: letter documents only.
   No Firebase Storage, Auth or Analytics. Firestore Lite 13.0.0 from the gstatic
   CDN. Never turn on billing (Blaze).
-- Hosting: Netlify (free), from the private GitHub repo, live at
+- Hosting: Netlify (free), from the GitHub repo, live at
   https://digiletters-by-skye.netlify.app. A push to main deploys automatically
   (netlify.toml); there is no deploy command to run.
 - Cloudflare Web Analytics: the beacon script is in index.html only, so it
@@ -28,8 +28,7 @@ code and rules really do.
   - Never add it to view.html: a letter's address holds its secret ID and must
     not reach an outside service.
   - Ask the owner before adding it to any other page.
-  - The owner chose not to mention analytics on the site. Site wording must
-    never claim there is no analytics or tracking.
+  - Site wording must never claim there is no analytics or tracking.
 
 ## Build commands
 - npm run build:css   Tailwind watcher for development. Never use it on Netlify.
@@ -50,16 +49,16 @@ code and rules really do.
   Test a release as a returning visitor (old site first, then the new one, same
   browser): in Dec 2026 old papers and wax were mixed with new pages.
 Always test through Live Server (http://), never by opening files directly.
-The repository is private for now. The owner plans to make it public after their
-checks are done; only the owner changes this. No public source-code link until then.
-Commit messages carry no Claude credit, at the owner's request: no Co-Authored-By and
+Only the owner changes whether the repository is public. Ask before adding a link to the
+source code on the site.
+Commit messages carry no Claude credit: no Co-Authored-By and
 no Claude-Session line, also in cloud sessions. Leave old commits as they are.
 
 ## Aesthetic
 A real old letter and an old magazine page, with a small Y2K wink. Warm peach
 paper and one dark red printing ink (rouge), like the back of a sealed envelope. Big red script titles, small typewriter
-labels, straight columns, thin rules, plenty of empty paper. The owner rejected
-the earlier dark wood look as "AI": no glowing wood, no glass cards, no pills or
+labels, straight columns, thin rules, plenty of empty paper. Not a dark
+wood look: no glowing wood, no glass cards, no pills or
 rounded corners, no tilted papers, no scroll-pinned animation, no invented
 "vintage" pictures. Use real public domain objects (assets/CREDITS.md).
 - Page titles (h1): Pinyon Script (`font-script`), always rouge
@@ -67,8 +66,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - Reading text: Libre Caslon Text (`font-body`, the body default)
 - Labels, links and buttons: Special Elite (`font-type`)
 - Letter fonts on the desk: La Belle Aurore, Homemade Apple, Beth Ellen, Nothing You Could Do,
-  Mr De Haviland, Square Peg, Reenie Beanie, and Special Elite as the typewriter. The owner found the
-  earlier ones a let-down: only hands that look like a real person's. Caveat, Shadows Into Light, Kalam,
+  Mr De Haviland, Square Peg, Reenie Beanie, and Special Elite as the typewriter. Only hands
+  that look like a real person's. Caveat, Shadows Into Light, Kalam,
   Dancing Script and Cedarville Cursive stay for letters already sent.
 - Colours live in tailwind.config.js. Page: paper, leaf (lighter sheet), rouge,
   ink, parch (text on rouge). The rest belong to letters and older parts.
@@ -102,7 +101,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   extra bottom padding so their fixed phone bars do not cover it.
 - Under the footer links, on every page: "By Srimathi, who also prints The Bedroom
   Broadcast", the owner's portfolio, https://bedroom-broadcast.vercel.app/ (new tab,
-  rel noopener). Also in the P.P.S. of the about letter, at the owner's request.
+  rel noopener). Also in the P.P.S. of the about letter.
 - Public contact (the only two): Instagram
   https://www.instagram.com/__theskyediaries__/ (new tab, rel noopener) and
   mailto:srimathiravichandran115@gmail.com. No donations.
@@ -133,17 +132,17 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   its place as the page title. Once per visit (sessionStorage `coverOpened`),
   skipped for #links; the two halves of the broken wax beside "Start writing" (#reseal, "Seal it back
   up") are pressed together and bring it back: the opening backwards, about 2.8 s, the sheet
-  sliding back in. No folding here: the owner wants that only for a real letter. The piano fades while the envelope is closed. home.js layOut()
+  sliding back in. No folding here: that is only for a real letter. The piano fades while the envelope is closed. home.js layOut()
   sizes the flap, title, seal and seams for any screen; the title must never
   cross the flap's edge. Everything printed on it is sized in `--u`, so the
   envelope grows and shrinks as one piece; check phone, phone sideways, tablet,
   laptop and a wide monitor after any change. layOut() runs whenever the cover changes size (ResizeObserver):
   Safari changes it after loading without a resize event. What fills it has a reason: three
   real postmarks from 1830s-40s letters (offices stamped the backs of letters
-  that passed through) and one lipstick kiss. No filler, and no S.W.A.K. (the
-  owner found it odd). Reduced motion: a fade.
-- Under "Dear you,": the first sentence is the owner's own, from about.html; the second says plainly
-  what happens. The owner found the earlier text "like AI". Keep it this plain.
+  that passed through) and one lipstick kiss. No filler, and no S.W.A.K.
+  Reduced motion: a fade.
+- Under "Dear you,": the first sentence comes from about.html; the second says plainly
+  what happens. Keep it this plain.
 - The note: every sentence is copied word for word from about.html; never write
   new ones.
 - "Someone wrote" (#column, lines.js): one approved line at random, "Read another"
@@ -155,11 +154,11 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   it stutter. The cover uses small webp copies in assets/ui/cover, and
   templates.html shows assets/ui/papers, not the full papers.
 - "The long way round": eight stops in the history of letters, one shown at a
-  time (the owner found the long list a drag). The postmarks are the way around;
-  swiping and arrow keys work too (no Back / Next row: the owner found it needless). Each stop ends with "Here": what
+  time, never a long list. The postmarks are the way around;
+  swiping and arrow keys work too (no Back / Next row). Each stop ends with "Here": what
   that custom became on this site, and it must be true. Facts and sources:
   assets/CREDITS.md. Check a source before changing a date or number.
-- The owner does not want a line typed on the home page to appear in the letter.
+- A line typed on the home page must not appear in the letter.
 - "Pick a paper to start" really picks: write.html?paper=<plain|floral|ornate|speckled|
   blotchy|crumpled> (script.js pickedPaper). Empty desk: that paper, no question.
   Unfinished letter: #paper-ask (move it over, leave it, start a new one). Nothing is
@@ -182,7 +181,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   Lines can also have their own size (`.ln-s` to `.ln-xl`): then the string is twice as long, the sides and then one size
   code per line (looks() and pack() in handwriting.js; the codes reuse the letters the published rules allow). Enter goes
   back to the usual size. A capital in a string of single length is an old "step bigger" (`.ln-big`, sent on 26 Dec 2026 only).
-  The panel is the owner's own layout: Size, then This line / The whole letter, which counts for both, then Format. A red
+  The order of the panel is fixed: Size, then This line / The whole letter, which counts for both, then Format. A red
   mark (`.shows-line`) shows which line.
 - The sheet (#letter-editor) is not a textarea: writing.js makes a contenteditable with one <div> per line
   behave like one (.value, .focus(), input events, 5000 at most, pasted text becomes plain).
@@ -191,7 +190,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   saw; never move that time (it is when this went live). The folded letter on the seal page shows no rose under a long text.
 - The writing goes round what lies on it: DigiHand.flow() (handwriting.js) puts rows of empty floats (`.ink-flow`) before
   .letter-ink. A line goes beside a sticker, photo or the voice tag where 190 letter px are free, else under it (no thin
-  columns; the owner asked for "next line"). Washi moves nothing: it is meant to lie over words. The desk (flowWriting in
+  columns). Washi moves nothing: it is meant to lie over words. The desk (flowWriting in
   sticker-canvas.js, live while dragging) and letter-render.js use the same rule, and keep.js reads the result. The text must stay in the
   page's flow (never position: absolute) or it ignores the floats: the folded letter once did. Letters
   sent before FLOW_SINCE are not reflowed; never move that time (it is when this went live).
@@ -253,8 +252,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   `envelopeNames`). The optional record fields `to` and `from` hold the names. After sending,
   "Change the names" makes a new letter and a new link.
 - DigiStage.buildFace() draws the front: "From" and "To" in red script, each on one
-  line with its name in the same red-label script, Pinyon, in ink (the owner did not
-  like handwriting there; other alphabets fall back to the device's font) (no name = "For you", no "To"), a
+  line with its name in the same red-label script, Pinyon, in ink (no
+  handwriting there; other alphabets fall back to the device's font) (no name = "For you", no "To"), a
   real stamp that goes with the wax (STAMPS), and a postmark only when there is
   a real date (sent time / createdAt). turnOver() turns the envelope.
 - Seal page: "Seal letter" folds and closes, then waits (waitForPress) for the
@@ -423,12 +422,10 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
 - On localhost / 127.0.0.1 the panel shows a note that the link only opens on
   this computer. To test on a phone, open the site on the phone at the
   computer's Wi-Fi address (for example http://<wifi-address>:5500).
-- Owner's launch checklist (README.md; not confirmed done): restrict the API key
-  to the live domain in Google Cloud console (HTTP referrers; done only after the
-  strict-origin referrer change is live), consider App Check, delete test letters.
-  Retest on the live https address: WhatsApp makes the link tappable (it does
-  not for 192.168.x.x addresses), Share button, one-tap copy, link preview
-  (og:image needs a full https URL).
+- The API key is limited to the live domain and localhost in Google Cloud console
+  (HTTP referrers). It needs the strict-origin referrer to keep working.
+- Test sharing on the live https address: WhatsApp does not make 192.168.x.x links
+  tappable, and og:image needs a full https URL.
 
 ## Assets
 - assets/templates: 6 letter papers (Paper-*.jpg)
@@ -465,8 +462,8 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   (`.about-letter`, flowing text, not the 500 x 600 canvas), with a real
   stamp and postmark. Story text is approved by the owner; do not
   reword it or add personal details. Written in La Belle Aurore, the same hand and size
-  as the note on the home page (the owner found Beth Ellen too much there, and the two must match), with one of its own sentences pulled into the
-  middle in red (`.about-middle`), at the owner's request. Signed "— Srimathi". Then a
+  as the note on the home page (the two must match), with one of its own sentences pulled into the
+  middle in red (`.about-middle`). Signed "— Srimathi". Then a
   "How your letters are kept" panel (removal requests by Instagram or email,
   no promised response time). The 30-day retention line is live: the nightly
   cleanup job is on and has been checked (see "Media" below).
@@ -502,10 +499,7 @@ rounded corners, no tilted papers, no scroll-pinned animation, no invented
   "execute" is ticked. Deletes descendants before the parent. Signs in to
   Google through workload identity (no stored key) as the service account
   digiletters-cleanup, which needs the IAM role Cloud Datastore User to delete.
-  From 10 Nov 2026 every run failed with code 7 (permission denied): the
-  account could find expired letters but not delete them. The owner added the
-  role on 21 Nov 2026 and a manual run with "execute" passed. If runs turn red
-  with code 7 again, check that role first.
+  If runs turn red with code 7 (permission denied), check that role first.
   On a public repository GitHub pauses scheduled jobs after 60 days with no
   repository activity; re-enable the workflow in the Actions tab if that happens.
 - Draft handling: an unsent letter is kept in the browser (localStorage plus

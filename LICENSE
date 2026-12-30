@@ -5,6 +5,7 @@ reused without written permission from the owner.
 
 These parts are not owned by Srimathi and keep their own licences:
 
-- Fonts in assets/fonts (see the licence files in that folder)
+- Fonts in assets/fonts and netlify/preview (see the licence files in those folders)
 - GSAP and interact.js in assets/vendor (see assets/vendor/README.md)
 - Sounds in assets/sounds (see assets/sounds/CREDITS.md)
+- Old stamps, postmarks and other public domain objects (see assets/CREDITS.md)

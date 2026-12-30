@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   cleanup:
-    # Disabled for scheduled runs until the owner completes the setup and test.
+    # Scheduled runs happen only while this repository variable is 'true'.
     if: github.event_name == 'workflow_dispatch' || vars.DIGILETTERS_CLEANUP_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
