@@ -1,24 +1,52 @@
 # DigiLetters
 
-Write a letter by hand, decorate it, seal it with wax and send it as a link.
-No account needed. The person you send it to opens an envelope, breaks the
-seal and reads what you made.
+**Write a letter by hand, decorate it, seal it with wax and send it as a link.** No account needed. The person you send it to gets an envelope, breaks the seal and reads what you made.
 
-Live at https://digiletters-by-skye.netlify.app.
+### [Write a letter →](https://digiletters-by-skye.netlify.app)
+
+[![The DigiLetters home page, a peach envelope closed with a red wax seal, with postmarks, a stamp and the words "break the seal"](pictures/home.jpg)](https://digiletters-by-skye.netlify.app)
+
+## Why I made it
+
+There were sites that let you type a message and send it, but none had the whole ritual: the desk, the paper, the decorations you move around until they feel right, and then the envelope and the seal.
+
+I wanted receiving it to feel like receiving a letter too. Not just opening a link and finding some text, but breaking the seal on something that was made for you.
+
+## How a letter gets made
+
+| 1. Choose a paper | 2. Write it | 3. Seal it |
+| --- | --- | --- |
+| ![Six sheets of letter paper to choose from](pictures/choose-paper.jpg) | ![The writing desk, with handwriting styles, a letter with roses, and a drawer of stickers](pictures/write.jpg) | ![A letter above an open envelope, with a choice of envelopes and wax seals](pictures/seal.jpg) |
+
+- Six papers, eight writing styles and sixty stickers.
+- Photos in four frames, and one voice recording.
+- Three envelopes and four wax seals, with the names written on the front.
+- The reader can replay the opening, keep the letter as pictures, and write one back.
+- Letters open for 30 days. Then a nightly job deletes them.
+
+## What was hard
+
+- **Making a link feel like a letter.** The envelope, the breaking seal and the letter sliding out are all animated, each with its own sound.
+- **Phones.** For a while, tapping a sticker could also press the Seal button underneath it, so a letter could leave before it was ready. On iPhones, the folding paper showed thin lines between its folds.
+- **The envelope in the chat.** The picture has to be ready the moment the link is pasted, so it's drawn while the writer is still putting the names on.
+
+## Where it started
+
+The first version was a dark wooden desk with a candle on it. In December 2026 I redesigned all of it as old paper and red ink.
+
+![The first version, with a sealed envelope, a quill and a candle on a dark wooden desk](pictures/first-version.jpg)
+
+You can read the whole story in the [launch report](https://bedroom-broadcast.vercel.app/tech-and-trade/digiletters).
+
+## Made with
+
+HTML, Tailwind CSS and JavaScript, with GSAP for the animation, Firebase for the letters and Netlify for hosting. Idea, design, code and writing by me. AI lends a hand. What stays, what goes and the final touch are always mine.
 
 The code is here to read, not to reuse: all rights reserved, see [LICENSE](LICENSE).
 
-## What works today
+---
 
-- Choose a paper, write in one of eight handwriting styles, add stickers.
-- Add photos (four frames) and one voice recording.
-- Seal the letter in an envelope (three colours, four wax seals).
-- Put names on the envelope.
-- Send it: the letter is saved and you get a link to copy or share.
-- The recipient opens the envelope, reads the letter, can replay the
-  opening, keep the letter as pictures and can write a letter back.
-- Letters can be opened for 30 days, then a nightly job deletes them.
-- "Behind the Letters" page, shared footer, friendly 404 page.
+# For developers
 
 ## Run it on your computer
 
@@ -44,6 +72,7 @@ The code is here to read, not to reuse: all rights reserved, see [LICENSE](LICEN
 | `assets/` | Papers, stickers, envelopes, seals, sounds, fonts, icons |
 | `assets/vendor/` | Self-hosted GSAP and interact.js, with licences (see its README) |
 | `media-draft.js`, `media-tools.js` | Photos and the voice recording |
+| `pictures/` | Screenshots for this page (not part of the website) |
 | `maintenance/`, `.github/workflows/cleanup.yml` | Nightly 30-day cleanup job |
 | `firestore.rules.v2.draft` | Same text as `firestore.rules`; the tests read this copy |
 | `scripts/copy-public.js` | Copies the public files into `dist/` for Netlify |
