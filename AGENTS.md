@@ -52,6 +52,8 @@ code and rules really do.
 Always test through Live Server (http://), never by opening files directly.
 The repository is private for now. The owner plans to make it public after their
 checks are done; only the owner changes this. No public source-code link until then.
+Commit messages carry no Claude credit, at the owner's request: no Co-Authored-By and
+no Claude-Session line, also in cloud sessions. Leave old commits as they are.
 
 ## Aesthetic
 A real old letter and an old magazine page, with a small Y2K wink. Warm peach
